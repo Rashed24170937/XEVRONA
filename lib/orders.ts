@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { OrderStatus } from '@prisma/client';
 import { prisma } from './prisma';
 import { getSettings } from './settings';
-import { normalizePhone, taka, METHOD_LABEL } from './format';
+import { normalizePhone, taka, METHOD_LABEL, siteUrl } from './format';
 import { escapeHtml, mailLayout, sendMail } from './mail';
 
 export class OrderError extends Error {}
@@ -77,6 +77,7 @@ export async function createOrder(input: CheckoutInput) {
     return tx.order.create({
       data: {
         number: orderNumber(),
+        accessToken: crypto.randomBytes(32).toString('hex'),
         name: input.name,
         phone,
         email: input.email || null,
@@ -120,7 +121,7 @@ async function notifyOrder(o: OrderWithItems) {
     await sendMail({
       to: o.email,
       subject: `Order confirmation ${o.number}`,
-      html: mailLayout('Thank you, we received your order', `<p>Order number: <b>${escapeHtml(o.number)}</b></p>${summary}<p>Delivery address: ${escapeHtml(o.address)}, ${escapeHtml(o.district)}</p>`),
+      html: mailLayout('Thank you, we received your order', `<p>Order number: <b>${escapeHtml(o.number)}</b></p>${summary}<p>Delivery address: ${escapeHtml(o.address)}, ${escapeHtml(o.district)}</p><p><a href="${siteUrl()}/order/${encodeURIComponent(o.number)}?token=${encodeURIComponent(o.accessToken || '')}">View your order securely</a></p>`),
     });
   }
   const notify = (process.env.ORDER_NOTIFY_EMAIL || '').split(',').map((x) => x.trim()).filter(Boolean);
