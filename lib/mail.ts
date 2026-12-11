@@ -2,6 +2,12 @@ import { siteUrl } from './format';
 
 type Mail = { to: string | string[]; subject: string; html: string };
 
+export function escapeHtml(value: unknown) {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]!);
+}
+
 // Resend REST API — no separate package needed
 export async function sendMail({ to, subject, html }: Mail) {
   const key = process.env.RESEND_API_KEY;
@@ -28,7 +34,7 @@ export function mailLayout(title: string, body: string) {
   <div style="max-width:520px;margin:auto;background:#fff;border:1px solid #e8e7e4">
     <div style="background:#171717;color:#e9e7e1;padding:22px 28px;letter-spacing:5px;font-weight:800;font-size:20px">XEVRONA</div>
     <div style="padding:30px 28px;line-height:1.7;font-size:14px">
-      <h2 style="margin:0 0 14px;font-size:20px">${title}</h2>${body}
+      <h2 style="margin:0 0 14px;font-size:20px">${escapeHtml(title)}</h2>${body}
     </div>
     <div style="padding:16px 28px;border-top:1px solid #e8e7e4;color:#888;font-size:11px">${siteUrl()}</div>
   </div></div>`;
@@ -37,7 +43,7 @@ export function mailLayout(title: string, body: string) {
 export const otpMail = (code: string, name: string) =>
   mailLayout(
     'Login verification code',
-    `<p>Hello ${name}, your code:</p>
-     <p style="font-size:34px;letter-spacing:10px;font-weight:700;background:#efeee9;padding:14px 18px;display:inline-block;margin:6px 0">${code}</p>
+    `<p>Hello ${escapeHtml(name)}, your code:</p>
+     <p style="font-size:34px;letter-spacing:10px;font-weight:700;background:#efeee9;padding:14px 18px;display:inline-block;margin:6px 0">${escapeHtml(code)}</p>
      <p style="color:#777">The code is valid for 10 minutes. If you did not try to log in, ignore this email and do not share the code with anyone.</p>`,
   );
