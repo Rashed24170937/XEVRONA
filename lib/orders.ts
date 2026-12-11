@@ -4,7 +4,7 @@ import type { OrderStatus } from '@prisma/client';
 import { prisma } from './prisma';
 import { getSettings } from './settings';
 import { normalizePhone, taka, METHOD_LABEL } from './format';
-import { mailLayout, sendMail } from './mail';
+import { escapeHtml, mailLayout, sendMail } from './mail';
 
 export class OrderError extends Error {}
 
@@ -111,7 +111,7 @@ export async function createOrder(input: CheckoutInput) {
 type OrderWithItems = Awaited<ReturnType<typeof createOrder>>;
 
 async function notifyOrder(o: OrderWithItems) {
-  const rows = o.items.map((i) => `<li>${i.name} × ${i.qty} — ${taka(i.price * i.qty)}</li>`).join('');
+  const rows = o.items.map((i) => `<li>${escapeHtml(i.name)} × ${i.qty} — ${taka(i.price * i.qty)}</li>`).join('');
   const summary = `<ul style="padding-left:18px">${rows}</ul>
     <p>Subtotal: ${taka(o.subtotal)}<br>Delivery charge: ${taka(o.shipping)}<br><b>Total: ${taka(o.total)}</b><br>
     Payment: ${METHOD_LABEL[o.paymentMethod]}</p>`;
@@ -120,7 +120,7 @@ async function notifyOrder(o: OrderWithItems) {
     await sendMail({
       to: o.email,
       subject: `Order confirmation ${o.number}`,
-      html: mailLayout('Thank you, we received your order', `<p>Order number: <b>${o.number}</b></p>${summary}<p>Delivery address: ${o.address}, ${o.district}</p>`),
+      html: mailLayout('Thank you, we received your order', `<p>Order number: <b>${escapeHtml(o.number)}</b></p>${summary}<p>Delivery address: ${escapeHtml(o.address)}, ${escapeHtml(o.district)}</p>`),
     });
   }
   const notify = (process.env.ORDER_NOTIFY_EMAIL || '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -128,7 +128,7 @@ async function notifyOrder(o: OrderWithItems) {
     await sendMail({
       to: notify,
       subject: `New order ${o.number} — ${taka(o.total)}`,
-      html: mailLayout('New order received', `<p>${o.name} · ${o.phone}<br>${o.address}, ${o.district}</p>${summary}${o.trxId ? `<p>TrxID: ${o.trxId} (sent from: ${o.senderNumber})</p>` : ''}`),
+      html: mailLayout('New order received', `<p>${escapeHtml(o.name)} · ${escapeHtml(o.phone)}<br>${escapeHtml(o.address)}, ${escapeHtml(o.district)}</p>${summary}${o.trxId ? `<p>TrxID: ${escapeHtml(o.trxId)} (sent from: ${escapeHtml(o.senderNumber)})</p>` : ''}`),
     });
   }
 }
@@ -145,7 +145,11 @@ export async function setOrderStatus(orderId: string, next: OrderStatus) {
       for (const i of o.items) if (i.productId) await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.qty } } });
     }
     if (isDead(o.status) && !isDead(next)) {
-      for (const i of o.items) if (i.productId) await tx.product.update({ where: { id: i.productId }, data: { stock: { decrement: i.qty } } });
+      for (const i of o.items) {
+        if (!i.productId) continue;
+        const restored = await tx.product.updateMany({ where: { id: i.productId, stock: { gte: i.qty } }, data: { stock: { decrement: i.qty } } });
+        if (restored.count !== 1) throw new OrderError(`Not enough stock to reactivate order item: ${i.name}`);
+      }
     }
     const data: { status: OrderStatus; paymentStatus?: 'PAID' } = { status: next };
     if (next === 'DELIVERED' && o.paymentMethod === 'COD') data.paymentStatus = 'PAID';
