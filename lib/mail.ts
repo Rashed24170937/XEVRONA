@@ -3,9 +3,10 @@ import { siteUrl } from './format';
 type Mail = { to: string | string[]; subject: string; html: string };
 
 export function escapeHtml(value: unknown) {
-  return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+  const entities: Record<string, string> = {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[char]!);
+  };
+  return String(value ?? '').replace(/[&<>"']/g, (char) => entities[char]);
 }
 
 // Resend REST API — no separate package needed
