@@ -28,7 +28,7 @@ export async function POST(req: Request) {
           district: order.district,
           itemCount: order.items.length,
         });
-        return NextResponse.json({ ok: true, number: order.number, gatewayUrl });
+        return NextResponse.json({ ok: true, number: order.number, accessToken: order.accessToken, gatewayUrl });
       } catch (e) {
         console.error('SSLCommerz init failed', e);
         await setOrderStatus(order.id, 'CANCELLED');
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
         throw new OrderError('The payment gateway is not working right now, please try another method');
       }
     }
-    return NextResponse.json({ ok: true, number: order.number });
+    return NextResponse.json({ ok: true, number: order.number, accessToken: order.accessToken });
   } catch (e) {
     if (e instanceof OrderError) return NextResponse.json({ error: e.message }, { status: 400 });
     console.error('checkout failed', e);
