@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 
-const secret = new TextEncoder().encode(process.env.AUTH_SECRET || 'dev-only-secret-change-me-before-deploy');
+function getAuthSecret() {
+  const value = process.env.AUTH_SECRET;
+  if (!value || value.length < 32) throw new Error('AUTH_SECRET must be configured with at least 32 characters');
+  return new TextEncoder().encode(value);
+}
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -11,7 +15,7 @@ export async function middleware(req: NextRequest) {
   const token = req.cookies.get('xv_staff')?.value;
   try {
     if (!token) throw new Error('no token');
-    await jwtVerify(token, secret);
+    await jwtVerify(token, getAuthSecret());
     return NextResponse.next();
   } catch {
     const url = req.nextUrl.clone();
