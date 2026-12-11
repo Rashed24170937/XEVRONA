@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { normalizePhone } from '@/lib/format';
+import crypto from 'crypto';
 
 export const metadata: Metadata = { title: 'Track Your Order' };
 
@@ -11,7 +12,11 @@ export default async function Track({ searchParams }: { searchParams: Promise<Re
   if (sp.number && sp.phone) {
     const phone = normalizePhone(sp.phone);
     const order = phone ? await prisma.order.findFirst({ where: { number: sp.number.trim().toUpperCase(), phone } }) : null;
-    if (order) redirect(`/order/${order.number}`);
+    if (order) {
+      const accessToken = order.accessToken || crypto.randomBytes(32).toString('hex');
+      if (!order.accessToken) await prisma.order.update({ where: { id: order.id }, data: { accessToken } });
+      redirect(`/order/${order.number}?token=${accessToken}`);
+    }
     error = 'Order number or mobile number did not match.';
   }
   return (
