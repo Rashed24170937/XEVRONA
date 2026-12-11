@@ -2,8 +2,11 @@ import crypto from 'crypto';
 import { prisma } from './prisma';
 import { otpMail, sendMail } from './mail';
 
-const hash = (email: string, code: string) =>
-  crypto.createHash('sha256').update(`${email}:${code}:${process.env.AUTH_SECRET || 'dev'}`).digest('hex');
+const hash = (email: string, code: string) => {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret || secret.length < 32) throw new Error('AUTH_SECRET must be configured with at least 32 characters');
+  return crypto.createHash('sha256').update(`${email}:${code}:${secret}`).digest('hex');
+};
 
 type Portal = 'admin' | 'super';
 
@@ -29,7 +32,9 @@ export async function requestLoginCode(emailRaw: string, portal: Portal) {
   try {
     await sendMail({ to: email, subject: `XEVRONA login code: ${code}`, html: otpMail(code, staff.name) });
   } catch (e) {
+    await prisma.otpCode.updateMany({ where: { email, used: false }, data: { used: true } });
     console.error('OTP mail failed', e);
+    throw new Error('Unable to deliver login code');
   }
 }
 
