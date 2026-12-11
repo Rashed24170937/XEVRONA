@@ -153,6 +153,7 @@ export async function setOrderStatus(orderId: string, next: OrderStatus) {
     }
     const data: { status: OrderStatus; paymentStatus?: 'PAID' } = { status: next };
     if (next === 'DELIVERED' && o.paymentMethod === 'COD') data.paymentStatus = 'PAID';
-    await tx.order.update({ where: { id: orderId }, data });
+    const changed = await tx.order.updateMany({ where: { id: orderId, status: o.status }, data });
+    if (changed.count !== 1) throw new OrderError('Order status changed concurrently. Refresh and try again.');
   });
 }
