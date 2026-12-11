@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { requireStaff } from '@/lib/auth';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel, Pill } from '@/components/admin/ui';
-import { addStaff, deleteStaff, toggleStaff } from '@/app/actions/super';
+import { addStaff, deleteStaff, toggleProductPermission, toggleStaff } from '@/app/actions/super';
 import { fmtDate } from '@/lib/format';
 
 export const metadata = { title: 'Admin Team', robots: { index: false } };
@@ -15,11 +15,12 @@ export default async function Team() {
       <div className="grid-2 uneven">
         <Panel title="Team Members">
           <div className="table-wrap"><table className="tbl">
-            <thead><tr><th>Name</th><th>Role</th><th>Last Login</th><th></th></tr></thead>
+            <thead><tr><th>Name</th><th>Role</th><th>Product Access</th><th>Last Login</th><th></th></tr></thead>
             <tbody>{team.map((s) => (
               <tr key={s.id}>
                 <td><b>{s.name}</b><small>{s.email}</small></td>
                 <td>{s.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Admin'} {!s.active && <Pill code="FAILED" label="Disabled" />}</td>
+                <td>{s.role === 'ADMIN' ? <form action={toggleProductPermission}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="enabled" value={s.canManageProducts ? 'false' : 'true'} /><button className="link-btn">{s.canManageProducts ? 'Enabled — Revoke' : 'Disabled — Grant'}</button></form> : 'All permissions'}</td>
                 <td>{s.lastLoginAt ? fmtDate(s.lastLoginAt) : '—'}</td>
                 <td className="act">{s.id !== me.id && (<>
                   <form action={toggleStaff}><input type="hidden" name="id" value={s.id} /><button className="link-btn">{s.active ? 'Disable' : 'Enable'}</button></form>
@@ -33,9 +34,10 @@ export default async function Team() {
           <form action={addStaff} className="stack">
             <input className="field" name="name" placeholder="Name" />
             <input className="field" name="email" type="email" placeholder="Email *" required />
-            <select className="field" name="role"><option value="ADMIN">Admin (products, orders, customers)</option><option value="SUPER_ADMIN">Super Admin (everything)</option></select>
+            <select className="field" name="role"><option value="ADMIN">Admin (orders and customers)</option><option value="SUPER_ADMIN">Super Admin (everything)</option></select>
+            <label className="choice"><input type="checkbox" name="canManageProducts" /> Allow product and category management</label>
             <button className="button button-dark">Add</button>
-            <p className="muted">No password needed. When they enter their email on the login page, they will receive a code.</p>
+            <p className="muted">No password needed. Admin product access can be granted or revoked here at any time.</p>
           </form>
         </Panel>
       </div>
