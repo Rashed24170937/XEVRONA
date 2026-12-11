@@ -2,7 +2,7 @@ services:
   - type: web
     name: xevrona
     runtime: node
-    plan: starter   # free plan sleeps the site when idle; for a real business use starter or higher
+    plan: starter
     region: singapore
     buildCommand: npm install && npx prisma db push --skip-generate && npx tsx prisma/seed.ts && npm run build
     startCommand: npm start
@@ -15,7 +15,7 @@ services:
       - key: AUTH_SECRET
         generateValue: true
       - key: SEED_DEMO
-        value: "true"
+        value: "false"
       - key: SSLCZ_LIVE
         value: "false"
       - key: MAIL_FROM
