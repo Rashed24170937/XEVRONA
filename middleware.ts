@@ -11,7 +11,7 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (pathname.endsWith('/login')) return NextResponse.next();
 
-  const portal = pathname.startsWith('/super') ? 'super' : 'admin';
+  const portal = pathname.startsWith('/superdomain') || pathname.startsWith('/super') ? 'super' : 'admin';
   const token = req.cookies.get('xv_staff')?.value;
   try {
     if (!token) throw new Error('no token');
@@ -19,10 +19,10 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   } catch {
     const url = req.nextUrl.clone();
-    url.pathname = `/${portal}/login`;
+    url.pathname = portal === 'super' ? '/superdomain/login' : '/admin/login';
     url.search = '';
     return NextResponse.redirect(url);
   }
 }
 
-export const config = { matcher: ['/admin/:path*', '/super/:path*'] };
+export const config = { matcher: ['/admin/:path*', '/super/:path*', '/superdomain/:path*'] };
