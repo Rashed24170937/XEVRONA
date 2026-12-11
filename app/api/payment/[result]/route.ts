@@ -40,7 +40,6 @@ async function settle(valId: string) {
 export async function POST(req: Request, { params }: { params: Promise<{ result: string }> }) {
   const { result } = await params;
   const form = await req.formData().catch(() => null);
-  const tran = String(form?.get('tran_id') || '');
   const valId = String(form?.get('val_id') || '');
 
   try {
