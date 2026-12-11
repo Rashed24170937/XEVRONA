@@ -32,7 +32,7 @@ export async function requestLoginCode(emailRaw: string, portal: Portal) {
   try {
     await sendMail({ to: email, subject: `XEVRONA login code: ${code}`, html: otpMail(code, staff.name) });
   } catch (e) {
-    await prisma.otpCode.updateMany({ where: { email, used: false }, data: { used: true } });
+    await prisma.otpCode.updateMany({ where: { email, codeHash: hash(email, code), used: false }, data: { used: true } });
     console.error('OTP mail failed', e);
     throw new Error('Unable to deliver login code');
   }
