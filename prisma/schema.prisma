@@ -47,12 +47,6 @@ model Staff {
   active             Boolean   @default(true)
   canManageProducts  Boolean   @default(false)
   lastLoginAt        DateTime?
-  mfaEnabled         Boolean   @default(false)
-  totpSecretEnc      String?
-  totpPendingSecretEnc String?
-  recoveryCodeHashes String[]  @default([])
-  webAuthnCredentials WebAuthnCredential[]
-  mfaChallenges      MfaChallenge[]
   createdAt   DateTime  @default(now())
 }
 
@@ -155,29 +149,3 @@ model AuditLog {
   @@index([createdAt])
 }
 
-
-model WebAuthnCredential {
-  id           String   @id @default(cuid())
-  staffId      String
-  staff        Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
-  credentialId String   @unique
-  publicKey    Bytes
-  counter      BigInt   @default(0)
-  transports   String[] @default([])
-  createdAt    DateTime @default(now())
-  lastUsedAt   DateTime?
-
-  @@index([staffId])
-}
-
-model MfaChallenge {
-  id        String   @id @default(cuid())
-  staffId   String
-  staff     Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
-  challenge String   @unique
-  purpose   String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@index([staffId, purpose])
-}
