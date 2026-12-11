@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MfaSetup } from '@/components/admin/mfa-setup';
 import { prisma } from '@/lib/prisma';
 import { requireStaff } from '@/lib/auth';
 import { getStats } from '@/lib/stats';
@@ -22,6 +23,7 @@ export default async function SuperHome() {
   ]);
   return (
     <AdminShell staff={staff} portal="super" title="Super Dashboard">
+      <Panel title="Account Security"><MfaSetup /></Panel>
       <div className="stats">
         <StatCard tone="ink" label="Total Sales" value={taka(total._sum.total || 0)} sub={`${total._count} orders`} />
         <StatCard tone="sand" label="Paid (Collected)" value={taka(collected._sum.total || 0)} sub="PAID orders" />
