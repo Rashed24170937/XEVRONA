@@ -12,6 +12,7 @@ async function settle(valId: string) {
   const order = await prisma.order.findUnique({ where: { number: v.tran_id } });
   if (!order) return null;
   if (order.paymentStatus === 'PAID') return order;
+  if (order.status === 'CANCELLED' || order.status === 'RETURNED') return null;
   const paidAmount = Number(v.amount);
   if (
     order.paymentMethod !== 'SSLCOMMERZ' ||
@@ -25,7 +26,7 @@ async function settle(valId: string) {
     return null;
   }
   const settled = await prisma.order.updateMany({
-    where: { id: order.id, paymentMethod: 'SSLCOMMERZ', paymentStatus: 'UNPAID' },
+    where: { id: order.id, status: order.status, paymentMethod: 'SSLCOMMERZ', paymentStatus: 'UNPAID' },
     data: {
       paymentStatus: 'PAID',
       status: order.status === 'PENDING' ? 'CONFIRMED' : order.status,
