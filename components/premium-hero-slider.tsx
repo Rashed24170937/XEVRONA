@@ -25,9 +25,9 @@ const slides = [
   },
   {
     slug: 'toys',
-    label: 'TOYS',
-    image: 'https://images.unsplash.com/photo-1599629954294-14df9ecbf9e8?auto=format&fit=crop&w=3840&q=90',
-    position: 'center',
+    label: 'FASHION',
+    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2560&q=95',
+    position: 'center 42%',
   },
   {
     slug: 'food',
@@ -37,7 +37,7 @@ const slides = [
   },
 ];
 
-const AUTOPLAY_MS = 7000;
+const AUTOPLAY_MS = 5500;
 
 export function PremiumHeroSlider() {
   const [active, setActive] = useState(0);
