@@ -51,7 +51,7 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
       if (!res.ok) throw new Error(data.error || 'Something went wrong');
       if (data.gatewayUrl) { window.location.href = data.gatewayUrl; return; }
       clear();
-      router.push(`/order/${data.number}`);
+      router.push(`/order/${data.number}?token=${data.accessToken}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
       setBusy(false);
