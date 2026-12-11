@@ -2,7 +2,7 @@ services:
   - type: web
     name: xevrona
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: npm install && npx prisma db push --skip-generate && npx tsx prisma/seed.ts && npm run build
     startCommand: npm start
