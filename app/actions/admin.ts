@@ -1,0 +1,99 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import type { OrderStatus, PaymentStatus } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import { requireStaff } from '@/lib/auth';
+import { audit } from '@/lib/audit';
+import { setOrderStatus } from '@/lib/orders';
+import { shortId, slugify } from '@/lib/format';
+
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
+const num = (fd: FormData, k: string) => Math.max(0, Math.round(Number(str(fd, k)) || 0));
+
+export async function saveProduct(fd: FormData) {
+  const staff = await requireStaff('admin');
+  const id = str(fd, 'id');
+  const back = `/admin/products/${id || 'new'}`;
+
+  const images = str(fd, 'images').split('\n').map((s) => s.trim()).filter((s) => /^(https?:\/\/|\/)/.test(s));
+  const data = {
+    name: str(fd, 'name'),
+    description: str(fd, 'description') || null,
+    price: num(fd, 'price'),
+    comparePrice: num(fd, 'comparePrice') || null,
+    stock: num(fd, 'stock'),
+    badge: str(fd, 'badge') || null,
+    featured: fd.get('featured') === 'on',
+    active: fd.get('active') === 'on',
+    categoryId: str(fd, 'categoryId') || null,
+    images,
+  };
+  if (data.name.length < 2) redirect(`${back}?error=${encodeURIComponent('Enter a product name')}`);
+  if (data.price < 1) redirect(`${back}?error=${encodeURIComponent('Price must be greater than 0')}`);
+
+  if (id) {
+    await prisma.product.update({ where: { id }, data });
+    await audit(staff.email, 'Product updated', data.name);
+  } else {
+    await prisma.product.create({ data: { ...data, slug: `${slugify(data.name)}-${shortId()}` } });
+    await audit(staff.email, 'New Product', data.name);
+  }
+  revalidatePath('/', 'layout');
+  redirect('/admin/products');
+}
+
+export async function deleteProduct(fd: FormData) {
+  const staff = await requireStaff('admin');
+  const id = str(fd, 'id');
+  const p = await prisma.product.findUnique({ where: { id }, include: { _count: { select: { items: true } } } });
+  if (!p) return;
+  if (p._count.items > 0) {
+    // Hidden instead of deleted to preserve order history
+    await prisma.product.update({ where: { id }, data: { active: false } });
+    await audit(staff.email, 'Product hidden (has orders)', p.name);
+  } else {
+    await prisma.product.delete({ where: { id } });
+    await audit(staff.email, 'Product deleted', p.name);
+  }
+  revalidatePath('/', 'layout');
+}
+
+export async function saveCategory(fd: FormData) {
+  const staff = await requireStaff('admin');
+  const name = str(fd, 'name');
+  if (name.length < 2) return;
+  const image = str(fd, 'image') || null;
+  const exists = await prisma.category.findUnique({ where: { name } });
+  if (!exists) {
+    await prisma.category.create({ data: { name, image, slug: `${slugify(name)}-${shortId()}` } });
+    await audit(staff.email, 'New Category', name);
+  }
+  revalidatePath('/', 'layout');
+}
+
+export async function deleteCategory(fd: FormData) {
+  const staff = await requireStaff('admin');
+  const c = await prisma.category.delete({ where: { id: str(fd, 'id') } });
+  await audit(staff.email, 'Category deleted', c.name);
+  revalidatePath('/', 'layout');
+}
+
+export async function updateOrder(fd: FormData) {
+  const staff = await requireStaff('admin');
+  const id = str(fd, 'id');
+  await setOrderStatus(id, str(fd, 'status') as OrderStatus);
+  const order = await prisma.order.update({
+    where: { id },
+    data: {
+      paymentStatus: str(fd, 'paymentStatus') as PaymentStatus,
+      courier: str(fd, 'courier') || null,
+      trackingCode: str(fd, 'trackingCode') || null,
+      adminNote: str(fd, 'adminNote') || null,
+    },
+  });
+  await audit(staff.email, 'Order updated', `${order.number} → ${order.status}/${order.paymentStatus}`);
+  revalidatePath(`/admin/orders/${id}`);
+  revalidatePath('/admin/orders');
+}

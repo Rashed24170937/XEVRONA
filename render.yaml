@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: xevrona
+    runtime: node
+    plan: starter   # free plan sleeps the site when idle; for a real business use starter or higher
+    region: singapore
+    buildCommand: npm install && npx prisma db push --skip-generate && npx tsx prisma/seed.ts && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://xevrona.shop
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: SEED_DEMO
+        value: "true"
+      - key: SSLCZ_LIVE
+        value: "false"
+      - key: MAIL_FROM
+        value: XEVRONA <noreply@xevrona.shop>
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SUPER_ADMIN_EMAIL
+        sync: false
+      - key: SUPER_ADMIN_NAME
+        sync: false
+      - key: ORDER_NOTIFY_EMAIL
+        sync: false
+      - key: SSLCZ_STORE_ID
+        sync: false
+      - key: SSLCZ_STORE_PASSWORD
+        sync: false

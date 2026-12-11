@@ -1,0 +1,43 @@
+import { requireStaff } from '@/lib/auth';
+import { getSettings } from '@/lib/settings';
+import { sslConfigured } from '@/lib/sslcommerz';
+import { AdminShell } from '@/components/admin/shell';
+import { Panel } from '@/components/admin/ui';
+import { saveSettings } from '@/app/actions/super';
+
+export const metadata = { title: 'Site Settings', robots: { index: false } };
+
+export default async function SettingsPage() {
+  const me = await requireStaff('super');
+  const s = await getSettings();
+  const T = (name: keyof typeof s, label: string, ph = '') => (
+    <label><span className="lbl">{label}</span><input className="field" name={name} defaultValue={s[name]} placeholder={ph} /></label>
+  );
+  const C = (name: keyof typeof s, label: string) => <label className="check"><input type="checkbox" name={name} defaultChecked={s[name] === 'true'} /> {label}</label>;
+  return (
+    <AdminShell staff={me} portal="super" title="Site Settings">
+      <form action={saveSettings} className="stack">
+        <Panel title="Store Information">
+          <div className="form-grid">
+            {T('storeName', 'Store name')}{T('tagline', 'Tagline')}{T('phone', 'Support phone')}{T('whatsapp', 'WhatsApp number')}
+            {T('email', 'Support email')}{T('facebook', 'Facebook page link', 'https://facebook.com/…')}
+            <div className="full">{T('address', 'Address')}</div>
+            <div className="full">{T('announcement', 'Top announcement bar (hidden if left empty)')}</div>
+          </div>
+        </Panel>
+        <Panel title="Delivery Charge (৳)">
+          <div className="form-grid">{T('shipInside', 'Inside Dhaka')}{T('shipOutside', 'Outside Dhaka')}{T('freeShipOver', 'Free delivery above this amount (0 = off)')}</div>
+        </Panel>
+        <Panel title="Payment Method">
+          <div className="stack">
+            {C('codEnabled', 'Cash on Delivery enabled')}
+            {C('sslEnabled', 'Online Payment (SSLCommerz) enabled')}
+            <p className="muted">SSLCommerz keys: {sslConfigured() ? '✓ configured' : '✗ Set SSLCZ_STORE_ID and SSLCZ_STORE_PASSWORD in the Render Environment'}</p>
+            <div className="form-grid">{C('bkashEnabled', 'bKash (manual Send Money)')}{T('bkashNumber', 'bKash number')}{C('nagadEnabled', 'Nagad (manual Send Money)')}{T('nagadNumber', 'Nagad number')}</div>
+          </div>
+        </Panel>
+        <div className="row-end"><button className="button button-dark">Save Settings</button></div>
+      </form>
+    </AdminShell>
+  );
+}

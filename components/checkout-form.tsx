@@ -1,0 +1,112 @@
+'use client';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCart } from './cart-store';
+import { taka } from '@/lib/format';
+
+type Cfg = {
+  shipInside: number; shipOutside: number; freeShipOver: number;
+  cod: boolean; ssl: boolean; bkash: boolean; bkashNumber: string; nagad: boolean; nagadNumber: string;
+};
+
+export function CheckoutForm({ cfg }: { cfg: Cfg }) {
+  const { items, ready, subtotal, clear } = useCart();
+  const router = useRouter();
+  const methods = [
+    cfg.cod && { id: 'COD', title: 'Cash on Delivery', hint: 'Pay when you receive the product' },
+    cfg.ssl && { id: 'SSLCOMMERZ', title: 'Online Payment', hint: 'Card, bKash, Nagad, Rocket, Banking' },
+    cfg.bkash && { id: 'BKASH', title: 'bKash (Send Money)', hint: `Send to ${cfg.bkashNumber}` },
+    cfg.nagad && { id: 'NAGAD', title: 'Nagad (Send Money)', hint: `Send to ${cfg.nagadNumber}` },
+  ].filter(Boolean) as { id: string; title: string; hint: string }[];
+
+  const [area, setArea] = useState<'INSIDE_DHAKA' | 'OUTSIDE_DHAKA'>('INSIDE_DHAKA');
+  const [method, setMethod] = useState(methods[0]?.id || '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const free = cfg.freeShipOver > 0 && subtotal >= cfg.freeShipOver;
+  const shipping = free ? 0 : area === 'INSIDE_DHAKA' ? cfg.shipInside : cfg.shipOutside;
+
+  if (!ready) return <p className="muted">Loading…</p>;
+  if (items.length === 0)
+    return <div className="empty-state"><h1>Cart is empty</h1><Link href="/shop" className="button button-dark" style={{ marginTop: 20 }}>View Products</Link></div>;
+  if (methods.length === 0) return <p className="muted">No payment method is available right now. Please try again later.</p>;
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    const f = new FormData(e.currentTarget);
+    const body = {
+      items: items.map((i) => ({ id: i.id, qty: i.qty })),
+      name: f.get('name'), phone: f.get('phone'), email: f.get('email') || '',
+      address: f.get('address'), district: f.get('district'), area, note: f.get('note') || '',
+      paymentMethod: method, trxId: f.get('trxId') || '', senderNumber: f.get('senderNumber') || '',
+      website: f.get('website') || '',
+    };
+    try {
+      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong');
+      if (data.gatewayUrl) { window.location.href = data.gatewayUrl; return; }
+      clear();
+      router.push(`/order/${data.number}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setBusy(false);
+    }
+  }
+
+  const manual = method === 'BKASH' || method === 'NAGAD';
+  return (
+    <form className="checkout-grid" onSubmit={submit}>
+      <div>
+        <h2 className="sub-title">Delivery Information</h2>
+        <input className="field" name="name" placeholder="Your name *" required />
+        <input className="field" name="phone" placeholder="Mobile number * (01XXXXXXXXX)" inputMode="tel" required />
+        <input className="field" name="email" type="email" placeholder="Email (optional, for order confirmation)" />
+        <input className="field" name="district" placeholder="District / Thana *" required />
+        <textarea className="field" name="address" rows={3} placeholder="Full address (house, road, area) *" required />
+        <textarea className="field" name="note" rows={2} placeholder="Order note (optional)" />
+        <input name="website" tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: '-9999px' }} aria-hidden />
+
+        <h2 className="sub-title">Delivery Area</h2>
+        <div className="choice-row">
+          <label className={`choice ${area === 'INSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'INSIDE_DHAKA'} onChange={() => setArea('INSIDE_DHAKA')} />Inside Dhaka <b>{taka(cfg.shipInside)}</b></label>
+          <label className={`choice ${area === 'OUTSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'OUTSIDE_DHAKA'} onChange={() => setArea('OUTSIDE_DHAKA')} />Outside Dhaka <b>{taka(cfg.shipOutside)}</b></label>
+        </div>
+
+        <h2 className="sub-title">Payment Method</h2>
+        {methods.map((m) => (
+          <label key={m.id} className={`choice block ${method === m.id ? 'on' : ''}`}>
+            <input type="radio" checked={method === m.id} onChange={() => setMethod(m.id)} />
+            <span><b>{m.title}</b><small>{m.hint}</small></span>
+          </label>
+        ))}
+        {manual && (
+          <div className="manual-box">
+            <p>Please send {taka(subtotal + shipping)} to <b>{method === 'BKASH' ? cfg.bkashNumber : cfg.nagadNumber}</b> via Send Money, then enter the details below. We will verify and confirm your order.</p>
+            <input className="field" name="senderNumber" placeholder="Number you sent from *" required />
+            <input className="field" name="trxId" placeholder="Transaction ID *" required />
+          </div>
+        )}
+      </div>
+
+      <aside className="summary">
+        <h2 className="sub-title" style={{ marginTop: 0 }}>Order Summary</h2>
+        {items.map((i) => (
+          <div className="sum-row" key={i.id}><span>{i.name} × {i.qty}</span><b>{taka(i.price * i.qty)}</b></div>
+        ))}
+        <div className="sum-row"><span>Subtotal</span><b>{taka(subtotal)}</b></div>
+        <div className="sum-row"><span>Delivery Charge</span><b>{shipping === 0 ? 'Free' : taka(shipping)}</b></div>
+        <div className="sum-row total"><span>Total</span><b>{taka(subtotal + shipping)}</b></div>
+        {error && <p className="form-error">{error}</p>}
+        <button className="button button-dark" style={{ width: '100%', marginTop: 14 }} disabled={busy}>
+          {busy ? 'Please wait…' : method === 'SSLCOMMERZ' ? 'Go to Payment' : 'Confirm Order'}
+        </button>
+        <p className="muted" style={{ marginTop: 10 }}>By placing an order you agree to our <Link href="/pages/terms"><u>Terms & Conditions</u></Link>.</p>
+      </aside>
+    </form>
+  );
+}
