@@ -1,6 +1,0 @@
-import { NextResponse } from 'next/server';
-import { getStaff } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
-import { audit } from '@/lib/audit';
-import { createRecoveryCodes,decryptSecret,verifyTotp } from '@/lib/mfa';
-export async function POST(req:Request){const staff=await getStaff();if(!staff)return NextResponse.json({error:'Unauthorised'},{status:401});const body=await req.json().catch(()=>null) as {code?:string}|null;if(!body?.code||!/^\d{6}$/.test(body.code))return NextResponse.json({error:'Enter the 6-digit authenticator code'},{status:400});const row=await prisma.staff.findUnique({where:{id:staff.id}});if(!row?.totpPendingSecretEnc)return NextResponse.json({error:'Start authenticator setup first'},{status:400});let secret:string;try{secret=decryptSecret(row.totpPendingSecretEnc)}catch{return NextResponse.json({error:'MFA encryption configuration error'},{status:500})}if(!verifyTotp(secret,body.code))return NextResponse.json({error:'Invalid authenticator code'},{status:401});const recovery=createRecoveryCodes();await prisma.staff.update({where:{id:staff.id},data:{mfaEnabled:true,totpSecretEnc:row.totpPendingSecretEnc,totpPendingSecretEnc:null,recoveryCodeHashes:recovery.hashes}});await audit(staff.email,'MFA enabled','TOTP authenticator');return NextResponse.json({ok:true,recoveryCodes:recovery.codes})}

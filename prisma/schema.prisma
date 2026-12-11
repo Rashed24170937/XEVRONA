@@ -41,6 +41,7 @@ enum PaymentStatus {
 model Staff {
   id          String    @id @default(cuid())
   email       String    @unique
+  passwordHash String?
   name        String
   role        Role      @default(ADMIN)
   active             Boolean   @default(true)

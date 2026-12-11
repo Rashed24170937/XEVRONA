@@ -1,0 +1,31 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { getStaff } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
+import { hashPassword, verifyPassword } from '@/lib/password';
+import { audit } from '@/lib/audit';
+
+const schema = z.object({
+  currentPassword: z.string().max(128).optional().default(''),
+  password: z.string().min(12).max(128),
+  confirmPassword: z.string().min(12).max(128),
+});
+
+export async function POST(req: Request) {
+  const staff = await getStaff();
+  if (!staff) return NextResponse.json({ error: 'Please log in again.' }, { status: 401 });
+
+  const parsed = schema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'Use a password with at least 12 characters.' }, { status: 400 });
+  if (parsed.data.password !== parsed.data.confirmPassword) {
+    return NextResponse.json({ error: 'Passwords do not match.' }, { status: 400 });
+  }
+  if (staff.passwordHash && !(await verifyPassword(parsed.data.currentPassword, staff.passwordHash))) {
+    return NextResponse.json({ error: 'Current password is incorrect.' }, { status: 401 });
+  }
+
+  const passwordHash = await hashPassword(parsed.data.password);
+  await prisma.staff.update({ where: { id: staff.id }, data: { passwordHash } });
+  await audit(staff.email, 'Login password updated');
+  return NextResponse.json({ ok: true });
+}

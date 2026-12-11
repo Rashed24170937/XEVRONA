@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requireStaff } from '@/lib/auth';
 import { audit } from '@/lib/audit';
+import { hashPassword } from '@/lib/password';
 import { BOOLEAN_SETTINGS, SETTING_DEFAULTS, type SettingKey } from '@/lib/settings';
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();

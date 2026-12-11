@@ -34,10 +34,11 @@ export default async function Team() {
           <form action={addStaff} className="stack">
             <input className="field" name="name" placeholder="Name" />
             <input className="field" name="email" type="email" placeholder="Email *" required />
+            <input className="field" name="password" type="password" placeholder="Initial password (12+ characters) *" minLength={12} maxLength={128} required />
             <select className="field" name="role"><option value="ADMIN">Admin (orders and customers)</option><option value="SUPER_ADMIN">Super Admin (everything)</option></select>
             <label className="choice"><input type="checkbox" name="canManageProducts" /> Allow product and category management</label>
             <button className="button button-dark">Add</button>
-            <p className="muted">No password needed. Admin product access can be granted or revoked here at any time.</p>
+            <p className="muted">Each team member signs in with email, password, then an email verification code. Product access can be granted or revoked here at any time.</p>
           </form>
         </Panel>
       </div>
