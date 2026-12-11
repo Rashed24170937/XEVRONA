@@ -13,9 +13,21 @@ export async function addStaff(fd: FormData) {
   const email = str(fd, 'email').toLowerCase();
   const name = str(fd, 'name') || email.split('@')[0];
   const role = str(fd, 'role') === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'ADMIN';
+  const canManageProducts = role === 'ADMIN' && fd.get('canManageProducts') === 'on';
   if (!/^\S+@\S+\.\S+$/.test(email)) return;
-  await prisma.staff.upsert({ where: { email }, update: { name, role, active: true }, create: { email, name, role } });
+  await prisma.staff.upsert({ where: { email }, update: { name, role, active: true, canManageProducts }, create: { email, name, role, canManageProducts } });
   await audit(me.email, 'Team member added', `${email} (${role})`);
+  revalidatePath('/super/team');
+}
+
+export async function toggleProductPermission(fd: FormData) {
+  const me = await requireStaff('super');
+  const id = str(fd, 'id');
+  const s = await prisma.staff.findUnique({ where: { id } });
+  if (!s || s.role !== 'ADMIN') return;
+  const enabled = fd.get('enabled') === 'true';
+  await prisma.staff.update({ where: { id }, data: { canManageProducts: enabled } });
+  await audit(me.email, enabled ? 'Product management enabled' : 'Product management disabled', s.email);
   revalidatePath('/super/team');
 }
 
