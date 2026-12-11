@@ -9,10 +9,10 @@ export const metadata: Metadata = { title: 'Order Status', robots: { index: fals
 
 const STEPS = ['PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
 
-export default async function OrderPage({ params }: { params: Promise<{ number: string }> }) {
-  const { number } = await params;
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ number: string }>; searchParams: Promise<{ token?: string }> }) {
+  const [{ number }, { token }] = await Promise.all([params, searchParams]);
   const o = await prisma.order.findUnique({ where: { number }, include: { items: true } });
-  if (!o) notFound();
+  if (!o || !o.accessToken || !token || token.length !== 64 || token !== o.accessToken) notFound();
 
   const failed = o.paymentStatus === 'FAILED' || o.status === 'CANCELLED' || o.status === 'RETURNED';
   const idx = STEPS.indexOf(o.status);
