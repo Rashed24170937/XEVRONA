@@ -15,8 +15,10 @@ export async function addStaff(fd: FormData) {
   const name = str(fd, 'name') || email.split('@')[0];
   const role = str(fd, 'role') === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'ADMIN';
   const canManageProducts = role === 'ADMIN' && fd.get('canManageProducts') === 'on';
-  if (!/^\S+@\S+\.\S+$/.test(email)) return;
-  await prisma.staff.upsert({ where: { email }, update: { name, role, active: true, canManageProducts }, create: { email, name, role, canManageProducts } });
+  const password = str(fd, 'password');
+  if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 12 || password.length > 128) return;
+  const passwordHash = await hashPassword(password);
+  await prisma.staff.upsert({ where: { email }, update: { name, role, active: true, canManageProducts, passwordHash }, create: { email, name, role, canManageProducts, passwordHash } });
   await audit(me.email, 'Team member added', `${email} (${role})`);
   revalidatePath('/super/team');
 }
