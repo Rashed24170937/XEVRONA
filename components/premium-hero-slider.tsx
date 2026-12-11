@@ -8,7 +8,7 @@ const slides = [
   {
     slug: 'fashion',
     label: 'FASHION',
-    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2560&q=95',
+    image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=3840&q=90',
     position: 'center 42%',
   },
   {
@@ -25,9 +25,9 @@ const slides = [
   },
   {
     slug: 'toys',
-    label: 'FASHION',
-    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2560&q=95',
-    position: 'center 42%',
+    label: 'TOYS',
+    image: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=3840&q=90',
+    position: 'center',
   },
   {
     slug: 'food',
@@ -37,7 +37,7 @@ const slides = [
   },
 ];
 
-const AUTOPLAY_MS = 5500;
+const AUTOPLAY_MS = 4750;
 
 export function PremiumHeroSlider() {
   const [active, setActive] = useState(0);
