@@ -14,18 +14,28 @@ async function settle(valId: string) {
   if (!order) return null;
   if (order.paymentStatus === 'PAID') return order;
   const paidAmount = Number(v.amount);
-  if (!Number.isFinite(paidAmount) || paidAmount !== order.total || v.currency_type !== 'BDT') {
-    console.error('amount mismatch', v.tran_id, v.amount, order.total);
+  if (
+    order.paymentMethod !== 'SSLCOMMERZ' ||
+    v.tran_id !== order.number ||
+    !Number.isFinite(paidAmount) ||
+    paidAmount !== order.total ||
+    v.currency_type !== 'BDT' ||
+    v.store_id !== process.env.SSLCZ_STORE_ID
+  ) {
+    console.error('payment validation mismatch', v.tran_id);
     return null;
   }
-  return prisma.order.update({
-    where: { id: order.id },
+  const settled = await prisma.order.updateMany({
+    where: { id: order.id, paymentMethod: 'SSLCOMMERZ', paymentStatus: 'UNPAID' },
     data: {
       paymentStatus: 'PAID',
       status: order.status === 'PENDING' ? 'CONFIRMED' : order.status,
       gatewayRef: v.bank_tran_id || valId,
     },
   });
+  if (settled.count === 1) return prisma.order.findUnique({ where: { id: order.id } });
+  const latest = await prisma.order.findUnique({ where: { id: order.id } });
+  return latest?.paymentStatus === 'PAID' ? latest : null;
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ result: string }> }) {
@@ -38,15 +48,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ result:
     if (result === 'success' || result === 'ipn') {
       const order = valId ? await settle(valId) : null;
       if (result === 'ipn') return new Response('OK');
-      return go(`/order/${order?.number || tran}`);
+      const target = order || (tran ? await prisma.order.findUnique({ where: { number: tran } }) : null);
+      return target?.accessToken
+        ? go(`/order/${target.number}?token=${encodeURIComponent(target.accessToken)}`)
+        : go('/track');
     }
     if ((result === 'fail' || result === 'cancel') && tran) {
       const order = await prisma.order.findUnique({ where: { number: tran } });
       if (order && order.paymentMethod === 'SSLCOMMERZ' && order.paymentStatus === 'UNPAID') {
-        await setOrderStatus(order.id, 'CANCELLED');
-        await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: 'FAILED' } });
+        const failed = await prisma.order.updateMany({
+          where: { id: order.id, paymentMethod: 'SSLCOMMERZ', paymentStatus: 'UNPAID' },
+          data: { paymentStatus: 'FAILED' },
+        });
+        if (failed.count === 1) await setOrderStatus(order.id, 'CANCELLED');
       }
-      return go(`/order/${tran}`);
+      const latest = await prisma.order.findUnique({ where: { number: tran } });
+      return latest?.accessToken
+        ? go(`/order/${latest.number}?token=${encodeURIComponent(latest.accessToken)}`)
+        : go('/track');
     }
   } catch (e) {
     console.error('payment callback error', e);
