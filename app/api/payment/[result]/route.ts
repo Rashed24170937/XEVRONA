@@ -13,7 +13,8 @@ async function settle(valId: string) {
   const order = await prisma.order.findUnique({ where: { number: v.tran_id } });
   if (!order) return null;
   if (order.paymentStatus === 'PAID') return order;
-  if (Math.abs(Number(v.amount) - order.total) >= 1) {
+  const paidAmount = Number(v.amount);
+  if (!Number.isFinite(paidAmount) || paidAmount !== order.total || v.currency_type !== 'BDT') {
     console.error('amount mismatch', v.tran_id, v.amount, order.total);
     return null;
   }
