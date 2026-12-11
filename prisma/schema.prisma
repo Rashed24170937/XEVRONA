@@ -43,8 +43,9 @@ model Staff {
   email       String    @unique
   name        String
   role        Role      @default(ADMIN)
-  active      Boolean   @default(true)
-  lastLoginAt DateTime?
+  active             Boolean   @default(true)
+  canManageProducts  Boolean   @default(false)
+  lastLoginAt        DateTime?
   createdAt   DateTime  @default(now())
 }
 
@@ -92,6 +93,7 @@ model Product {
 model Order {
   id            String        @id @default(cuid())
   number        String        @unique
+  accessToken   String?       @unique
   name          String
   phone         String
   email         String?
