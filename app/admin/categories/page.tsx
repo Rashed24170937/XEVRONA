@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { requireProductManager } from '@/lib/auth';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel } from '@/components/admin/ui';
 import { deleteCategory, saveCategory } from '@/app/actions/admin';
@@ -7,7 +7,7 @@ import { deleteCategory, saveCategory } from '@/app/actions/admin';
 export const metadata = { title: 'Categories', robots: { index: false } };
 
 export default async function Categories() {
-  const staff = await requireStaff('admin');
+  const staff = await requireProductManager();
   const cats = await prisma.category.findMany({ include: { _count: { select: { products: true } } }, orderBy: { name: 'asc' } });
   return (
     <AdminShell staff={staff} portal="admin" title="Categories">
