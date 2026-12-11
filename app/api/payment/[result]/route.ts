@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { setOrderStatus } from '@/lib/orders';
 import { validateSslPayment } from '@/lib/sslcommerz';
 import { siteUrl } from '@/lib/format';
 
@@ -48,24 +47,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ result:
     if (result === 'success' || result === 'ipn') {
       const order = valId ? await settle(valId) : null;
       if (result === 'ipn') return new Response('OK');
-      const target = order || (tran ? await prisma.order.findUnique({ where: { number: tran } }) : null);
-      return target?.accessToken
-        ? go(`/order/${target.number}?token=${encodeURIComponent(target.accessToken)}`)
+      return order?.accessToken
+        ? go(`/order/${order.number}?token=${encodeURIComponent(order.accessToken)}`)
         : go('/track');
     }
-    if ((result === 'fail' || result === 'cancel') && tran) {
-      const order = await prisma.order.findUnique({ where: { number: tran } });
-      if (order && order.paymentMethod === 'SSLCOMMERZ' && order.paymentStatus === 'UNPAID') {
-        const failed = await prisma.order.updateMany({
-          where: { id: order.id, paymentMethod: 'SSLCOMMERZ', paymentStatus: 'UNPAID' },
-          data: { paymentStatus: 'FAILED' },
-        });
-        if (failed.count === 1) await setOrderStatus(order.id, 'CANCELLED');
-      }
-      const latest = await prisma.order.findUnique({ where: { number: tran } });
-      return latest?.accessToken
-        ? go(`/order/${latest.number}?token=${encodeURIComponent(latest.accessToken)}`)
-        : go('/track');
+    if (result === 'fail' || result === 'cancel') {
+      // Fail/cancel callbacks do not carry a server-verifiable signature.
+      // Do not trust their transaction number to expose or mutate an order.
+      return go('/track');
     }
   } catch (e) {
     console.error('payment callback error', e);
