@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { requireProductManager } from '@/lib/auth';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel, Pill } from '@/components/admin/ui';
 import { deleteProduct } from '@/app/actions/admin';
@@ -9,7 +9,7 @@ import { taka } from '@/lib/format';
 export const metadata = { title: 'Products', robots: { index: false } };
 
 export default async function Products({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const staff = await requireStaff('admin');
+  const staff = await requireProductManager();
   const q = (await searchParams).q?.trim();
   const products = await prisma.product.findMany({ where: q ? { name: { contains: q, mode: 'insensitive' } } : {}, include: { category: true }, orderBy: { createdAt: 'desc' } });
   return (
