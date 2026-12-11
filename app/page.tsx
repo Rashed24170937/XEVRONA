@@ -3,6 +3,7 @@ import { ArrowUpRight, Banknote, Headphones, ShieldCheck, Truck } from 'lucide-r
 import { prisma } from '@/lib/prisma';
 import { ProductCard } from '@/components/product-card';
 import { getSettings } from '@/lib/settings';
+import { PremiumHeroSlider } from '@/components/premium-hero-slider';
 
 export default async function Home() {
   const s = await getSettings();
@@ -15,14 +16,7 @@ export default async function Home() {
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-content">
-          <div className="eyebrow">Premium Collection</div>
-          <h1>Things you love,<br />discovered anew.</h1>
-          <p>{s.tagline}. Safe delivery across Bangladesh, with cash on delivery and online payment options.</p>
-          <Link href="/shop" className="button button-light">View Collection <ArrowUpRight size={15} /></Link>
-        </div>
-      </section>
+      <PremiumHeroSlider />
 
       <div className="trust-row">
         <div className="trust-item"><Banknote /> Cash on Delivery</div>
