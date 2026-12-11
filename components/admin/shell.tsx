@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users } from 'lucide-react';
 
-type Staff = { name: string; email: string; role: string };
+type Staff = { name: string; email: string; role: string; canManageProducts?: boolean };
 
 const storeNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -29,7 +29,7 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
         <div className="side-brand">XEVRONA<small>{portal === 'super' ? 'SUPER ADMIN' : 'ADMIN'}</small></div>
         {portal === 'super' && (<><div className="nav-group">Super Control</div>{superNav.map((n) => <Item key={n.href} {...n} />)}</>)}
         <div className="nav-group">Store Management</div>
-        {storeNav.map((n) => <Item key={n.href} {...n} />)}
+        {storeNav.filter((n) => isSuper || staff.canManageProducts || !['/admin/products', '/admin/categories'].includes(n.href)).map((n) => <Item key={n.href} {...n} />)}
         {portal === 'admin' && isSuper && (<><div className="nav-group">Super</div><Item {...superNav[0]} /></>)}
         <div className="nav-group">Site</div>
         <a className="nav-item" href="/" target="_blank" rel="noreferrer"><Store size={17} />View Store</a>
