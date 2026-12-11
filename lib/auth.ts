@@ -4,7 +4,11 @@ import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
 
 export const COOKIE = 'xv_staff';
-const secret = new TextEncoder().encode(process.env.AUTH_SECRET || 'dev-only-secret-change-me-before-deploy');
+function getAuthSecret() {
+  const value = process.env.AUTH_SECRET;
+  if (!value || value.length < 32) throw new Error('AUTH_SECRET must be configured with at least 32 characters');
+  return new TextEncoder().encode(value);
+}
 
 export async function createStaffSession(staffId: string) {
   const token = await new SignJWT({})
@@ -12,7 +16,7 @@ export async function createStaffSession(staffId: string) {
     .setSubject(staffId)
     .setIssuedAt()
     .setExpirationTime('12h')
-    .sign(secret);
+    .sign(getAuthSecret());
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -30,7 +34,7 @@ export async function getStaff() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, getAuthSecret());
     const staff = await prisma.staff.findUnique({ where: { id: String(payload.sub) } });
     return staff && staff.active ? staff : null;
   } catch {
