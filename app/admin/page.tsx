@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MfaSetup } from '@/components/admin/mfa-setup';
 import { requireStaff } from '@/lib/auth';
 import { getStats } from '@/lib/stats';
 import { AdminShell } from '@/components/admin/shell';
@@ -13,6 +14,7 @@ export default async function AdminHome() {
   const st = await getStats();
   return (
     <AdminShell staff={staff} portal="admin" title="Dashboard">
+      <Panel title="Account Security"><MfaSetup /></Panel>
       <div className="stats">
         <StatCard tone="ink" label="Today's Sales" value={taka(st.todaySales)} sub={`${st.todayCount} orders`} />
         <StatCard tone="sand" label="Last 30 Days' Sales" value={taka(st.monthSales)} sub={`${st.monthCount} orders`} />
