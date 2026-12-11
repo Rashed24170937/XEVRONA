@@ -49,3 +49,9 @@ export async function requireStaff(portal: 'admin' | 'super' = 'admin') {
   if (portal === 'super' && staff.role !== 'SUPER_ADMIN') redirect('/admin');
   return staff;
 }
+
+export async function requireProductManager() {
+  const staff = await requireStaff('admin');
+  if (staff.role !== 'SUPER_ADMIN' && !staff.canManageProducts) redirect('/admin?error=product-access');
+  return staff;
+}
