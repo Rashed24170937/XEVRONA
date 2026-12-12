@@ -14,7 +14,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
       where: { active: true, ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}), ...(category ? { category: { slug: category } } : {}) },
-      select: { id: true, slug: true, name: true, price: true, comparePrice: true, images: true, badge: true, stock: true, category: { select: { name: true } } },
+      select: { id: true, slug: true, name: true, price: true, comparePrice: true, images: true, badge: true, stock: true, availabilityLabel: true, category: { select: { name: true } } },
       orderBy,
       take: 48,
     }),
