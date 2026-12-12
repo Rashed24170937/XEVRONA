@@ -7,7 +7,7 @@ import { audit } from '@/lib/audit';
 
 const schema = z.object({
   currentPassword: z.string().max(128).optional().default(''),
-  password: z.string().min(12).max(128),
+  password: z.string().min(6).max(15),
   confirmPassword: z.string().min(12).max(128),
 });
 
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!staff) return NextResponse.json({ error: 'Please log in again.' }, { status: 401 });
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: 'Use a password with at least 12 characters.' }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: 'Password must be 6–15 characters.' }, { status: 400 });
   if (parsed.data.password !== parsed.data.confirmPassword) {
     return NextResponse.json({ error: 'Passwords do not match.' }, { status: 400 });
   }
