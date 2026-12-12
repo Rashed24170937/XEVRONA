@@ -374,25 +374,24 @@ textarea.field { resize: vertical; }
   .premium-slide-track { transition:none !important; }
 }
 
-/* XEVRONA global brand lockup */
+/* XEVRONA code-drawn full logo lockup */
 .header .wordmark {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  gap: 10px;
-  min-width: 225px;
-  color: #142b47;
-  letter-spacing: 0;
+  width: clamp(190px, 20vw, 260px);
+  min-width: 0;
   text-decoration: none;
 }
-.xevrona-brand-mark { display: block; width: 62px; height: 52px; flex: 0 0 auto; }
-.wordmark-copy { display: flex; flex-direction: column; gap: 2px; line-height: 1; white-space: nowrap; }
-.wordmark-copy strong { font: 800 22px/1 var(--display); letter-spacing: 2.4px; color: #142b47; }
-.wordmark-copy small { font: 600 8px/1.2 var(--font); letter-spacing: .65px; color: #a58a5c; }
+.xevrona-brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 82px;
+  object-fit: contain;
+}
 @media (max-width: 700px) {
-  .header .wordmark { min-width: 0; gap: 6px; }
-  .xevrona-brand-mark { width: 45px; height: 40px; }
-  .wordmark-copy strong { font-size: 17px; letter-spacing: 1.6px; }
-  .wordmark-copy small { font-size: 6.5px; letter-spacing: .35px; }
+  .header .wordmark { width: clamp(148px, 43vw, 184px); }
+  .xevrona-brand-logo { max-height: 62px; }
   .header-actions { gap: 11px; }
 }
