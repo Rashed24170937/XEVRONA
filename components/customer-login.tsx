@@ -1,0 +1,52 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+
+export function CustomerLogin() {
+  const search = useSearchParams();
+  const [email,setEmail]=useState(''), [name,setName]=useState(''), [code,setCode]=useState('');
+  const [step,setStep]=useState<'email'|'code'>('email'), [busy,setBusy]=useState(false), [error,setError]=useState('');
+  const providerError = search.get('error');
+  const providerMessage = providerError === 'provider-not-configured' ? 'This sign-in option is not configured yet.'
+    : providerError === 'account-link-required' ? 'An account already exists with this email. Sign in with email code first.'
+    : providerError ? 'Sign-in was not completed. Please try again.' : '';
+  async function request(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setError('');
+    try {
+      const r=await fetch('/api/customer/otp/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,name:name.trim()||undefined})});
+      const d=await r.json(); if(!r.ok) throw new Error(d.error||'Could not send code');
+      setStep('code');
+    } catch(e) { setError(e instanceof Error?e.message:'Please try again'); } finally { setBusy(false); }
+  }
+  async function verify(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setError('');
+    try {
+      const r=await fetch('/api/customer/otp/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code,name:name.trim()||undefined})});
+      const d=await r.json(); if(!r.ok) throw new Error(d.error||'Invalid code');
+      window.location.href=d.redirect||'/account';
+    } catch(e) { setError(e instanceof Error?e.message:'Please try again'); setBusy(false); }
+  }
+  return <div className="page-shell"><div className="form-card">
+    <p className="section-kicker">WELCOME TO XEVRONA</p><h1>{step==='email'?'Sign in or create account':'Check your email'}</h1>
+    <p className="muted">{step==='email'?'Use your email address to continue. New customers will get an account automatically.':'Enter the 6-digit code we sent. It expires in 10 minutes.'}</p>
+    {providerMessage && <p className="form-error">{providerMessage}</p>}
+    {step==='email' ? <>
+      <a className="button button-outline" style={{width:'100%',marginTop:18}} href="/api/customer/oauth/start/google">Continue with Google</a>
+      <a className="button button-outline" style={{width:'100%',marginTop:10}} href="/api/customer/oauth/start/facebook">Continue with Facebook</a>
+      <div style={{display:'flex',alignItems:'center',gap:12,margin:'20px 0',color:'#888',fontSize:12}}><span style={{height:1,background:'#ddd',flex:1}}/>OR CONTINUE WITH EMAIL<span style={{height:1,background:'#ddd',flex:1}}/></div>
+      <form onSubmit={request}>
+        <label className="lbl">Name (optional for existing account)</label><input className="field" value={name} onChange={e=>setName(e.target.value)} maxLength={80} placeholder="Your name"/>
+        <label className="lbl">Email address</label><input className="field" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/>
+        {error && <p className="form-error">{error}</p>}
+        <button className="button button-dark" style={{width:'100%'}} disabled={busy}>{busy?'Sending…':'Send email code'}</button>
+      </form>
+    </> : <form onSubmit={verify}>
+      <label className="lbl">6-digit code sent to {email}</label><input className="field code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="••••••"/>
+      {error && <p className="form-error">{error}</p>}
+      <button className="button button-dark" style={{width:'100%'}} disabled={busy||code.length!==6}>{busy?'Verifying…':'Verify & Continue'}</button>
+      <button type="button" className="link-btn" style={{marginTop:14}} onClick={()=>{setStep('email');setCode('');setError('');}}>Use a different email</button>
+    </form>}
+    <p className="muted" style={{marginTop:20}}>By continuing, you agree to our <Link href="/pages/terms"><u>Terms & Conditions</u></Link>.</p>
+  </div></div>;
+}
