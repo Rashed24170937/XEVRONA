@@ -6,6 +6,8 @@ on:
     paths:
       - 'lib/checkout-schema.ts'
       - 'lib/orders.ts'
+      - 'lib/password.ts'
+      - 'lib/sslcommerz.ts'
       - 'app/api/checkout/route.ts'
       - 'components/checkout-form.tsx'
       - 'tests/**'
@@ -15,6 +17,8 @@ on:
     paths:
       - 'lib/checkout-schema.ts'
       - 'lib/orders.ts'
+      - 'lib/password.ts'
+      - 'lib/sslcommerz.ts'
       - 'app/api/checkout/route.ts'
       - 'components/checkout-form.tsx'
       - 'tests/**'
