@@ -6,13 +6,15 @@ import { mailLayout, sendMail } from '@/lib/mail';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, req.url));
+  // Always redirect customers to the public site URL, never Render's internal localhost origin.
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\\/+$/, '');
+  const appUrl = (path: string) => new URL(path, `${base}/`);
+  const fail = (reason: string) => NextResponse.redirect(appUrl(`/login?error=${encodeURIComponent(reason)}`));
   if (provider !== 'google' && provider !== 'facebook') return fail('oauth-failed');
   const expected = req.cookies.get(`xv_oauth_${provider}`)?.value;
   const state = req.nextUrl.searchParams.get('state');
   const code = req.nextUrl.searchParams.get('code');
   if (!expected || !state || state !== expected || !code) return fail('oauth-state');
-  const base = process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin;
   const redirectUri = `${base}/api/customer/oauth/callback/${provider}`;
   try {
     let email = '', name = '', image: string | null = null, providerId = '';
@@ -70,13 +72,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
         console.error('OAuth 2FA email failed', e);
         return fail('verification-email-failed');
       }
-      const res = NextResponse.redirect(new URL(`/login?step=second&email=${encodeURIComponent(email)}`, req.url));
+      const res = NextResponse.redirect(appUrl(`/login?step=second&email=${encodeURIComponent(email)}`));
       res.cookies.set('xv_customer_2fa', customer.id, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 300 });
       res.cookies.delete(`xv_oauth_${provider}`);
       return res;
     }
     await createCustomerSession(customer.id);
-    const res = NextResponse.redirect(new URL('/account', req.url));
+    const res = NextResponse.redirect(appUrl('/account'));
     res.cookies.delete(`xv_oauth_${provider}`);
     return res;
   } catch (e) {
