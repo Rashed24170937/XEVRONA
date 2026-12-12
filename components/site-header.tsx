@@ -1,11 +1,11 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { useCart } from './cart-store';
 
 export function SiteHeader({ name, announcement }: { name: string; announcement: string }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);\n  const [profileImage, setProfileImage] = useState<string | null>(null);\n  useEffect(() => { fetch('/api/customer/profile').then(r => r.ok ? r.json() : null).then(d => setProfileImage(d?.image || null)).catch(() => {}); }, []);
   const { count } = useCart();
   const links = [
     { href: '/shop', label: 'All Products' },
@@ -21,7 +21,7 @@ export function SiteHeader({ name, announcement }: { name: string; announcement:
         <nav className="desktop-nav">{links.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>
         <div className="header-actions">
           <Link href="/shop" aria-label="Search"><Search /></Link>
-          <Link href="/login" aria-label="Sign in or My Account"><UserRound /></Link>
+          <Link href="/account" aria-label="My Account" className="header-profile">{profileImage ? <img src={profileImage} alt="" /> : <UserRound />}</Link>
           <Link href="/cart" aria-label="Cart" className="cart-link">
             <ShoppingBag />
             {count > 0 && <b className="cart-count">{count}</b>}
