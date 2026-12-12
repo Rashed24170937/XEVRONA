@@ -4,21 +4,71 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { getSettings } from '@/lib/settings';
 
+const SITE_URL = 'https://xevrona.shop';
+
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
+  const description = 'XEVRONA is a global multi-category online marketplace for shopping across fashion, electronics, home, lifestyle and everyday essentials.';
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-    title: { default: `${s.storeName} — ${s.tagline}`, template: `%s | ${s.storeName}` },
-    description: s.tagline,
+    metadataBase: new URL(SITE_URL),
+    applicationName: 'XEVRONA',
+    title: {
+      default: 'XEVRONA — Global Online Marketplace',
+      template: '%s | XEVRONA',
+    },
+    description,
+    keywords: ['XEVRONA', 'XEVRONA shop', 'XEVRONA online shopping', 'global online marketplace', 'fashion', 'electronics', 'home and lifestyle'],
+    alternates: { canonical: '/' },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
+    openGraph: {
+      type: 'website',
+      url: SITE_URL,
+      siteName: 'XEVRONA',
+      title: 'XEVRONA — Global Online Marketplace',
+      description,
+      locale: 'en_US',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'XEVRONA — Global Online Marketplace',
+      description,
+    },
+    category: 'shopping',
   };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: 'XEVRONA',
+        url: SITE_URL,
+        email: s.email,
+        telephone: s.phone,
+        description: 'A global multi-category online marketplace.',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: 'XEVRONA',
+        alternateName: ['XEVRONA Shop', 'XEVRONA Online Store'],
+        publisher: { '@id': `${SITE_URL}/#organization` },
+        inLanguage: ['en', 'bn'],
+      },
+    ],
+  };
   return (
-    <html lang="bn">
+    <html lang="en">
+      <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
+      </head>
       <body>
         <SiteHeader name={s.storeName} announcement={s.announcement} />
         <main>{children}</main>
