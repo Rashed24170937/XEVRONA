@@ -1,6 +1,14 @@
 import type { MetadataRoute } from 'next';
 
+const SITE_URL = 'https://xevrona.shop';
+
 export default function robots(): MetadataRoute.Robots {
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  return { rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/super', '/api', '/checkout', '/order'] }, sitemap: `${site}/sitemap.xml` };
+  return {
+    rules: [
+      { userAgent: '*', allow: '/', disallow: ['/admin', '/superdomain', '/api', '/checkout', '/order', '/account'] },
+      { userAgent: 'Googlebot', allow: '/' },
+    ],
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
+  };
 }
