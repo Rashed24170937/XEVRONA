@@ -17,7 +17,7 @@ export default async function SettingsPage() {
   const C = (name: keyof typeof s, label: string) => <label className="check"><input type="checkbox" name={name} defaultChecked={s[name] === 'true'} /> {label}</label>;
   return (
     <AdminShell staff={me} portal="super" title="Settings">
-      <Panel title="Login & Password Security"><PasswordSettings hasPassword={Boolean(me.passwordHash)} /></Panel>
+      <Panel title="Login & Password Security"><PasswordSettings hasPassword={Boolean(me.passwordHash)} currentEmail={me.email} /></Panel>
       <form action={saveSettings} className="stack">
         <Panel title="Store Information">
           <div className="form-grid">
