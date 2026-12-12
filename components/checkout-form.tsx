@@ -41,6 +41,7 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
     setBusy(true);
     const f = new FormData(e.currentTarget);
     const body = {
+      acceptedTerms,
       items: items.map((i) => ({ id: i.id, qty: i.qty })),
       name: f.get('name'), phone: f.get('phone'), email: f.get('email') || '',
       address: f.get('address'), district: f.get('district'), area, note: f.get('note') || '',
