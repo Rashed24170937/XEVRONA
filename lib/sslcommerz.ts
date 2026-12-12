@@ -41,7 +41,6 @@ export async function initSslPayment(o: InitInput) {
     product_profile: 'general',
     num_of_item: String(o.itemCount),
   });
-  // Use Node HTTPS directly so the connection timeout is controlled by this integration.
   const data = await new Promise<Record<string, unknown>>((resolve, reject) => {
     const req = httpsRequest(
       `${base()}/gwprocess/v4/api.php`,
@@ -77,7 +76,10 @@ export async function initSslPayment(o: InitInput) {
     req.end(body.toString());
   });
   if (data.status !== 'SUCCESS' || typeof data.GatewayPageURL !== 'string' || !data.GatewayPageURL) {
-    throw new Error(data.failedreason || 'Could not start the payment gateway');
+    const reason = typeof data.failedreason === 'string' && data.failedreason
+      ? data.failedreason
+      : 'Could not start the payment gateway';
+    throw new Error(reason);
   }
   return data.GatewayPageURL;
 }
