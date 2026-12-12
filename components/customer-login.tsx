@@ -24,7 +24,7 @@ export function CustomerLogin() {
     try {
       const r=await fetch('/api/customer/otp/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code,name:name.trim()||undefined})});
       const d=await r.json(); if(!r.ok) throw new Error(d.error||'Invalid code');
-      if(d.secondFactorRequired){setStep('second');setCode('');setError('');return;}
+      if(d.secondFactorRequired){setStep('second');setCode('');setError('');setBusy(false);return;}
       window.location.href=d.redirect||'/account';
     } catch(e) { setError(e instanceof Error?e.message:'Please try again'); setBusy(false); }
   }
@@ -45,7 +45,7 @@ export function CustomerLogin() {
     </> : <form onSubmit={verify}>
       <label className="lbl">{step==='second'?'Second security code sent to ':'6-digit code sent to '}{email}</label><input className="field code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="••••••"/>
       {error && <p className="form-error">{error}</p>}
-      <button className="button button-dark" style={{width:'100%'}} disabled={busy||code.length!==6}>{busy?'Verifying…':'{step==='second'?'Verify & Sign In':'Verify & Continue'}'}</button>
+      <button className="button button-dark" style={{width:'100%'}} disabled={busy||code.length!==6}>{busy?'Verifying…':step==='second'?'Verify & Sign In':'Verify & Continue'}</button>
       <button type="button" className="link-btn" style={{marginTop:14}} onClick={()=>{setStep('email');setCode('');setError('');}}>Use a different email</button>
     </form>}
     <p className="muted" style={{marginTop:20}}>By continuing, you agree to our <Link href="/pages/terms"><u>Terms & Conditions</u></Link>.</p>
