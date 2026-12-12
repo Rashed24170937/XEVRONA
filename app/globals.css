@@ -361,3 +361,15 @@ textarea.field { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   .premium-slide-image, .premium-slide-content, .premium-slide-progress { animation: none !important; }
 }
+
+
+/* True GPU-accelerated horizontal carousel track */
+.premium-slide-viewport { position:absolute; inset:0; z-index:-2; overflow:hidden; }
+.premium-slide-track { display:flex; width:500%; height:100%; transition:transform 760ms cubic-bezier(.22,.61,.36,1); will-change:transform; }
+.premium-slide-panel { position:relative; flex:0 0 20%; width:20%; height:100%; overflow:hidden; }
+.premium-slide-panel img { display:block; width:100%; height:100%; object-fit:cover; filter:brightness(1.12) contrast(1.06) saturate(1.08); pointer-events:none; user-select:none; }
+.premium-slide-content { animation:premium-copy-in .42s cubic-bezier(.22,.61,.36,1) both; }
+.premium-slide-progress { animation:premium-progress 5.5s linear both; }
+@media (prefers-reduced-motion:reduce) {
+  .premium-slide-track { transition:none !important; }
+}
