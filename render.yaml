@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm install && npx prisma db push --skip-generate && npx tsx prisma/seed.ts && npm run build
+    buildCommand: npm install && npx prisma db push --skip-generate && npx prisma migrate deploy && npx tsx prisma/seed.ts && npm run build
     startCommand: npm start
     healthCheckPath: /
     envVars:
