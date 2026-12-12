@@ -5,11 +5,13 @@ import { useSearchParams } from 'next/navigation';
 
 export function CustomerLogin() {
   const search = useSearchParams();
-  const [email,setEmail]=useState(''), [name,setName]=useState(''), [code,setCode]=useState('');
-  const [step,setStep]=useState<'email'|'code'|'second'>('email'), [busy,setBusy]=useState(false), [error,setError]=useState('');
+  const [email,setEmail]=useState(()=>search.get('email')||''), [name,setName]=useState(''), [code,setCode]=useState('');
+  const [step,setStep]=useState<'email'|'code'|'second'>(search.get('step')==='second'?'second':'email'), [busy,setBusy]=useState(false), [error,setError]=useState('');
   const providerError = search.get('error');
   const providerMessage = providerError === 'provider-not-configured' ? 'This sign-in option is not configured yet.'
     : providerError === 'account-link-required' ? 'An account already exists with this email. Sign in with email code first.'
+    : providerError === 'too-many-codes' ? 'Too many verification requests. Please try again in 10 minutes.'
+    : providerError === 'verification-email-failed' ? 'We could not send your security code. Please try signing in again.'
     : providerError ? 'Sign-in was not completed. Please try again.' : '';
   async function request(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setError('');
