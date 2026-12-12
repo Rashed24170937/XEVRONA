@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from './cart-store';
 import { taka } from '@/lib/format';
-import { useState as useConsentState } from 'react';
 
 type Cfg = {
   shipInside: number; shipOutside: number; freeShipOver: number;
@@ -25,7 +24,7 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
   const [method, setMethod] = useState(methods[0]?.id || '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [acceptedTerms, setAcceptedTerms] = useConsentState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const free = cfg.freeShipOver > 0 && subtotal >= cfg.freeShipOver;
   const shipping = free ? 0 : area === 'INSIDE_DHAKA' ? cfg.shipInside : cfg.shipOutside;
