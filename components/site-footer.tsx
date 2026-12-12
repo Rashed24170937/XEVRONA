@@ -12,6 +12,7 @@ export function SiteFooter({ s }: { s: Settings }) {
         <div className="footer-col">
           <h4>Shop</h4>
           <Link href="/shop">All Products</Link>
+          <Link href="/new-arrivals">New Arrivals</Link>
           <Link href="/track">Track Order</Link>
           <Link href="/cart">Cart</Link>
         </div>
