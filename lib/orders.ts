@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { checkoutSchema, type CheckoutInput } from './checkout-schema';
+export { checkoutSchema } from './checkout-schema';
 import type { OrderStatus } from '@prisma/client';
 import { prisma } from './prisma';
 import { getSettings } from './settings';
