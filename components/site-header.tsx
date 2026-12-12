@@ -11,7 +11,7 @@ export function SiteHeader({ name, announcement }: { name: string; announcement:
   const { count } = useCart();
   const links = [
     { href: '/shop', label: 'All Products' },
-    { href: '/shop?sort=new', label: 'New Arrivals' },
+    { href: '/new-arrivals', label: 'New Arrivals' },
     { href: '/track', label: 'Track Order' },
     { href: '/pages/about', label: 'About Us' },
   ];
