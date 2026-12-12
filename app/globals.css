@@ -433,3 +433,41 @@ textarea.field { resize: vertical; }
 .about-contact-note svg{color:#9a8969;flex:none}
 @media(max-width:900px){.about-hero-mark{right:5%;opacity:.45}.about-promise-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.about-hero{min-height:560px;padding:70px 7%}.about-hero h1{letter-spacing:-1.8px}.about-hero-mark{width:170px;height:170px;right:-25px;top:26%;opacity:.25}.about-hero-mark span{font-size:120px}.about-hero-foot{left:7%;right:7%;font-size:7px}.about-story,.about-promises{padding:65px 7%}.about-story-copy{grid-template-columns:1fr;gap:18px}.about-promise-heading{display:block}.about-promise-heading p{margin-top:15px}.about-promise-grid{grid-template-columns:1fr;gap:10px}.about-promise-card{min-height:0}.about-promise-card h3{margin-top:20px}.about-mission{padding:72px 7%}.about-contact{grid-template-columns:1fr;gap:35px;padding:65px 7%}}
+
+
+/* ---------- Premium New Arrivals ---------- */
+.new-arrivals-page { color: #14243a; }
+.new-arrivals-hero { min-height: 390px; position: relative; overflow: hidden; display: flex; align-items: center; background: linear-gradient(115deg,#0d1c31 0%,#172c48 58%,#263b55 100%); color: #fff; }
+.new-arrivals-hero-inner { width: 100%; max-width: 1320px; margin: 0 auto; padding: 66px 7% 54px; position: relative; z-index: 1; }
+.new-arrivals-eyebrow { display: flex; align-items: center; gap: 10px; color: #e1cfaa; font: 600 10px var(--display); letter-spacing: 3px; }
+.new-arrivals-hero h1 { margin: 24px 0 14px; font: 600 clamp(48px,7vw,82px)/1.05 var(--display); letter-spacing: -3px; }
+.new-arrivals-hero h1 span { color: #d7c49d; }
+.new-arrivals-hero p { max-width: 510px; margin: 0; color: #d6dce4; font-size: 15px; line-height: 1.9; }
+.new-arrivals-hero-bottom { display: flex; align-items: center; gap: 28px; margin-top: 35px; flex-wrap: wrap; }
+.new-arrivals-hero-bottom > span { color: #d7c49d; font: 600 9px var(--display); letter-spacing: 2px; }
+.new-arrivals-hero-bottom a { display: inline-flex; align-items: center; gap: 12px; color: #14243a; background: #eee5d4; padding: 12px 17px; font-size: 12px; font-weight: 700; transition: background .2s, transform .2s; }
+.new-arrivals-hero-bottom a:hover { background: #fff; transform: translateY(-2px); }
+.new-arrivals-hero-mark { position: absolute; right: 7%; top: 50%; transform: translateY(-55%); color: #ffffff09; font: 800 clamp(240px,35vw,470px)/1 var(--display); letter-spacing: -30px; pointer-events: none; }
+.new-arrivals-content { max-width: 1320px; margin: 0 auto; padding: 68px 6% 90px; }
+.new-arrivals-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding-bottom: 25px; margin-bottom: 30px; border-bottom: 1px solid #e8e5dd; }
+.new-arrivals-kicker { color: #9d8c6d; font: 700 10px var(--display); letter-spacing: 2.5px; }
+.new-arrivals-heading h2 { margin: 7px 0 2px; font: 600 clamp(27px,3vw,38px)/1.25 var(--display); letter-spacing: -1px; }
+.new-arrivals-heading p { margin: 0; color: #858585; font-size: 13px; }
+.new-arrivals-count { display: flex; align-items: center; gap: 10px; color: #9d8c6d; }
+.new-arrivals-count strong { font: 600 34px/1 var(--display); color: #14243a; }
+.new-arrivals-count span { font: 700 9px/1.35 var(--display); letter-spacing: 1.5px; }
+.new-arrivals-grid { row-gap: 42px; }
+.new-arrivals-empty { min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid #e8e5dd; background: linear-gradient(135deg,#fbfaf7,#f5f2eb); padding: 35px 20px; color: #9d8c6d; }
+.new-arrivals-empty h3 { margin: 15px 0 5px; color: #14243a; font: 600 21px var(--font); }
+.new-arrivals-empty p { margin: 0; color: #777; font-size: 13px; }
+@media (max-width: 700px) {
+  .new-arrivals-hero { min-height: 365px; }
+  .new-arrivals-hero-inner { padding: 56px 7% 45px; }
+  .new-arrivals-hero h1 { font-size: clamp(45px,12vw,62px); letter-spacing: -2px; }
+  .new-arrivals-hero p { font-size: 13px; max-width: 340px; }
+  .new-arrivals-hero-mark { right: -2%; top: 48%; font-size: 250px; }
+  .new-arrivals-content { padding: 48px 5% 65px; }
+  .new-arrivals-heading { align-items: end; }
+  .new-arrivals-count strong { font-size: 28px; }
+  .new-arrivals-grid { row-gap: 28px; }
+}
