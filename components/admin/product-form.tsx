@@ -1,17 +1,44 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import { saveProduct } from '@/app/actions/admin';
 
-type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; stock?: number; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[] };
+type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; stock?: number; availabilityLabel?: string; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[] };
 
 export function ProductForm({ p = {}, categories, error }: { p?: P; categories: { id: string; name: string }[]; error?: string }) {
+  const [images, setImages] = useState<string[]>(p.images || []);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  async function uploadFiles(files: FileList | null) {
+    if (!files?.length) return;
+    setUploading(true);
+    setUploadError('');
+    try {
+      for (const file of Array.from(files)) {
+        const body = new FormData();
+        body.set('file', file);
+        const response = await fetch('/api/admin/product-images', { method: 'POST', body });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Image upload failed');
+        setImages((current) => [...current, result.url]);
+      }
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : 'Image upload failed');
+    } finally {
+      setUploading(false);
+    }
+  }
   return (
     <form action={saveProduct} className="panel form-grid">
       <input type="hidden" name="id" value={p.id || ''} />
       {error && <p className="form-error full">{error}</p>}
+      {uploadError && <p className="form-error full">{uploadError}</p>}
       <label className="full"><span className="lbl">Product name *</span><input className="field" name="name" defaultValue={p.name} required /></label>
       <label><span className="lbl">Price (৳) *</span><input className="field" name="price" type="number" min={1} defaultValue={p.price} required /></label>
       <label><span className="lbl">Previous price (৳) — to show a discount</span><input className="field" name="comparePrice" type="number" min={0} defaultValue={p.comparePrice ?? ''} /></label>
-      <label><span className="lbl">Stock *</span><input className="field" name="stock" type="number" min={0} defaultValue={p.stock ?? 0} required /></label>
+      <label><span className="lbl">Stock quantity *</span><input className="field" name="stock" type="number" min={0} step={1} defaultValue={p.stock ?? 0} required /></label>
+      <label><span className="lbl">Availability text</span><input className="field" name="availabilityLabel" maxLength={40} defaultValue={p.availabilityLabel || 'Available'} placeholder="Available" /></label>
       <label><span className="lbl">Category</span>
         <select className="field" name="categoryId" defaultValue={p.categoryId || ''}><option value="">— None —</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
       </label>
@@ -20,9 +47,17 @@ export function ProductForm({ p = {}, categories, error }: { p?: P; categories: 
         <label><input type="checkbox" name="active" defaultChecked={p.active ?? true} /> Show on site</label>
         <label><input type="checkbox" name="featured" defaultChecked={p.featured} /> Featured on homepage</label>
       </div>
-      <label className="full"><span className="lbl">Image links (one per line; the first is the main image)</span><textarea className="field" name="images" rows={4} defaultValue={(p.images || []).join('\n')} placeholder="https://…/photo.jpg" /></label>
+      <div className="full">
+        <label className="lbl" htmlFor="product-image-upload">Upload product images</label>
+        <input id="product-image-upload" className="field" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={uploading} onChange={(e) => { void uploadFiles(e.target.files); e.currentTarget.value = ''; }} />
+        <small className="muted">JPG, PNG, WebP or AVIF · maximum 8 MB per image. First image is the main product photo.</small>
+        {uploading && <p className="muted">Uploading images…</p>}
+        <div className="image-preview-grid">{images.map((src, i) => <div key={src} className="image-preview-item"><img src={src} alt={`Product image ${i + 1}`} /><button type="button" className="link-btn danger" onClick={() => setImages((current) => current.filter((_, index) => index !== i))}>Remove</button>{i === 0 && <small>Main image</small>}</div>)}</div>
+        <label className="lbl" htmlFor="product-image-urls">Image URLs (optional, one per line)</label>
+        <textarea id="product-image-urls" className="field" name="images" rows={3} value={images.join('\n')} onChange={(e) => setImages(e.target.value.split('\n').map((s) => s.trim()).filter(Boolean))} placeholder="https://…/photo.jpg" />
+      </div>
       <label className="full"><span className="lbl">Description</span><textarea className="field" name="description" rows={6} defaultValue={p.description || ''} /></label>
-      <div className="full row-end"><Link href="/admin/products" className="button button-outline">Cancel</Link><button className="button button-dark">Save</button></div>
+      <div className="full row-end"><Link href="/admin/products" className="button button-outline">Cancel</Link><button className="button button-dark" disabled={uploading}>{uploading ? 'Uploading…' : 'Save Product'}</button></div>
     </form>
   );
 }
