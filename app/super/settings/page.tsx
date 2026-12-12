@@ -3,6 +3,7 @@ import { getSettings } from '@/lib/settings';
 import { sslConfigured } from '@/lib/sslcommerz';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel } from '@/components/admin/ui';
+import { PasswordSettings } from '@/components/admin/password-settings';
 import { saveSettings } from '@/app/actions/super';
 
 export const metadata = { title: 'Site Settings', robots: { index: false } };
@@ -15,7 +16,8 @@ export default async function SettingsPage() {
   );
   const C = (name: keyof typeof s, label: string) => <label className="check"><input type="checkbox" name={name} defaultChecked={s[name] === 'true'} /> {label}</label>;
   return (
-    <AdminShell staff={me} portal="super" title="Site Settings">
+    <AdminShell staff={me} portal="super" title="Settings">
+      <Panel title="Login & Password Security"><PasswordSettings hasPassword={Boolean(me.passwordHash)} /></Panel>
       <form action={saveSettings} className="stack">
         <Panel title="Store Information">
           <div className="form-grid">
