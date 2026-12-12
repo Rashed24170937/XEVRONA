@@ -110,6 +110,7 @@ model Product {
   price        Int
   comparePrice Int?
   stock        Int         @default(0)
+  availabilityLabel String  @default("Available")
   images       String[]
   badge        String?
   featured     Boolean     @default(false)
