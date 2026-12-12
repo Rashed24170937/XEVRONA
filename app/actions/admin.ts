@@ -24,6 +24,7 @@ export async function saveProduct(fd: FormData) {
     price: num(fd, 'price'),
     comparePrice: num(fd, 'comparePrice') || null,
     stock: num(fd, 'stock'),
+    availabilityLabel: str(fd, 'availabilityLabel').slice(0, 40) || 'Available',
     badge: str(fd, 'badge') || null,
     featured: fd.get('featured') === 'on',
     active: fd.get('active') === 'on',
