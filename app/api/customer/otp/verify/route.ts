@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { createCustomerSession, customerCodeHash, normalizeEmail } from '@/lib/customer-auth';
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   const otp = await prisma.customerOtpCode.findFirst({ where: { email, used: false, expiresAt: { gt: new Date() } }, orderBy: { createdAt: 'desc' } });
   if (!otp || otp.attempts >= 5) return NextResponse.json({ error: 'Code expired. Request a new one.' }, { status: 401 });
   const a = Buffer.from(customerCodeHash(email, p.data.code)), b = Buffer.from(otp.codeHash);
-  if (a.length !== b.length || !require('crypto').timingSafeEqual(a,b)) {
+  if (a.length !== b.length || !crypto.timingSafeEqual(a,b)) {
     await prisma.customerOtpCode.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
     return NextResponse.json({ error: 'Incorrect code' }, { status: 401 });
   }
