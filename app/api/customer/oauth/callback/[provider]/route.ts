@@ -7,7 +7,8 @@ import { mailLayout, sendMail } from '@/lib/mail';
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
   // Always redirect customers to the public site URL, never Render's internal localhost origin.
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin).replace(/\\/+$/, '');
+  const baseRaw = process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin;
+  const base = baseRaw.endsWith('/') ? baseRaw.slice(0, -1) : baseRaw;
   const appUrl = (path: string) => new URL(path, `${base}/`);
   const fail = (reason: string) => NextResponse.redirect(appUrl(`/login?error=${encodeURIComponent(reason)}`));
   if (provider !== 'google' && provider !== 'facebook') return fail('oauth-failed');
