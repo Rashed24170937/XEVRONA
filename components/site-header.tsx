@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { useCart } from './cart-store';
 
 export function SiteHeader({ name, announcement }: { name: string; announcement: string }) {
@@ -21,6 +21,7 @@ export function SiteHeader({ name, announcement }: { name: string; announcement:
         <nav className="desktop-nav">{links.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>
         <div className="header-actions">
           <Link href="/shop" aria-label="Search"><Search /></Link>
+          <Link href="/login" aria-label="Sign in or My Account"><UserRound /></Link>
           <Link href="/cart" aria-label="Cart" className="cart-link">
             <ShoppingBag />
             {count > 0 && <b className="cart-count">{count}</b>}
