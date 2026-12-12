@@ -7,15 +7,16 @@ export const metadata: Metadata = { title: 'All Products' };
 
 export default async function Shop({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const q = sp.q?.trim();
+  const q = sp.q?.trim().slice(0, 100);
   const category = sp.category;
   const orderBy = sp.sort === 'low' ? { price: 'asc' as const } : sp.sort === 'high' ? { price: 'desc' as const } : { createdAt: 'desc' as const };
 
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
       where: { active: true, ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}), ...(category ? { category: { slug: category } } : {}) },
-      include: { category: true },
+      select: { id: true, slug: true, name: true, price: true, comparePrice: true, images: true, badge: true, stock: true, category: { select: { name: true } } },
       orderBy,
+      take: 48,
     }),
     prisma.category.findMany({ orderBy: { name: 'asc' } }),
   ]);
