@@ -6,6 +6,7 @@ on:
     paths:
       - 'lib/checkout-schema.ts'
       - 'lib/orders.ts'
+      - 'app/api/checkout/route.ts'
       - 'tests/**'
       - 'package.json'
       - '.github/workflows/checkout-security-tests.yml'
