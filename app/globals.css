@@ -374,24 +374,3 @@ textarea.field { resize: vertical; }
   .premium-slide-track { transition:none !important; }
 }
 
-/* XEVRONA code-drawn full logo lockup */
-.header .wordmark {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  width: clamp(190px, 20vw, 260px);
-  min-width: 0;
-  text-decoration: none;
-}
-.xevrona-brand-logo {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 82px;
-  object-fit: contain;
-}
-@media (max-width: 700px) {
-  .header .wordmark { width: clamp(148px, 43vw, 184px); }
-  .xevrona-brand-logo { max-height: 62px; }
-  .header-actions { gap: 11px; }
-}
