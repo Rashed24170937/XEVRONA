@@ -1,3 +1,4 @@
+import { request as httpsRequest } from 'node:https';
 import { siteUrl } from './format';
 
 const base = () =>
@@ -40,12 +41,45 @@ export async function initSslPayment(o: InitInput) {
     product_profile: 'general',
     num_of_item: String(o.itemCount),
   });
-  const res = await fetch(`${base()}/gwprocess/v4/api.php`, { method: 'POST', body });
-  const data = await res.json();
-  if (data.status !== 'SUCCESS' || !data.GatewayPageURL) {
+  // Use Node HTTPS directly so the connection timeout is controlled by this integration.
+  const data = await new Promise<Record<string, unknown>>((resolve, reject) => {
+    const req = httpsRequest(
+      `${base()}/gwprocess/v4/api.php`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          'content-length': Buffer.byteLength(body.toString()),
+        },
+      },
+      (res) => {
+        let raw = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk: string) => { raw += chunk; });
+        res.on('end', () => {
+          if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
+            reject(new Error(`SSLCommerz returned HTTP ${res.statusCode || 'unknown'}`));
+            return;
+          }
+          try {
+            resolve(JSON.parse(raw) as Record<string, unknown>);
+          } catch {
+            reject(new Error('SSLCommerz returned an invalid response'));
+          }
+        });
+      },
+    );
+    const timeout = setTimeout(() => {
+      req.destroy(new Error('SSLCommerz connection timed out after 30 seconds'));
+    }, 30_000);
+    req.on('close', () => clearTimeout(timeout));
+    req.on('error', (error) => reject(error));
+    req.end(body.toString());
+  });
+  if (data.status !== 'SUCCESS' || typeof data.GatewayPageURL !== 'string' || !data.GatewayPageURL) {
     throw new Error(data.failedreason || 'Could not start the payment gateway');
   }
-  return data.GatewayPageURL as string;
+  return data.GatewayPageURL;
 }
 
 export async function validateSslPayment(valId: string) {
