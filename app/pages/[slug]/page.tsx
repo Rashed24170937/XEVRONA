@@ -33,7 +33,7 @@ export default function AboutPage() {
           <h2>A better way<br />to shop online.</h2>
           <div>
             <p className="about-lead">At XEVRONA, we believe online shopping should be simple, reliable and rewarding.</p>
-            <p>XEVRONA.shop began with a clear goal: to bridge the gap between quality products and hassle-free online shopping. What began as an initiative by <strong>M/s Rashed Enterprise</strong> has grown into a customer-first online destination committed to delivering value with every order.</p>
+            <p>XEVRONA.shop began with a clear goal: to bridge the gap between quality products and hassle-free online shopping. Over time, XEVRONA.shop has grown into a customer-first online destination committed to delivering value with every order.</p>
             <p>We are building a marketplace for modern shoppers who value authentic products, clear information, fair prices and service they can count on.</p>
           </div>
         </div>
