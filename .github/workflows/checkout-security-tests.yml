@@ -1,0 +1,33 @@
+name: Checkout Security Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/checkout-schema.ts'
+      - 'lib/orders.ts'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/checkout-security-tests.yml'
+  pull_request:
+    paths:
+      - 'lib/checkout-schema.ts'
+      - 'lib/orders.ts'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/checkout-security-tests.yml'
+
+jobs:
+  checkout-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run checkout security tests
+        run: npm test
