@@ -10,7 +10,7 @@ export default async function AdminSettingsPage() {
   return (
     <AdminShell staff={staff} portal="admin" title="Settings">
       <Panel title="Login & Password Security">
-        <PasswordSettings hasPassword={Boolean(staff.passwordHash)} />
+        <PasswordSettings hasPassword={Boolean(staff.passwordHash)} currentEmail={staff.email} />
       </Panel>
     </AdminShell>
   );
