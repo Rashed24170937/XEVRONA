@@ -49,8 +49,14 @@ export function PremiumHeroSlider() {
       onTouchEnd={handleTouchEnd}
       onTouchCancel={() => { touchStart.current = null; }}
     >
-      <div className="premium-slide-image" key={slide.slug}>
-        <img src={slide.image} alt={slide.label} style={{ objectPosition: slide.position }} fetchPriority={active === 0 ? 'high' : 'auto'} draggable={false} />
+      <div className="premium-slide-viewport">
+        <div className="premium-slide-track" style={{ transform: `translate3d(-${active * 20}%, 0, 0)` }}>
+          {slides.map((item, index) => (
+            <div className="premium-slide-panel" key={item.slug}>
+              <img src={item.image} alt={item.label} style={{ objectPosition: item.position }} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" draggable={false} />
+            </div>
+          ))}
+        </div>
       </div>
       <div className="premium-slide-shade" />
       <div className="premium-slide-content" key={`copy-${slide.slug}`}>
