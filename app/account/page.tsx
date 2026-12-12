@@ -11,6 +11,6 @@ export default async function AccountPage() {
     shippingAddress: customer.shippingAddress, shippingCity: customer.shippingCity,
     shippingPostalCode: customer.shippingPostalCode, shippingCountry: customer.shippingCountry || 'Bangladesh',
     twoFactorEnabled: customer.twoFactorEnabled,
-    googleConnected: Boolean(customer.googleId), facebookConnected: Boolean(customer.facebookId)
+    googleConnected: Boolean(customer.googleId), facebookConnected: Boolean(customer.facebookId), hasPassword: Boolean(customer.passwordHash)
   }} />;
 }
