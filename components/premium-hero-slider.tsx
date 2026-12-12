@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 const slides = [
   { slug: 'fashion', label: 'FASHION', image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1920&q=82', position: 'center 42%' },
@@ -22,8 +22,6 @@ export function PremiumHeroSlider() {
   const slide = slides[active];
 
   const goTo = (index: number) => setActive((index + slides.length) % slides.length);
-  const previous = () => goTo(active - 1);
-  const next = () => goTo(active + 1);
 
   useEffect(() => {
     if (paused) return;
@@ -34,7 +32,7 @@ export function PremiumHeroSlider() {
   const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
     if (touchStart.current === null) return;
     const distance = event.changedTouches[0].clientX - touchStart.current;
-    if (Math.abs(distance) >= SWIPE_THRESHOLD) distance < 0 ? next() : previous();
+    if (Math.abs(distance) >= SWIPE_THRESHOLD) setActive((current) => (current + (distance < 0 ? 1 : -1) + slides.length) % slides.length);
     touchStart.current = null;
   };
 
@@ -64,18 +62,6 @@ export function PremiumHeroSlider() {
         <h1><span>Everything you need.</span><span>All in one place.</span></h1>
         <p>Discover fashion, electronics, beauty, toys and everyday essentials — all brought together at XEVRONA.</p>
         <Link href={`/shop?category=${slide.slug}`} className="premium-slide-cta">Explore {slide.label} <ArrowUpRight size={17} /></Link>
-      </div>
-      <div className="premium-slide-controls">
-        <div className="premium-slide-count"><strong>{String(active + 1).padStart(2, '0')}</strong><span />{String(slides.length).padStart(2, '0')}</div>
-        <div className="premium-slide-dots" aria-label="Choose slide">
-          {slides.map((item, index) => (
-            <button key={item.slug} type="button" className={index === active ? 'active' : ''} aria-label={`Show ${item.label}`} aria-current={index === active ? 'true' : undefined} onClick={() => goTo(index)} />
-          ))}
-        </div>
-        <div className="premium-slide-arrows">
-          <button type="button" aria-label="Previous slide" onClick={previous}><ArrowLeft size={18} /></button>
-          <button type="button" aria-label="Next slide" onClick={next}><ArrowRight size={18} /></button>
-        </div>
       </div>
       <div className="premium-slide-progress" key={active} />
     </section>
