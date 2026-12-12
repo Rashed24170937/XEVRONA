@@ -5,7 +5,7 @@ import { getStaff } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { audit } from '@/lib/audit';
 
-const schema = z.object({ email: z.string().email().max(254), code: z.string().regex(/^\\d{6}$/) });
+const schema = z.object({ email: z.string().email().max(254), code: z.string().regex(/^\d{6}$/) });
 const hash = (email: string, code: string) => crypto.createHash('sha256').update(`${email}:${code}:${process.env.AUTH_SECRET}`).digest('hex');
 
 export async function POST(req: Request) {
