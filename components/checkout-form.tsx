@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from './cart-store';
 import { taka } from '@/lib/format';
+import { useState as useConsentState } from 'react';
 
 type Cfg = {
   shipInside: number; shipOutside: number; freeShipOver: number;
@@ -24,6 +25,7 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
   const [method, setMethod] = useState(methods[0]?.id || '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useConsentState(false);
 
   const free = cfg.freeShipOver > 0 && subtotal >= cfg.freeShipOver;
   const shipping = free ? 0 : area === 'INSIDE_DHAKA' ? cfg.shipInside : cfg.shipOutside;
@@ -35,6 +37,7 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!acceptedTerms) { setError('Please accept the Terms & Conditions before placing your order.'); return; }
     setError('');
     setBusy(true);
     const f = new FormData(e.currentTarget);
@@ -105,7 +108,7 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
         <button className="button button-dark" style={{ width: '100%', marginTop: 14 }} disabled={busy}>
           {busy ? 'Please wait…' : method === 'SSLCOMMERZ' ? 'Go to Payment' : 'Confirm Order'}
         </button>
-        <p className="muted" style={{ marginTop: 10 }}>By placing an order you agree to our <Link href="/pages/terms"><u>Terms & Conditions</u></Link>.</p>
+        <label className="checkout-terms"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} required /><span>I have read and agree to the <Link href="/pages/terms" target="_blank"><u>Terms &amp; Conditions</u></Link>.</span></label>
       </aside>
     </form>
   );
