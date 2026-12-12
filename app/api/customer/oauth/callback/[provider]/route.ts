@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createCustomerSession, getCustomer } from '@/lib/customer-auth';
+import crypto from 'crypto';
+import { createCustomerSession, getCustomer, customerCodeHash } from '@/lib/customer-auth';
 import { prisma } from '@/lib/prisma';
+import { mailLayout, sendMail } from '@/lib/mail';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
@@ -53,6 +55,25 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
       } else {
         customer = await prisma.customer.create({ data: { email, name, image, ...(provider === 'google' ? { googleId: providerId } : { facebookId: providerId }) } });
       }
+    }
+    if (customer.twoFactorEnabled) {
+      const recent = await prisma.customerOtpCode.count({ where: { email, createdAt: { gt: new Date(Date.now() - 10 * 60 * 1000) } } });
+      if (recent >= 3) return fail('too-many-codes');
+      const code = String(crypto.randomInt(100000, 1000000));
+      await prisma.customerOtpCode.updateMany({ where: { email, used: false }, data: { used: true } });
+      await prisma.customerOtpCode.create({ data: { email, codeHash: customerCodeHash(email, code), expiresAt: new Date(Date.now() + 5 * 60 * 1000) } });
+      try {
+        await sendMail({ to: email, subject: 'Your XEVRONA second-step verification code',
+          html: mailLayout('Additional sign-in verification', `<p>Enter this second code to finish signing in:</p><p style="font-size:34px;letter-spacing:10px;font-weight:700;background:#efeee9;padding:14px 18px;display:inline-block">${code}</p><p>This code expires in 5 minutes. Do not share it.</p>`) });
+      } catch (e) {
+        await prisma.customerOtpCode.updateMany({ where: { email, codeHash: customerCodeHash(email, code) }, data: { used: true } });
+        console.error('OAuth 2FA email failed', e);
+        return fail('verification-email-failed');
+      }
+      const res = NextResponse.redirect(new URL(`/login?step=second&email=${encodeURIComponent(email)}`, req.url));
+      res.cookies.set('xv_customer_2fa', customer.id, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 300 });
+      res.cookies.delete(`xv_oauth_${provider}`);
+      return res;
     }
     await createCustomerSession(customer.id);
     const res = NextResponse.redirect(new URL('/account', req.url));
