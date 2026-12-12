@@ -5,7 +5,9 @@ import { Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { useCart } from './cart-store';
 
 export function SiteHeader({ name, announcement }: { name: string; announcement: string }) {
-  const [open, setOpen] = useState(false);\n  const [profileImage, setProfileImage] = useState<string | null>(null);\n  useEffect(() => { fetch('/api/customer/profile').then(r => r.ok ? r.json() : null).then(d => setProfileImage(d?.image || null)).catch(() => {}); }, []);
+  const [open, setOpen] = useState(false);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+  useEffect(() => { fetch('/api/customer/profile').then(r => r.ok ? r.json() : null).then(d => setProfileImage(d?.image || null)).catch(() => {}); }, []);
   const { count } = useCart();
   const links = [
     { href: '/shop', label: 'All Products' },
