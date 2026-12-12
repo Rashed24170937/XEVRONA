@@ -67,6 +67,15 @@ model Customer {
   email      String   @unique
   name       String
   image      String?
+  phone      String?
+  gender     String?
+  dateOfBirth DateTime?
+  shippingAddress String?
+  shippingCity String?
+  shippingPostalCode String?
+  shippingCountry String?
+  passwordHash String?
+  twoFactorEnabled Boolean @default(false)
   googleId   String?  @unique
   facebookId String?  @unique
   createdAt  DateTime @default(now())
