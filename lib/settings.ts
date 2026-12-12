@@ -14,7 +14,7 @@ export const SETTING_DEFAULTS = {
   shipOutside: '130',
   freeShipOver: '0',
   codEnabled: 'true',
-  sslEnabled: 'false',
+  sslEnabled: 'true',
   bkashEnabled: 'false',
   bkashNumber: '',
   nagadEnabled: 'false',
