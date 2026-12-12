@@ -1,31 +1,75 @@
-import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getSettings } from '@/lib/settings';
+import { ArrowRight, BadgeCheck, CreditCard, Headset, ShieldCheck, Truck, Globe2, Sparkles } from 'lucide-react';
 
-// ⚠️ These are generic templates. Before going live, adapt them to your own business rules and consult a lawyer if needed.
-const pages: Record<string, { title: string; body: string[] }> = {
-  about: { title: 'About Us', body: ['XEVRONA is an online shop that delivers carefully selected quality products across Bangladesh.', 'Our goal is to offer transparent prices, secure payment and a hassle-free shopping experience.'] },
-  shipping: { title: 'Delivery Information', body: ['Delivery usually takes 1–3 business days inside Dhaka and 3–5 business days outside Dhaka.', 'The delivery charge is shown on the checkout page. You will be informed by phone or email once the order is confirmed.'] },
-  returns: { title: 'Returns & Refunds', body: ['If you receive a wrong, defective or damaged product, let us know within 3 days of receiving it.', 'If a return is approved, money paid online will be refunded through the same method or to bKash/Nagad. Update the refund timeline and conditions here according to your business policy.'] },
-  privacy: { title: 'Privacy Policy', body: ['We collect your name, phone number, address and email to process orders and deliver them. This information is not sold to third parties.', 'Card or mobile banking details for online payments are not stored on our servers; they are processed on the payment gateway secure page.'] },
-  terms: { title: 'Terms & Conditions', body: ['By placing an order on this site you accept our policies. Product prices and stock may change.', 'We reserve the right to cancel an order due to incorrect information or impossible delivery; in that case any money paid will be refunded.'] },
+export const metadata: Metadata = {
+  title: 'About Us',
+  description: 'Discover XEVRONA — a customer-first global marketplace built around authenticity, convenience and dependable service.',
 };
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  return { title: pages[slug]?.title };
-}
+const promises = [
+  { icon: BadgeCheck, title: '100% Authentic Products', text: 'Every item is carefully sourced and quality-checked before it reaches you.' },
+  { icon: CreditCard, title: 'Secure & Flexible Payments', text: 'Shop with confidence using trusted payment gateways, mobile banking, cards or Cash on Delivery where available.' },
+  { icon: Truck, title: 'Fast & Reliable Delivery', text: 'We work with trusted logistics networks to help your orders arrive safely and on time.' },
+  { icon: Headset, title: 'Dedicated Customer Support', text: 'Our support team is ready to help before and after your purchase.' },
+];
 
-export default async function InfoPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const page = pages[slug];
-  if (!page) notFound();
-  const s = await getSettings();
+export default function AboutPage() {
   return (
-    <div className="page-shell" style={{ maxWidth: 760 }}>
-      <h1 className="page-title">{page.title}</h1>
-      {page.body.map((t, i) => <p key={i} className="prose">{t}</p>)}
-      <p className="muted">Contact: {s.phone} · {s.email}</p>
+    <div className="about-page">
+      <section className="about-hero">
+        <div className="about-hero-inner">
+          <div className="about-eyebrow"><Sparkles size={14} /> THE XEVRONA STORY</div>
+          <h1>Shopping made<br /><em>simple. Trust</em> made essential.</h1>
+          <p>Welcome to XEVRONA.shop — a modern marketplace built around the things that matter most: authenticity, convenience and confidence in every order.</p>
+          <Link href="/shop" className="about-cta">Explore Our Collection <ArrowRight size={17} /></Link>
+        </div>
+        <div className="about-hero-mark"><span>X</span><small>QUALITY · TRUST · VALUE</small></div>
+        <div className="about-hero-foot"><span>EST. WITH A CUSTOMER-FIRST VISION</span><span>01 / OUR STORY</span></div>
+      </section>
+      <section className="about-story">
+        <div className="about-section-label">01 — OUR STORY</div>
+        <div className="about-story-copy">
+          <h2>A better way<br />to shop online.</h2>
+          <div>
+            <p className="about-lead">At XEVRONA, we believe online shopping should be simple, reliable and rewarding.</p>
+            <p>XEVRONA.shop began with a clear goal: to bridge the gap between quality products and hassle-free online shopping. What began as an initiative by <strong>M/s Rashed Enterprise</strong> has grown into a customer-first online destination committed to delivering value with every order.</p>
+            <p>We are building a marketplace for modern shoppers who value authentic products, clear information, fair prices and service they can count on.</p>
+          </div>
+        </div>
+      </section>
+      <section className="about-promises">
+        <div className="about-section-label">02 — THE XEVRONA DIFFERENCE</div>
+        <div className="about-promise-heading"><h2>Good shopping<br />starts with trust.</h2><p>From product selection to the moment your order arrives, we focus on making every step feel clear and dependable.</p></div>
+        <div className="about-promise-grid">
+          {promises.map(({ icon: Icon, title, text }, i) => (
+            <article className="about-promise-card" key={title}>
+              <div className="about-card-top"><span>0{i + 1}</span><Icon size={23} strokeWidth={1.5} /></div>
+              <h3>{title}</h3><p>{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="about-mission">
+        <div className="about-mission-icon"><Globe2 size={26} strokeWidth={1.4} /></div>
+        <div className="about-section-label">03 — OUR MISSION</div>
+        <h2>Quality within reach.<br /><em>Confidence in every order.</em></h2>
+        <p>To make quality products accessible at fair prices while setting a standard for trust, transparency and customer satisfaction in e-commerce.</p>
+      </section>
+      <section className="about-contact">
+        <div>
+          <div className="about-section-label">04 — GET IN TOUCH</div>
+          <h2>We’d love<br />to hear from you.</h2>
+          <p>Questions, feedback or need a hand with an order? Our team is here to help.</p>
+          <Link href="/shop" className="about-cta about-cta-light">Shop Now <ArrowRight size={17} /></Link>
+        </div>
+        <div className="about-contact-details">
+          <a href="mailto:support@xevrona.shop"><span>Email</span><strong>support@xevrona.shop</strong><ArrowRight size={16} /></a>
+          <a href="https://wa.me/8801818216451" target="_blank" rel="noreferrer"><span>Phone / WhatsApp</span><strong>+8801818216451</strong><ArrowRight size={16} /></a>
+          <div><span>Address</span><strong>Hangzhou, Zhejiang, China</strong></div>
+          <div className="about-contact-note"><ShieldCheck size={17} /> We’re committed to a more trusted shopping experience.</div>
+        </div>
+      </section>
     </div>
   );
 }
