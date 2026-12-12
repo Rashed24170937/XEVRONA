@@ -35,6 +35,7 @@ export default async function ProductPage({ params }: Props) {
           <h1>{p.name}</h1>
           <div className="detail-price">{taka(p.price)} {off > 0 && <><del>{taka(p.comparePrice!)}</del> <span className="off">-{off}%</span></>}</div>
           {p.description && <p style={{ whiteSpace: 'pre-line' }}>{p.description}</p>}
+          <div className="detail-note">{p.stock > 0 && p.availabilityLabel ? p.availabilityLabel : 'Unavailable'} · {p.stock} in stock</div>
           <AddToCart id={p.id} slug={p.slug} name={p.name} price={p.price} image={p.images[0] || ''} stock={p.stock} />
           <div className="detail-note">✓ Cash on delivery and online payment</div>
           <div className="detail-note">✓ Delivery across Bangladesh</div>
