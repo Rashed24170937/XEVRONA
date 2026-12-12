@@ -56,7 +56,18 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
       clear();
       router.push(`/order/${data.number}?token=${data.accessToken}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      const message = err instanceof Error ? err.message : 'Something went wrong';
+      if (method === 'SSLCOMMERZ' && message.toLowerCase().includes('payment gateway')) {
+        const fallback = methods.find((m) => m.id !== 'SSLCOMMERZ');
+        if (fallback) {
+          setMethod(fallback.id);
+          setError(`Online Payment is temporarily unavailable. We selected ${fallback.title} instead. Please review the payment method and submit your order again.`);
+        } else {
+          setError('Online Payment is temporarily unavailable. Please contact support or try again later.');
+        }
+      } else {
+        setError(message);
+      }
       setBusy(false);
     }
   }
