@@ -19,9 +19,7 @@ export function SiteHeader({ name, announcement }: { name: string; announcement:
     <>
       {announcement && <div className="announcement">{announcement}</div>}
       <header className="header">
-        <Link href="/" className="wordmark" aria-label="XEVRONA home">
-          <img className="xevrona-brand-logo" src="/brand/xevrona-global-logo.svg" alt="XEVRONA — Shop Global • Live Better" />
-        </Link>
+        <Link href="/" className="wordmark">{name}<span>®</span></Link>
         <nav className="desktop-nav">{links.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>
         <div className="header-actions">
           <Link href="/shop" aria-label="Search"><Search /></Link>
