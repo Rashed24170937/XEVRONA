@@ -374,3 +374,9 @@ textarea.field { resize: vertical; }
   .premium-slide-track { transition:none !important; }
 }
 
+
+/* Admin product image uploader */
+.image-preview-grid{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.image-preview-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:112px}
+.image-preview-item img{width:112px;height:112px;object-fit:cover;border:1px solid var(--line,#ddd);border-radius:10px;background:#f7f4ed}
+.image-preview-item small{font-size:11px;color:var(--muted,#777)}
