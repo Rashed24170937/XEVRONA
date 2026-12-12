@@ -7,6 +7,7 @@ on:
       - 'lib/checkout-schema.ts'
       - 'lib/orders.ts'
       - 'app/api/checkout/route.ts'
+      - 'components/checkout-form.tsx'
       - 'tests/**'
       - 'package.json'
       - '.github/workflows/checkout-security-tests.yml'
@@ -14,6 +15,8 @@ on:
     paths:
       - 'lib/checkout-schema.ts'
       - 'lib/orders.ts'
+      - 'app/api/checkout/route.ts'
+      - 'components/checkout-form.tsx'
       - 'tests/**'
       - 'package.json'
       - '.github/workflows/checkout-security-tests.yml'
@@ -30,5 +33,7 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Run TypeScript check
+        run: npx tsc --noEmit
       - name: Run checkout security tests
         run: npm test
