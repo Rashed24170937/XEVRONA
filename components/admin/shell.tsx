@@ -10,6 +10,7 @@ const storeNav = [
   { href: '/admin/products', label: 'Products', icon: Package },
   { href: '/admin/categories', label: 'Categories', icon: Tags },
   { href: '/admin/customers', label: 'Customers', icon: Users },
+  { href: '/admin/test-checkout', label: 'Safe Test Checkout', icon: ShieldCheck },
 ];
 const superNav = [
   { href: '/super', label: 'Super Dashboard', icon: ShieldCheck },
