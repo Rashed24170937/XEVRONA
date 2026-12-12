@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createCustomerSession } from '@/lib/customer-auth';
+import { createCustomerSession, getCustomer } from '@/lib/customer-auth';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
@@ -46,8 +46,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
     let customer = await prisma.customer.findFirst({ where });
     if (!customer) {
       const existing = await prisma.customer.findUnique({ where: { email } });
-      if (existing) return fail('account-link-required');
-      customer = await prisma.customer.create({ data: { email, name, image, ...(provider === 'google' ? { googleId: providerId } : { facebookId: providerId }) } });
+      if (existing) {
+        const signedIn = await getCustomer();
+        if (!signedIn || signedIn.id !== existing.id) return fail('account-link-required');
+        customer = await prisma.customer.update({ where: { id: existing.id }, data: { ...(provider === 'google' ? { googleId: providerId } : { facebookId: providerId }), image: image || existing.image } });
+      } else {
+        customer = await prisma.customer.create({ data: { email, name, image, ...(provider === 'google' ? { googleId: providerId } : { facebookId: providerId }) } });
+      }
     }
     await createCustomerSession(customer.id);
     const res = NextResponse.redirect(new URL('/account', req.url));
