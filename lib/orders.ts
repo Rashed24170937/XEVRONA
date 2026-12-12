@@ -9,6 +9,7 @@ import { escapeHtml, mailLayout, sendMail } from './mail';
 export class OrderError extends Error {}
 
 export const checkoutSchema = z.object({
+  acceptedTerms: z.literal(true, { errorMap: () => ({ message: 'Please accept the Terms & Conditions before placing your order.' }) }),
   items: z.array(z.object({ id: z.string(), qty: z.number().int().min(1).max(20) })).min(1).max(30),
   name: z.string().trim().min(2, 'Enter your name').max(80),
   phone: z.string().trim(),
