@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" role="img" aria-labelledby="title desc">
+<title id="title">XEVRONA</title><desc id="desc">Global marketplace emblem with a globe, navy X, gold orbit and shopping cart, beside the XEVRONA wordmark.</desc>
+<defs>
+ <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#385675"/><stop offset=".48" stop-color="#183653"/><stop offset="1" stop-color="#0c2239"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4e8ce"/><stop offset=".45" stop-color="#c7ad83"/><stop offset="1" stop-color="#ead9b8"/></linearGradient>
+ <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7894a9"/><stop offset=".55" stop-color="#294b68"/><stop offset="1" stop-color="#122d48"/></linearGradient>
+ <clipPath id="globeClip"><circle cx="295" cy="147" r="103"/></clipPath>
+</defs>
+<!-- globe -->
+<circle cx="295" cy="147" r="108" fill="url(#ocean)" stroke="#b7c4cb" stroke-width="7"/>
+<g clip-path="url(#globeClip)" fill="#e8dcc3" stroke="#d4c6aa" stroke-width="2">
+ <path d="M207 77l22-24 34-13 22 12 8 19-17 13-5 19-23 7-7 23-23 2-17-23-18-9z"/>
+ <path d="M286 118l23-16 29 9 13 24-12 18-3 30-18 29-13 35-18-11-5-34-15-25 8-28z"/>
+ <path d="M347 61l30-13 31 17 17 29-18 16-31-5-14 18-20-12-13-26z"/>
+ <path d="M380 181l23-10 25 18-7 27-26 9-20-18z"/>
+</g>
+<path d="M295 42c-35 35-47 111-1 210M295 42c37 38 49 112 1 210M189 147h212M202 100c54 25 133 25 186 0M202 194c54-25 133-25 186 0" fill="none" stroke="#dce3e4" stroke-width="3" opacity=".42"/>
+<!-- orbit behind X -->
+<path d="M72 347C176 259 286 49 436 75c61 10 67 53 28 91" fill="none" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
+<path d="M80 350C190 425 361 434 481 316" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+<!-- X emblem -->
+<path d="M65 143l119 5 108 107 105-106 110-5-165 173 165 157-121-2-94-96-96 96-123 2 169-157z" fill="url(#navy)" stroke="#c9b58f" stroke-width="7" stroke-linejoin="round"/>
+<path d="M93 157l94 6 91 92M484 157l-90 6-91 92M94 414l94-6 90-90M484 414l-90-6-91-90" fill="none" stroke="#71869a" stroke-width="5" opacity=".7"/>
+<!-- cart -->
+<g transform="translate(295 257)" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M0 0h24l25 112h119l27-82H42"/>
+ <path d="M60 58h126M67 82h112M88 34l8 76M132 34l-1 76"/>
+ <circle cx="77" cy="139" r="13" fill="#183653"/><circle cx="165" cy="139" r="13" fill="#183653"/>
+</g>
+<path d="M510 165h-18m-9 18h-20" stroke="#c9b58f" stroke-width="6" stroke-linecap="round"/>
+<!-- wordmark -->
+<g fill="url(#navy)" font-family="Arial, Helvetica, sans-serif" font-size="174" font-weight="800" letter-spacing="1">
+ <text x="520" y="275">X</text><text x="754" y="275">V</text><text x="885" y="275">R</text><text x="1030" y="275">O</text><text x="1192" y="275">N</text><text x="1350" y="275">A</text>
+</g>
+<!-- E as three custom champagne bars -->
+<g fill="url(#gold)" stroke="#bda47b" stroke-width="2">
+ <path d="M677 110h113l-17 32H660z"/><path d="M663 176h113l-17 32H646z"/><path d="M649 242h113l-17 32H632z"/>
+</g>
+<!-- inner A cutout accent -->
+<path d="M1422 226l22 39h-44z" fill="url(#gold)"/>
+<!-- underline swoosh -->
+<path d="M510 359C720 302 1040 312 1510 360" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+<path d="M510 353C760 292 1160 299 1515 351" fill="none" stroke="url(#navy)" stroke-width="7" stroke-linecap="round"/>
+</svg>
