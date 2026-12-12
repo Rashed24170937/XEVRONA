@@ -1,0 +1,4 @@
+import { NextResponse } from 'next/server';
+import { getCustomer } from '@/lib/customer-auth';
+export async function POST(){const c=await getCustomer();if(!c)return NextResponse.json({error:'Unauthorized'},{status:401});return NextResponse.json({error:'Profile photo storage integration is being finalized. Please try again shortly.'},{status:503});}
+export async function DELETE(){const c=await getCustomer();if(!c)return NextResponse.json({error:'Unauthorized'},{status:401});return NextResponse.json({error:'Profile photo removal is not available until photo storage is connected.'},{status:503});}
