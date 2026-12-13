@@ -22,8 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: ['XEVRONA', 'XEVRONA shop', 'XEVRONA online shopping', 'global online marketplace', 'fashion', 'electronics', 'home and lifestyle'],
     alternates: { canonical: '/' },
     icons: {
-      icon: [{ url: '/favicon.ico', sizes: '16x16 32x32 48x48' }],
+      icon: [
+        { url: '/favicon-48.png', sizes: '48x48', type: 'image/png' },
+        { url: '/favicon-96.png', sizes: '96x96', type: 'image/png' },
+        { url: '/favicon.ico', sizes: '16x16 32x32', type: 'image/x-icon' },
+      ],
       shortcut: ['/favicon.ico'],
+      apple: [{ url: '/favicon-96.png', sizes: '96x96', type: 'image/png' }],
     },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     openGraph: {
