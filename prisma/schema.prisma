@@ -43,6 +43,7 @@ model Staff {
   email       String    @unique
   passwordHash String?
   name        String
+  image       String?
   role        Role      @default(ADMIN)
   active             Boolean   @default(true)
   canManageProducts  Boolean   @default(false)
