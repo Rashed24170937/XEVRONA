@@ -15,7 +15,15 @@ export async function middleware(req: NextRequest) {
   const token = req.cookies.get('xv_staff')?.value;
   try {
     if (!token) throw new Error('no token');
-    await jwtVerify(token, getAuthSecret());
+    const { payload } = await jwtVerify(token, getAuthSecret());
+    // New sessions carry a role claim for an early portal boundary. Legacy sessions
+    // without the claim still pass here but are checked against the database by requireStaff().
+    if (portal === 'super' && payload.role !== undefined && payload.role !== 'SUPER_ADMIN') {
+      const url = req.nextUrl.clone();
+      url.pathname = '/admin';
+      url.search = '';
+      return NextResponse.redirect(url);
+    }
     return NextResponse.next();
   } catch {
     const url = req.nextUrl.clone();
