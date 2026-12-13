@@ -63,17 +63,29 @@ export async function deleteProduct(fd: FormData) {
 
 export async function saveCategory(fd: FormData) {
   const staff = await requireProductManager();
+  const id = str(fd, 'id');
   const name = str(fd, 'name');
   if (name.length < 2) return;
   const image = str(fd, 'image') || null;
-  const exists = await prisma.category.findUnique({ where: { name } });
-  if (!exists) {
-    await prisma.category.create({ data: { name, image, slug: `${slugify(name)}-${shortId()}` } });
-    await audit(staff.email, 'New Category', name);
+
+  if (id) {
+    const existing = await prisma.category.findUnique({ where: { id } });
+    if (!existing) return;
+    const duplicate = await prisma.category.findUnique({ where: { name } });
+    if (duplicate && duplicate.id !== id) return;
+    await prisma.category.update({ where: { id }, data: { name, image } });
+    await audit(staff.email, 'Category updated', name);
+  } else {
+    const exists = await prisma.category.findUnique({ where: { name } });
+    if (!exists) {
+      await prisma.category.create({ data: { name, image, slug: `${slugify(name)}-${shortId()}` } });
+      await audit(staff.email, 'New Category', name);
+    }
   }
   revalidatePath('/', 'layout');
+  revalidatePath('/admin/categories');
+  revalidatePath('/super/categories');
 }
-
 export async function deleteCategory(fd: FormData) {
   const staff = await requireProductManager();
   const c = await prisma.category.delete({ where: { id: str(fd, 'id') } });
