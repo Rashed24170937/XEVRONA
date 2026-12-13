@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users, UserRound } from 'lucide-react';
 
 type Staff = { name: string; email: string; role: string; canManageProducts?: boolean };
 
 const storeNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/profile', label: 'My Profile', icon: UserRound },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/admin/products', label: 'Products', icon: Package },
@@ -13,6 +14,7 @@ const storeNav = [
 ];
 const superNav = [
   { href: '/super', label: 'Super Dashboard', icon: ShieldCheck },
+  { href: '/super/profile', label: 'My Profile', icon: UserRound },
   { href: '/super/team', label: 'Admin Team', icon: Users },
   { href: '/super/settings', label: 'Site Settings', icon: Settings },
   { href: '/super/logs', label: 'Activity Log', icon: ScrollText },
