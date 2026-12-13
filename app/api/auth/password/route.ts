@@ -8,7 +8,7 @@ import { audit } from '@/lib/audit';
 const schema = z.object({
   currentPassword: z.string().max(128).optional().default(''),
   password: z.string().min(6).max(15),
-  confirmPassword: z.string().min(12).max(128),
+  confirmPassword: z.string().min(6).max(15),
 });
 
 export async function POST(req: Request) {
