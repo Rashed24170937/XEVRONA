@@ -208,4 +208,8 @@ Make changes on the repository's existing `main` branch unless the project owner
 
 ## License
 
-No open-source license has been specified for this repository. All rights remain with the repository owner unless a license is added.
+**Proprietary — All Rights Reserved.**
+
+The XEVRONA source code and associated project materials are proprietary. No permission is granted to copy, modify, distribute, publish, sublicense, or use this software or its materials without prior written permission from the rights holder, except where applicable law expressly permits otherwise.
+
+See the [`LICENSE`](./LICENSE) file for the full notice. This notice does not replace any separate written agreement or applicable legal requirements.
