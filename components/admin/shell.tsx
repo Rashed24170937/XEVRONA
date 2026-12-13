@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users, UserRound } from 'lucide-react';
 
-type Staff = { name: string; email: string; role: string; canManageProducts?: boolean };
+type Staff = { image?: string | null; name: string; email: string; role: string; canManageProducts?: boolean };
 
 const storeNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -43,6 +43,7 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
           <label htmlFor="nav-toggle" className="burger"><Menu size={20} /></label>
           <h1>{title}</h1>
           <div className="top-user">
+            <div className="top-user-avatar">{staff.image ? <img src={staff.image} alt="" /> : <span>{staff.name.trim().charAt(0).toUpperCase()}</span>}</div>
             <div><b>{staff.name}</b><small>{isSuper ? 'Super Admin' : 'Admin'}</small></div>
             <form action="/api/auth/logout" method="post">
               <input type="hidden" name="portal" value={portal} />
