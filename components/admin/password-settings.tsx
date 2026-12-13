@@ -40,7 +40,7 @@ export function PasswordSettings({hasPassword, currentEmail, portal}:{hasPasswor
       <label className="lbl">Confirm new password</label><input className="field" type="password" autoComplete="new-password" minLength={6} maxLength={15} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter it again"/>
       {message&&<p className="muted">{message}</p>}
       <button className="button button-dark" disabled={busy}>{busy?'Saving…':hasPassword?'Change Password':'Set Password'}</button>
-      {!hasPassword&&<p className="muted">Set a password now. portal === 'super' ? 'Use this password for Super Admin login. No email code is required.' : 'Admin Member login also requires an email verification code.'</p>}
+      {!hasPassword&&<p className="muted">{portal === 'super' ? 'Set a password for Super Admin login. No email verification code is required.' : 'Set a password; Admin Member login also requires an email verification code.'}</p>}
     </form>
     <div className="stack" style={{marginTop:24}}>
       <h3>Change Login Email</h3><p className="muted">Current email: {currentEmail}</p>
