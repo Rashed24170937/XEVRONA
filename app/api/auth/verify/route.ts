@@ -7,7 +7,7 @@ import { audit } from '@/lib/audit';
 const schema = z.object({
   email: z.string().email(),
   code: z.string().regex(/^\d{6}$/),
-  portal: z.enum(['admin', 'super']),
+  portal: z.literal('admin'),
 });
 
 export async function POST(req: Request) {
@@ -18,6 +18,6 @@ export async function POST(req: Request) {
   if (!staff) return NextResponse.json({ error: 'Wrong or expired code' }, { status: 401 });
 
   await createStaffSession(staff.id);
-  await audit(staff.email, 'Login', p.data.portal === 'super' ? 'Super panel' : 'Admin Panel');
-  return NextResponse.json({ ok: true, redirect: p.data.portal === 'super' ? '/super' : '/admin' });
+  await audit(staff.email, 'Login', 'Admin Panel');
+  return NextResponse.json({ ok: true, redirect: '/admin' });
 }
