@@ -6,7 +6,7 @@ import { audit } from '@/lib/audit';
 
 const schema = z.object({
   email: z.string().email(),
-  code: z.string().regex(/^\\d{6}$/),
+  code: z.string().regex(/^\d{6}$/),
   portal: z.enum(['admin', 'super']),
 });
 

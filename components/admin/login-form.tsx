@@ -44,7 +44,7 @@ export function LoginForm({portal}:{portal:'admin'|'super'}) {
 
   return <form onSubmit={verify}>
     <label className="lbl">Email verification code</label>
-    <input className="field code-input" inputMode="numeric" maxLength={6} required autoFocus value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g,''))} placeholder="••••••"/>
+    <input className="field code-input" inputMode="numeric" maxLength={6} required autoFocus value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,''))} placeholder="••••••"/>
     {msg&&<p className="muted">{msg}</p>}
     <button className="button button-dark" style={{width:'100%',marginTop:10}} disabled={busy||code.length!==6}>{busy?'Verifying…':'Verify & Log In'}</button>
     <button type="button" className="link-btn" disabled={busy} onClick={()=>send()}>Resend code</button>
