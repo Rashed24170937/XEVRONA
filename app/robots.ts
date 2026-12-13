@@ -1,9 +1,8 @@
 import type { MetadataRoute } from 'next';
 
 const SITE_URL = 'https://xevrona.shop';
-
-const PUBLIC_BRAND_ASSETS = [
-  '/',
+const PRIVATE_PATHS = ['/admin', '/superdomain', '/api', '/checkout', '/order', '/account'];
+const BRAND_ASSETS = [
   '/favicon.ico',
   '/favicon-48.png',
   '/favicon-96.png',
@@ -16,15 +15,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/superdomain', '/api', '/checkout', '/order', '/account'],
+        disallow: PRIVATE_PATHS,
       },
       {
         userAgent: 'Googlebot',
-        allow: PUBLIC_BRAND_ASSETS,
+        allow: ['/'],
+        disallow: PRIVATE_PATHS,
       },
       {
         userAgent: 'Googlebot-Image',
-        allow: PUBLIC_BRAND_ASSETS,
+        allow: BRAND_ASSETS,
+        disallow: PRIVATE_PATHS,
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
