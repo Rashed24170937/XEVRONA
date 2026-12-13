@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
         { url: '/favicon.ico', sizes: '16x16 32x32', type: 'image/x-icon' },
       ],
       shortcut: ['/favicon.ico'],
-      apple: [{ url: '/favicon-96.png', sizes: '96x96', type: 'image/png' }],
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     openGraph: {
