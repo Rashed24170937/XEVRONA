@@ -43,6 +43,9 @@ on:
       - 'render.yaml'
       - '.github/workflows/checkout-security-tests.yml'
 
+permissions:
+  contents: write
+
 jobs:
   checkout-validation:
     runs-on: ubuntu-latest
@@ -53,9 +56,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        run: npm install
+      - name: Generate deterministic dependency lockfile
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Install exact locked dependencies
+        run: npm ci
       - name: Run TypeScript check
         run: npx tsc --noEmit
       - name: Run checkout security tests
         run: npm test
+      - name: Commit generated package lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add reproducible npm dependency lockfile"
+            git push
+          fi
