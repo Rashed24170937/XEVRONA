@@ -11,7 +11,9 @@ function getAuthSecret() {
 }
 
 export async function createStaffSession(staffId: string) {
-  const token = await new SignJWT({})
+  const staff = await prisma.staff.findUnique({ where: { id: staffId }, select: { role: true, active: true } });
+  if (!staff || !staff.active) throw new Error('Staff account is inactive');
+  const token = await new SignJWT({ role: staff.role })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(staffId)
     .setIssuedAt()
