@@ -14,6 +14,8 @@ const storeNav = [
 ];
 const superNav = [
   { href: '/super', label: 'Super Dashboard', icon: ShieldCheck },
+  { href: '/admin', label: 'Admin Dashboard', icon: LayoutDashboard },
+  { href: '/super/categories', label: 'Categories', icon: Tags },
   { href: '/super/profile', label: 'My Profile', icon: UserRound },
   { href: '/super/team', label: 'Admin Team', icon: Users },
   { href: '/super/settings', label: 'Site Settings', icon: Settings },
@@ -30,10 +32,24 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
       <input type="checkbox" id="nav-toggle" className="nav-toggle" />
       <aside className="sidebar">
         <div className="side-brand">XEVRONA<small>{portal === 'super' ? 'SUPER ADMIN' : 'ADMIN'}</small></div>
-        {portal === 'super' && (<><div className="nav-group">Super Control</div>{superNav.map((n) => <Item key={n.href} {...n} />)}</>)}
-        <div className="nav-group">Store Management</div>
-        {storeNav.filter((n) => isSuper || staff.canManageProducts || !['/admin/products', '/admin/categories'].includes(n.href)).map((n) => <Item key={n.href} {...n} />)}
-        {portal === 'admin' && isSuper && (<><div className="nav-group">Super</div><Item {...superNav[0]} /></>)}
+        {portal === 'super' ? (
+          <>
+            <div className="nav-group">Control Panel</div>
+            {superNav.slice(0, 2).map((n) => <Item key={n.href} {...n} />)}
+            <div className="nav-group">Store Management</div>
+            <Item {...superNav[2]} />
+            <Item {...storeNav[3]} />
+            <Item {...storeNav[4]} />
+            <Item {...storeNav[6]} />
+            <div className="nav-group">Super Admin</div>
+            {superNav.slice(3).map((n) => <Item key={n.href} {...n} />)}
+          </>
+        ) : (
+          <>
+            <div className="nav-group">Admin Panel</div>
+            {storeNav.filter((n) => n.href !== '/admin/products' && n.href !== '/admin/categories' || isSuper || staff.canManageProducts).map((n) => <Item key={n.href} {...n} />)}
+          </>
+        )}
         <div className="nav-group">Site</div>
         <a className="nav-item" href="/" target="_blank" rel="noreferrer"><Store size={17} />View Store</a>
       </aside>
