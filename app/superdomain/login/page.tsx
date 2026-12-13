@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { LoginForm } from '@/components/admin/login-form';
@@ -15,6 +16,10 @@ export default async function Login() {
         <h1>Login</h1>
         <p className="muted">Full control panel. Authorised Super Admins only. No password needed — enter the code sent to your email.</p>
         <LoginForm portal="super" />
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginTop: 22 }}>
+          <Link href="/admin/login" className="link-btn">Admin Panel</Link>
+          <Link href="/" className="link-btn">Customer Homepage</Link>
+        </div>
       </div>
     </div>
   );
