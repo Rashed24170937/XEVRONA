@@ -2,13 +2,11 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword } from '@/lib/password';
-import { createStaffSession } from '@/lib/auth';
-import { audit } from '@/lib/audit';
+import { requestLoginCode } from '@/lib/otp';
 
-const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1).max(128),
-});
+const schema = z.object({ email: z.string().email(), password: z.string().min(1).max(128) });
+const FAILURE_WINDOW_MS = 15 * 60 * 1000;
+const MAX_FAILURES = 5;
 
 export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
@@ -16,24 +14,28 @@ export async function POST(req: Request) {
 
   const email = parsed.data.email.trim().toLowerCase();
   const recentFailures = await prisma.auditLog.count({
-    where: {
-      actor: email,
-      action: 'Super Admin login failed',
-      createdAt: { gt: new Date(Date.now() - 15 * 60 * 1000) },
-    },
+    where: { actor: email, action: 'Super Admin login failed', createdAt: { gt: new Date(Date.now() - FAILURE_WINDOW_MS) } },
   });
-  if (recentFailures >= 5) {
+  if (recentFailures >= MAX_FAILURES) {
     return NextResponse.json({ error: 'Too many failed attempts. Please try again in 15 minutes.' }, { status: 429 });
   }
 
   const staff = await prisma.staff.findUnique({ where: { email } });
   if (!staff || !staff.active || staff.role !== 'SUPER_ADMIN' || !staff.passwordHash || !(await verifyPassword(parsed.data.password, staff.passwordHash))) {
-    await audit(email, 'Super Admin login failed');
+    try {
+      await prisma.auditLog.create({ data: { actor: email, action: 'Super Admin login failed' } });
+    } catch (error) {
+      console.error('Unable to record failed Super Admin login attempt', error);
+      return NextResponse.json({ error: 'Unable to process login right now. Please try again later.' }, { status: 503 });
+    }
     return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
   }
 
-  await prisma.staff.update({ where: { id: staff.id }, data: { lastLoginAt: new Date() } });
-  await createStaffSession(staff.id);
-  await audit(staff.email, 'Super Admin login');
-  return NextResponse.json({ ok: true, redirect: '/super' });
+  try {
+    await requestLoginCode(email, 'super');
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error('Unable to send Super Admin login code', error);
+    return NextResponse.json({ error: 'Unable to send a login code right now. Please try again later.' }, { status: 503 });
+  }
 }

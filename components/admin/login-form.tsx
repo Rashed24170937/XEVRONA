@@ -16,13 +16,9 @@ export function LoginForm({portal}:{portal:'admin'|'super'}) {
 
   async function send(e?:React.FormEvent) {
     e?.preventDefault(); setBusy(true); setMsg('');
-    if(portal==='super') {
-      const r=await post('/api/auth/super-login',{email,password});
-      if(r.ok){window.location.href=r.data.redirect||'/super';return}
-      setBusy(false);setMsg(r.data.error||'Invalid email or password');
-      return;
-    }
-    const r=await post('/api/auth/request',{email,password,portal:'admin'});
+    const r=portal==='super'
+      ? await post('/api/auth/super-login',{email,password})
+      : await post('/api/auth/request',{email,password,portal:'admin'});
     setBusy(false);
     if(!r.ok) return setMsg(r.data.error||'Invalid email or password');
     setStep('code');
@@ -31,8 +27,8 @@ export function LoginForm({portal}:{portal:'admin'|'super'}) {
 
   async function verify(e:React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg('');
-    const r=await post('/api/auth/verify',{email,code,portal:'admin'});
-    if(r.ok){window.location.href=r.data.redirect||'/admin';return}
+    const r=await post('/api/auth/verify',{email,code,portal});
+    if(r.ok){window.location.href=r.data.redirect||(portal==='super'?'/super':'/admin');return}
     setBusy(false);setMsg(r.data.error||'Wrong code');
   }
 
@@ -42,13 +38,13 @@ export function LoginForm({portal}:{portal:'admin'|'super'}) {
     <label className="lbl">Password</label>
     <input className="field" type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/>
     {msg&&<p className="form-error">{msg}</p>}
-    <button className="button button-dark" style={{width:'100%',marginTop:10}} disabled={busy}>{busy?(portal==='super'?'Logging in…':'Checking…'):(portal==='super'?'Log In':'Continue')}</button>
-    {portal==='admin'&&<p className="muted">After your password is verified, an email verification code is required to enter the Admin Panel.</p>}
+    <button className="button button-dark" style={{width:'100%',marginTop:10}} disabled={busy}>{busy?'Checking…':(portal==='super'?'Continue to verification':'Continue')}</button>
+    <p className="muted">After your password is verified, an email verification code is required to enter the {portal==='super'?'Super Admin':'Admin'} Panel.</p>
   </form>;
 
   return <form onSubmit={verify}>
     <label className="lbl">Email verification code</label>
-    <input className="field code-input" inputMode="numeric" maxLength={6} required autoFocus value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,''))} placeholder="••••••"/>
+    <input className="field code-input" inputMode="numeric" maxLength={6} required autoFocus value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g,''))} placeholder="••••••"/>
     {msg&&<p className="muted">{msg}</p>}
     <button className="button button-dark" style={{width:'100%',marginTop:10}} disabled={busy||code.length!==6}>{busy?'Verifying…':'Verify & Log In'}</button>
     <button type="button" className="link-btn" disabled={busy} onClick={()=>send()}>Resend code</button>
