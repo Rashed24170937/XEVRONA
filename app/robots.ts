@@ -12,28 +12,12 @@ const BRAND_ASSETS = [
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: PRIVATE_PATHS,
-      },
-      {
-        userAgent: 'Googlebot',
-        allow: ['/'],
-        disallow: PRIVATE_PATHS,
-      },
-      {
-        userAgent: 'Google-InspectionTool',
-        allow: ['/'],
-        disallow: PRIVATE_PATHS,
-      },
-      {
-        userAgent: 'Googlebot-Image',
-        allow: BRAND_ASSETS,
-        disallow: PRIVATE_PATHS,
-      },
+      { userAgent: '*', allow: '/', disallow: PRIVATE_PATHS },
+      { userAgent: 'Googlebot', allow: ['/'], disallow: PRIVATE_PATHS },
+      { userAgent: 'Google-InspectionTool', allow: ['/'], disallow: PRIVATE_PATHS },
+      { userAgent: 'Googlebot-Image', allow: BRAND_ASSETS, disallow: PRIVATE_PATHS },
     ],
-    sitemap: \`${SITE_URL}/sitemap.xml\`,
+    sitemap: 'https://xevrona.shop/sitemap.xml',
     host: SITE_URL,
   };
 }
