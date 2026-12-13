@@ -16,8 +16,6 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'render.yaml'
-      - 'package-lock.json'
-      - 'render.yaml'
       - '.github/workflows/checkout-security-tests.yml'
   pull_request:
     paths:
@@ -31,6 +29,8 @@ on:
       - 'prisma/migrations/**'
       - 'tests/**'
       - 'package.json'
+      - 'package-lock.json'
+      - 'render.yaml'
       - '.github/workflows/checkout-security-tests.yml'
 
 jobs:
@@ -42,7 +42,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install dependencies
         run: npm install
       - name: Run TypeScript check
