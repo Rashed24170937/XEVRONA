@@ -1,6 +1,6 @@
 # XEVRONA
 
-**A modern, multi-category e-commerce marketplace**
+**Shop the World with Quality, Choice & Convenience.**
 
 XEVRONA is a multi-category e-commerce marketplace project with a customer storefront, shopping cart and checkout, order management, and separate staff administration portals. The current checkout and product-price model is Bangladesh-focused: canonical prices and order totals are stored in **Bangladeshi Taka (BDT / ৳)**.
 
