@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import { Panel } from '@/components/admin/ui';
 import { updateMyProfile } from '@/app/actions/profile';
+import { ProfilePhoto } from '@/components/admin/profile-photo';
 
-type StaffProfile = { name: string; email: string; role: string; active: boolean; canManageProducts: boolean; createdAt: Date; lastLoginAt: Date | null };
+type StaffProfile = { image: string | null; name: string; email: string; role: string; active: boolean; canManageProducts: boolean; createdAt: Date; lastLoginAt: Date | null };
 
 export function ProfilePanel({ staff }: { staff: StaffProfile }) {
   return (
     <div className="stack">
       <Panel title="Personal Information">
+        <ProfilePhoto initialImage={staff.image} name={staff.name} />
         <form action={updateMyProfile} className="stack">
           <label><span className="lbl">Display name</span><input className="field" name="name" defaultValue={staff.name} minLength={2} maxLength={80} required /></label>
           <label><span className="lbl">Login email</span><input className="field" value={staff.email} readOnly disabled /></label>
