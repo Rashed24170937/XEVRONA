@@ -36,11 +36,11 @@ export function PasswordSettings({hasPassword, currentEmail, portal}:{hasPasswor
   return <>
     <form className="stack" onSubmit={submit}>
       {hasPassword&&<><label className="lbl">Current password</label><input className="field" type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></>}
-      <label className="lbl">New password</label><input className="field" type="password" autoComplete="new-password" minLength={6} maxLength={15} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="6–15 characters"/>
-      <label className="lbl">Confirm new password</label><input className="field" type="password" autoComplete="new-password" minLength={6} maxLength={15} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter it again"/>
+      <label className="lbl">New password</label><input className="field" type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="12–128 characters"/>
+      <label className="lbl">Confirm new password</label><input className="field" type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter it again"/>
       {message&&<p className="muted">{message}</p>}
       <button className="button button-dark" disabled={busy}>{busy?'Saving…':hasPassword?'Change Password':'Set Password'}</button>
-      {!hasPassword&&<p className="muted">{portal === 'super' ? 'Set a password for Super Admin login. No email verification code is required.' : 'Set a password; Admin Member login also requires an email verification code.'}</p>}
+      {!hasPassword&&<p className="muted">{portal === 'super' ? 'Set a password for Super Admin login. Email verification is required each time you sign in.' : 'Set a password; Admin Member login also requires an email verification code.'}</p>}
     </form>
     <div className="stack" style={{marginTop:24}}>
       <h3>Change Login Email</h3><p className="muted">Current email: {currentEmail}</p>
