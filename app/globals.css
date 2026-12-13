@@ -509,3 +509,12 @@ textarea.field { resize: vertical; }
 .checkout-terms a{color:#8e7954;font-weight:600}
 @media(max-width:800px){.legal-layout{grid-template-columns:1fr;gap:28px;padding:42px 6%}.legal-aside{position:static}.legal-hero-seal{right:6%;opacity:.35}.legal-hero h1{font-size:clamp(39px,9vw,56px)}}
 @media(max-width:520px){.legal-hero{min-height:320px}.legal-hero-inner{padding:38px 7%}.legal-back{margin-bottom:26px}.legal-hero-seal{width:110px;height:110px;right:-18px;top:61%}.legal-hero-seal svg{width:28px}.legal-layout{padding:34px 5%}.legal-aside{padding:20px}.legal-section h2{font-size:16px}}
+
+/* Staff profile photo */
+.staff-avatar{width:76px;height:76px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e9e5db;color:#172b49;font:600 28px var(--display);border:2px solid #d8c8a0}
+.staff-avatar img,.top-user-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-photo-actions{min-width:0}
+.profile-photo-actions .row{display:flex;gap:8px;flex-wrap:wrap}
+.top-user-avatar{width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e9e5db;color:#172b49;font-weight:700}
+.top-user-avatar span{font-size:14px}
+@media(max-width:600px){.staff-avatar{width:64px;height:64px}.top-user-avatar{width:32px;height:32px}}
