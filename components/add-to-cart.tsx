@@ -20,7 +20,7 @@ export function AddToCart(p: Props) {
       <div className="qty">
         <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease"><Minus size={14} /></button>
         <span>{qty}</span>
-        <button type="button" onClick={() => setQty(Math.min(p.stock, 20, qty + 1))} aria-label="Increase"><Plus size={14} /></button>
+        <button type="button" onClick={() => setQty(Math.min(p.stock, 100, qty + 1))} aria-label="Increase"><Plus size={14} /></button>
         <small>{p.stock <= 5 ? `Only ${p.stock} left` : 'In stock'}</small>
       </div>
       <div className="buy-actions">
