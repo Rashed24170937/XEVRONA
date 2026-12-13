@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword } from '@/lib/password';
 import { requestLoginCode } from '@/lib/otp';
-import { audit } from '@/lib/audit';
 
 const schema = z.object({
   email: z.string().email(),
@@ -32,7 +31,15 @@ export async function POST(req: Request) {
 
   const staff = await prisma.staff.findUnique({ where: { email } });
   if (!staff || !staff.active || !staff.passwordHash || !(await verifyPassword(parsed.data.password, staff.passwordHash))) {
-    await audit(email, 'Admin login failed');
+    try {
+      // Do not silently allow failed-login tracking to fail; the limiter depends on this record.
+      await prisma.auditLog.create({
+        data: { actor: email, action: 'Admin login failed' },
+      });
+    } catch (error) {
+      console.error('Unable to record failed admin login attempt', error);
+      return NextResponse.json({ error: 'Unable to process login right now. Please try again later.' }, { status: 503 });
+    }
     return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
   }
 
