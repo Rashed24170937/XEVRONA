@@ -9,8 +9,7 @@
     "start": "next start",
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
-    "db:seed": "tsx prisma/seed.ts",
-    "prebuild": "prisma db push --skip-generate"
+    "db:seed": "tsx prisma/seed.ts"
   },
   "engines": {
     "node": ">=20.9.0"
