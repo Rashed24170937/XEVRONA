@@ -6,8 +6,8 @@ import { requestLoginCode } from '@/lib/otp';
 
 const schema = z.object({
   email: z.string().email(),
-  password: z.string().max(128).optional().default(''),
-  portal: z.enum(['admin', 'super']),
+  password: z.string().min(1).max(128),
+  portal: z.literal('admin'),
 });
 
 export async function POST(req: Request) {
@@ -16,13 +16,12 @@ export async function POST(req: Request) {
 
   const email = parsed.data.email.trim().toLowerCase();
   const staff = await prisma.staff.findUnique({ where: { email } });
-  if (staff?.passwordHash) {
-    const valid = await verifyPassword(parsed.data.password, staff.passwordHash);
-    if (!valid) return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+  if (!staff || !staff.active || !staff.passwordHash || !(await verifyPassword(parsed.data.password, staff.passwordHash))) {
+    return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
   }
 
   try {
-    await requestLoginCode(email, parsed.data.portal);
+    await requestLoginCode(email, 'admin');
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: 'Unable to send a login code right now. Please try again later.' }, { status: 503 });
