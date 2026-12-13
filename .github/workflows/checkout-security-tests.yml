@@ -14,6 +14,10 @@ on:
       - 'prisma/migrations/**'
       - 'tests/**'
       - 'package.json'
+      - 'package-lock.json'
+      - 'render.yaml'
+      - 'package-lock.json'
+      - 'render.yaml'
       - '.github/workflows/checkout-security-tests.yml'
   pull_request:
     paths:
