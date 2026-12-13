@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { LoginForm } from '@/components/admin/login-form';
@@ -15,6 +16,9 @@ export default async function Login() {
         <h1>Login</h1>
         <p className="muted">Log in to manage products, orders and customers. No password needed — enter the code sent to your email.</p>
         <LoginForm portal="admin" />
+        <div style={{ marginTop: 22, textAlign: 'center' }}>
+          <Link href="/" className="link-btn">Customer Homepage</Link>
+        </div>
       </div>
     </div>
   );
