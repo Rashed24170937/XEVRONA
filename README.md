@@ -138,7 +138,7 @@ The seed script can create or update the configured Super Admin staff record and
 Configure `SUPER_ADMIN_EMAIL` and, optionally, `SUPER_ADMIN_NAME` before running:
 
 ```bash
-npx prisma db seed
+npm run db:seed
 ```
 
 The script does not create a password for the Super Admin. Do not assume that seeding alone completes the account's login setup. Keep `SEED_DEMO=false` in production unless demo content is intentionally required.
