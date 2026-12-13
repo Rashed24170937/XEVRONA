@@ -23,6 +23,11 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_PATHS,
       },
       {
+        userAgent: 'Google-InspectionTool',
+        allow: ['/'],
+        disallow: PRIVATE_PATHS,
+      },
+      {
         userAgent: 'Googlebot-Image',
         allow: BRAND_ASSETS,
         disallow: PRIVATE_PATHS,
