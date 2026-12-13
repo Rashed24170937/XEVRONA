@@ -55,10 +55,21 @@ export async function verifyLoginCode(emailRaw: string, code: string, portal: Po
   const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
 
   if (!ok) {
-    await prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
+    // Conditional update prevents concurrent requests from exceeding the attempt limit.
+    await prisma.otpCode.updateMany({
+      where: { id: otp.id, used: false, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
+      data: { attempts: { increment: 1 } },
+    });
     return null;
   }
-  await prisma.otpCode.update({ where: { id: otp.id }, data: { used: true } });
+
+  // Atomically consume the OTP: only one concurrent verification can create a session.
+  const consumed = await prisma.otpCode.updateMany({
+    where: { id: otp.id, used: false, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
+    data: { used: true },
+  });
+  if (consumed.count !== 1) return null;
+
   await prisma.staff.update({ where: { id: staff.id }, data: { lastLoginAt: new Date() } });
   return staff;
 }
