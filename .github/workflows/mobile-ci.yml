@@ -58,7 +58,6 @@ jobs:
             git push
           fi
 
-
       - name: Format Dart source
         run: dart format lib test
 
@@ -71,6 +70,7 @@ jobs:
       - name: Build Android debug APK
         run: flutter build apk --debug --no-pub
 
+      # Upload the APK as a single file, not a ZIP archive.
       - name: Upload Android debug APK
         uses: actions/upload-artifact@v7
         with:
