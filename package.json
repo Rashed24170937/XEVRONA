@@ -12,7 +12,7 @@
     "db:seed": "tsx prisma/seed.ts"
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.0.0"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
@@ -28,7 +28,9 @@
     "tsx": "^4.19.3",
     "typescript": "^5.8.3",
     "zod": "4.6.7",
-    "@aws-sdk/client-s3": "^3.850.0"
+    "@aws-sdk/client-s3": "^3.850.0",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.0"
   },
   "overrides": {
     "deepmerge-ts": "^8.0.2",
