@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 export type StaffPortal = 'admin' | 'super';
@@ -60,7 +61,7 @@ export async function recordChallengeFailure(id: string) {
 }
 
 export async function consumeWebAuthnChallenge(
-  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  tx: Prisma.TransactionClient,
   input: { id: string; staffId: string; portal: StaffPortal; purpose: WebAuthnPurpose },
 ) {
   return tx.staffWebAuthnChallenge.updateMany({
