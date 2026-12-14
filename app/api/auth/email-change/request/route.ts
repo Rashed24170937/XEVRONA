@@ -13,6 +13,9 @@ export async function POST(req: Request) {
   if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const staff = await getStaff();
   if (!staff) return NextResponse.json({ error: 'Please log in again.' }, { status: 401 });
+  if (!staff.lastLoginAt || Date.now() - staff.lastLoginAt.getTime() > 10 * 60 * 1000) {
+    return NextResponse.json({ error: 'Sign in again before changing account security settings.' }, { status: 403 });
+  }
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
   const email = parsed.data.email.trim().toLowerCase();
