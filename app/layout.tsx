@@ -20,7 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description,
     keywords: ['XEVRONA', 'XEVRONA shop', 'XEVRONA online shopping', 'global online marketplace', 'fashion', 'electronics', 'home and lifestyle'],
-    alternates: { canonical: '/' },
     icons: {
       icon: [
         { url: '/favicon-48.png', sizes: '48x48', type: 'image/png' },
