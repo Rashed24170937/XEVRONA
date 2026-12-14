@@ -14,8 +14,10 @@ export const customerCodeHash = (email: string, code: string) =>
   crypto.createHash('sha256').update(`${email}:${code}:${process.env.AUTH_SECRET}`).digest('hex');
 
 export async function createCustomerSession(id: string) {
-  const token = await new SignJWT({ typ: 'customer' }).setProtectedHeader({ alg: 'HS256' })
-    .setSubject(id).setIssuedAt().setExpirationTime('30d').sign(secret());
+  const customer = await prisma.customer.findUnique({ where: { id }, select: { sessionVersion: true } });
+  if (!customer) throw new Error('Customer account not found');
+  const token = await new SignJWT({ typ: 'customer', ver: customer.sessionVersion }).setProtectedHeader({ alg: 'HS256' })
+    .setIssuer('xevrona').setAudience('xevrona-customer').setSubject(id).setIssuedAt().setExpirationTime('30d').sign(secret());
   (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 });
 }
@@ -23,9 +25,23 @@ export async function getCustomer() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret());
-    if (payload.typ !== 'customer' || !payload.sub) return null;
-    return await prisma.customer.findUnique({ where: { id: String(payload.sub) } });
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ['HS256'], issuer: 'xevrona', audience: 'xevrona-customer' });
+    if (payload.typ !== 'customer' || !payload.sub || typeof payload.ver !== 'number') return null;
+    const customer = await prisma.customer.findUnique({ where: { id: String(payload.sub) } });
+    return customer && customer.sessionVersion === payload.ver ? customer : null;
   } catch { return null; }
 }
-export async function clearCustomerSession() { (await cookies()).delete(COOKIE); }
+export async function createCustomerSecondFactorChallenge(id: string) {
+  return new SignJWT({ typ: 'customer-2fa' }).setProtectedHeader({ alg: 'HS256' })
+    .setIssuer('xevrona').setAudience('xevrona-customer-2fa').setSubject(id).setIssuedAt().setExpirationTime('5m').sign(secret());
+}
+
+export async function verifyCustomerSecondFactorChallenge(token: string | undefined, id: string) {
+  if (!token) return false;
+  try {
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ['HS256'], issuer: 'xevrona', audience: 'xevrona-customer-2fa' });
+    return payload.typ === 'customer-2fa' && payload.sub === id;
+  } catch { return false; }
+}
+
+export async function clearCustomerSession() { const jar = await cookies(); jar.delete(COOKIE); jar.delete('xv_customer_2fa'); }
