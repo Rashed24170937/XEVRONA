@@ -1,3 +1,4 @@
+import { isTrustedSameOrigin } from '@/lib/request-security';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { generateRegistrationOptions } from '@simplewebauthn/server';
@@ -8,6 +9,7 @@ import { createWebAuthnChallenge, getWebAuthnConfig } from '@/lib/webauthn';
 const schema = z.object({ portal: z.enum(['admin', 'super']) });
 
 export async function POST(req: Request) {
+  if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const staff = await getStaff();
   if (!staff) return NextResponse.json({ error: 'Please log in again.' }, { status: 401 });
 
