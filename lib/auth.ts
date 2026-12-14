@@ -20,13 +20,13 @@ export async function createStaffSession(staffId: string) {
   });
   if (!staff || !staff.active) throw new Error('Staff account is inactive');
 
-  const token = await new SignJWT({ role: staff.role, ver: staff.sessionVersion })
+  const token = await new SignJWT({ role: staff.role, ver: staff.sessionVersion, authAt: Math.floor(Date.now() / 1000) })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuer(SESSION_ISSUER)
     .setAudience(SESSION_AUDIENCE)
     .setSubject(staffId)
     .setIssuedAt()
-    .setExpirationTime('12h')
+    .setExpirationTime('30m')
     .sign(getAuthSecret());
 
   (await cookies()).set(COOKIE, token, {
@@ -34,7 +34,7 @@ export async function createStaffSession(staffId: string) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 12,
+    maxAge: 60 * 30,
   });
 }
 
