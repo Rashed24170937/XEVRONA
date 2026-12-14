@@ -23,7 +23,7 @@ export function SuperAdminRecovery() {
     try {
       const response = await fetch('/api/auth/recovery/requests', { cache: 'no-store' });
       const result = await response.json().catch(() => ({}));
-      if (response.ok) setRequests(result.requests || []);
+      if (response.ok) { setRequests(result.requests || []); if (result.ownRequest) setRequestId(result.ownRequest.id); }
     } catch { /* Keep the panel usable if the queue is temporarily unavailable. */ }
   }
 
