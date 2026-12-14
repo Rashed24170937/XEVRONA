@@ -91,5 +91,5 @@ export async function POST(req: Request) {
 
   jar.delete('xv_customer_2fa');
   await createCustomerSession(customer.id);
-  return NextResponse.json({ ok: true, redirect: '/account' });
+  return NextResponse.json({ ok: true, redirect: '/' });
 }
