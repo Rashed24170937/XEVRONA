@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getStaff } from '@/lib/auth';
+import { createStaffSession, getStaff } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { audit } from '@/lib/audit';
 
@@ -15,19 +15,42 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: 'Enter the six-digit verification code.' }, { status: 400 });
   const email = parsed.data.email.trim().toLowerCase();
   if (await prisma.staff.findUnique({ where: { email } })) return NextResponse.json({ error: 'This email is already in use.' }, { status: 409 });
-  const otp = await prisma.otpCode.findFirst({ where: { email, used: false, expiresAt: { gt: new Date() } }, orderBy: { createdAt: 'desc' } });
+
+  const otp = await prisma.otpCode.findFirst({
+    where: { email, used: false, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: 'desc' },
+  });
   if (!otp || otp.attempts >= 5) return NextResponse.json({ error: 'Code is invalid or expired.' }, { status: 401 });
+
   const a = Buffer.from(hash(email, parsed.data.code.trim()));
   const b = Buffer.from(otp.codeHash);
   const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
   if (!ok) {
-    await prisma.otpCode.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
+    await prisma.otpCode.updateMany({
+      where: { id: otp.id, used: false, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
+      data: { attempts: { increment: 1 } },
+    });
     return NextResponse.json({ error: 'Code is invalid or expired.' }, { status: 401 });
   }
-  await prisma.$transaction([
-    prisma.otpCode.update({ where: { id: otp.id }, data: { used: true } }),
-    prisma.staff.update({ where: { id: staff.id }, data: { email } }),
-  ]);
+
+  // Consume the code conditionally inside the same transaction as the email update.
+  // A replayed or concurrent request can therefore change the email only once.
+  const changed = await prisma.$transaction(async (tx) => {
+    const consumed = await tx.otpCode.updateMany({
+      where: { id: otp.id, used: false, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
+      data: { used: true },
+    });
+    if (consumed.count !== 1) return false;
+
+    await tx.staff.update({
+      where: { id: staff.id },
+      data: { email, sessionVersion: { increment: 1 } },
+    });
+    return true;
+  });
+
+  if (!changed) return NextResponse.json({ error: 'Code is invalid or expired.' }, { status: 401 });
+  await createStaffSession(staff.id);
   await audit(email, 'Staff email updated', `Previous email: ${staff.email}`);
   return NextResponse.json({ ok: true });
 }
