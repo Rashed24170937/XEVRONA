@@ -23,6 +23,7 @@ class ApiClient {
         _storage = storage ?? const FlutterSecureStorage();
 
   static const _cookieKey = 'xevrona_customer_cookies';
+  static const _sessionCookies = {'xv_customer', 'xv_customer_2fa'};
   final http.Client _client;
   final FlutterSecureStorage _storage;
 
@@ -49,6 +50,20 @@ class ApiClient {
       body: jsonEncode(body ?? <String, dynamic>{}),
     );
     return _decode(response);
+  }
+
+  Future<void> logout() async {
+    final request = http.Request('POST', _uri('/api/customer/logout'))
+      ..followRedirects = false
+      ..headers.addAll(await _headers());
+    final streamed = await _client.send(request);
+    final response = await http.Response.fromStream(streamed);
+    await _saveCookies(response.headers['set-cookie']);
+    await clearSession();
+    if (response.statusCode >= 500) {
+      throw ApiException('Could not sign out. Please try again.',
+          statusCode: response.statusCode);
+    }
   }
 
   Future<Map<String, String>> _headers() async {
@@ -97,12 +112,25 @@ class ApiClient {
       }
     }
 
-    // Keep only the app's own short-lived challenge and customer session cookies.
-    final cookiePattern = RegExp(r'(?:^|,\s*)(xv_customer(?:_2fa)?)=([^;,\s]+)');
-    for (final match in cookiePattern.allMatches(header)) {
-      final name = match.group(1)!;
-      final value = match.group(2)!;
-      if (value.isEmpty) {
+    // A combined Set-Cookie header may contain commas inside Expires attributes.
+    final cookieParts = header.split(
+      RegExp(r',(?=\\s*[A-Za-z0-9_]+=)'),
+    );
+    for (final part in cookieParts) {
+      final pair = part.split(';').first.trim();
+      final index = pair.indexOf('=');
+      if (index <= 0) continue;
+
+      final name = pair.substring(0, index).trim();
+      if (!_sessionCookies.contains(name)) continue;
+
+      final value = pair.substring(index + 1).trim();
+      final expired = RegExp(r'(?:^|;)\\s*max-age=0(?:;|$)', caseSensitive: false)
+              .hasMatch(part) ||
+          RegExp(r'(?:^|;)\\s*expires=Thu, 01 Jan 1970', caseSensitive: false)
+              .hasMatch(part);
+
+      if (value.isEmpty || expired) {
         current.remove(name);
       } else {
         current[name] = value;
