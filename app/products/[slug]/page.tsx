@@ -12,7 +12,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await prisma.product.findUnique({ where: { slug } });
   if (!p) return {};
-  return { title: p.name, description: p.description?.slice(0, 150), openGraph: { images: p.images[0] ? [p.images[0]] : [] } };
+  return {
+    title: p.name,
+    description: p.description?.slice(0, 150),
+    alternates: { canonical: `/products/${p.slug}` },
+    openGraph: { images: p.images[0] ? [p.images[0]] : [] },
+  };
 }
 
 export default async function ProductPage({ params }: Props) {
