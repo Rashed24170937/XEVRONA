@@ -2,7 +2,7 @@ name: Checkout Security Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
     paths:
       - 'lib/checkout-schema.ts'
       - 'lib/orders.ts'
@@ -44,7 +44,7 @@ on:
       - '.github/workflows/checkout-security-tests.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   checkout-validation:
@@ -56,21 +56,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Generate lockfile only when missing
-        run: if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts; fi
+          cache: npm
       - name: Install exact locked dependencies
         run: npm ci
       - name: Run TypeScript check
         run: npx tsc --noEmit
       - name: Run checkout security tests
         run: npm test
-      - name: Commit generated package lockfile
-        if: github.event_name == 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Add reproducible npm dependency lockfile"
-            git push
-          fi
