@@ -1,9 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight, Banknote, Headphones, ShieldCheck, Truck } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { ProductCard } from '@/components/product-card';
 import { getSettings } from '@/lib/settings';
 import { PremiumHeroSlider } from '@/components/premium-hero-slider';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export default async function Home() {
   const s = await getSettings();
