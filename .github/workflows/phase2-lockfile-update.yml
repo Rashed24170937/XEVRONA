@@ -6,6 +6,7 @@ on:
       - 'feat/phase-2-advanced-security'
     paths:
       - 'package.json'
+      - '.github/workflows/phase2-lockfile-update.yml'
 
 permissions:
   contents: write
