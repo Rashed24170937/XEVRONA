@@ -1,9 +1,11 @@
+import { isTrustedSameOrigin } from '@/lib/request-security';
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCustomer, customerCodeHash } from '@/lib/customer-auth';
 import { mailLayout, sendMail } from '@/lib/mail';
 export async function POST(req:Request){
+ if(!isTrustedSameOrigin(req))return NextResponse.json({error:'Invalid request origin.'},{status:403});
  const customer=await getCustomer();if(!customer)return NextResponse.json({error:'Unauthorized'},{status:401});
  const body=await req.json().catch(()=>({}));const enabled=body.enabled;
  if(typeof enabled!=='boolean')return NextResponse.json({error:'Invalid request'},{status:400});
