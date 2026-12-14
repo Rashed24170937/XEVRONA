@@ -166,8 +166,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Future<void> _editProfile() async {
-    if (!await _ensureSignedIn()) { return; }
-    if (_profile == null) { await _loadProfile(); }
+    if (!await _ensureSignedIn() || !mounted) { return; }
+    if (_profile == null) {
+      await _loadProfile();
+      if (!mounted) { return; }
+    }
     if (_profile == null) { return; }
     final name = TextEditingController(text: _profileValue('name'));
     final phone = TextEditingController(text: _profileValue('phone'));
@@ -243,7 +246,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   Future<void> _checkout() async {
     if (_cart.isEmpty) { return; }
-    if (!await _ensureSignedIn()) { return; }
+    if (!await _ensureSignedIn() || !mounted) { return; }
     final name = TextEditingController(text: _profileValue('name'));
     final phone = TextEditingController(text: _profileValue('phone'));
     final email = TextEditingController(text: _profileValue('email'));
