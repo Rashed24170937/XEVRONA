@@ -20,7 +20,7 @@ const client = new S3Client({
 });
 const allowed = new Map([['image/jpeg','jpg'],['image/png','png'],['image/webp','webp']]);
 function configured(){return Boolean(endpoint&&bucket&&process.env.NEON_STORAGE_ACCESS_KEY_ID&&process.env.NEON_STORAGE_SECRET_ACCESS_KEY);}
-function keyFromUrl(value:string|null){if(!value)return null;try{const u=new URL(value);const prefix='/'+bucket+'/';const i=u.pathname.indexOf(prefix);return i<0?null:decodeURIComponent(u.pathname.slice(i+prefix.length));}catch{return null;}}
+function keyFromUrl(value:string|null){if(!value||!endpoint)return null;try{const u=new URL(value);const prefix='/'+bucket+'/';const i=u.pathname.indexOf(prefix);return u.origin!==new URL(endpoint).origin||i<0?null:decodeURIComponent(u.pathname.slice(i+prefix.length));}catch{return null;}}
 export async function POST(req:Request){
  if(!isTrustedSameOrigin(req))return NextResponse.json({error:'Invalid request origin.'},{status:403});
  if(Number(req.headers.get('content-length')||0)>6*1024*1024)return NextResponse.json({error:'Upload request is too large.'},{status:413});
