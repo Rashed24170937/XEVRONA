@@ -88,6 +88,11 @@ jobs:
           cache: npm
       - name: Install exact locked dependencies
         run: npm ci
+      - name: Validate Prisma schema
+        run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/test?schema=public
+          DIRECT_URL: postgresql://test:test@localhost:5432/test?schema=public
       - name: Run TypeScript check
         run: npx tsc --noEmit
       - name: Run checkout security tests
