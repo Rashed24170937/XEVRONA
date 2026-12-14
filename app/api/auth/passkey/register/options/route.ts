@@ -36,6 +36,7 @@ export async function POST(req: Request) {
     userDisplayName: staff.name || staff.email,
     timeout: 60_000,
     attestationType: 'none',
+    supportedAlgorithmIDs: [-7, -257],
     authenticatorSelection: {
       residentKey: 'required',
       userVerification: 'required',
