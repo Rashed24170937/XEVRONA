@@ -47,6 +47,13 @@ enum StaffWebAuthnPurpose {
   AUTHENTICATION
 }
 
+enum StaffRecoveryStatus {
+  PENDING
+  APPROVED
+  CONSUMED
+  EXPIRED
+}
+
 // Admin and Super Admin (no password — login only via email code)
 model Staff {
   id          String    @id @default(cuid())
@@ -62,6 +69,9 @@ model Staff {
   createdAt   DateTime  @default(now())
   passkeys    StaffPasskey[]
   webAuthnChallenges StaffWebAuthnChallenge[]
+  recoveryTargets StaffRecoveryRequest[] @relation("RecoveryTarget")
+  recoveryRequests StaffRecoveryRequest[] @relation("RecoveryRequester")
+  recoveryApprovals StaffRecoveryRequest[] @relation("RecoveryApprover")
 }
 
 model StaffPasskey {
@@ -95,6 +105,28 @@ model StaffWebAuthnChallenge {
 
   @@index([staffId, portal, purpose, createdAt])
   @@index([expiresAt])
+}
+
+
+model StaffRecoveryRequest {
+  id               String              @id @default(cuid())
+  targetStaffId    String
+  requesterStaffId String
+  approverStaffId  String?
+  target           Staff               @relation("RecoveryTarget", fields: [targetStaffId], references: [id], onDelete: Cascade)
+  requester        Staff               @relation("RecoveryRequester", fields: [requesterStaffId], references: [id], onDelete: Cascade)
+  approver         Staff?              @relation("RecoveryApprover", fields: [approverStaffId], references: [id], onDelete: SetNull)
+  status           StaffRecoveryStatus @default(PENDING)
+  reason           String
+  codeHash         String?
+  attempts         Int                 @default(0)
+  expiresAt        DateTime
+  approvedAt       DateTime?
+  consumedAt       DateTime?
+  createdAt        DateTime            @default(now())
+
+  @@index([status, expiresAt])
+  @@index([targetStaffId, createdAt])
 }
 
 model OtpCode {
