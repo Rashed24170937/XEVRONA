@@ -19,3 +19,5 @@ CREATE TABLE "StaffRecoveryRequest" (
 );
 CREATE INDEX "StaffRecoveryRequest_status_expiresAt_idx" ON "StaffRecoveryRequest"("status", "expiresAt");
 CREATE INDEX "StaffRecoveryRequest_targetStaffId_createdAt_idx" ON "StaffRecoveryRequest"("targetStaffId", "createdAt");
+
+CREATE UNIQUE INDEX "StaffRecoveryRequest_one_active_per_target" ON "StaffRecoveryRequest"("targetStaffId") WHERE "status" IN ('PENDING', 'APPROVED');
