@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
 
 export const COOKIE = process.env.NODE_ENV === 'production' ? '__Host-xv_staff' : 'xv_staff';
+const STEP_UP_COOKIE = process.env.NODE_ENV === 'production' ? '__Host-xv_staff_stepup' : 'xv_staff_stepup';
 const SESSION_ISSUER = 'xevrona';
 const SESSION_AUDIENCE = 'xevrona-staff';
 
@@ -30,7 +31,7 @@ export async function createStaffSession(staffId: string) {
     .sign(getAuthSecret());
 
   const jar = await cookies();
-  jar.delete('xv_staff_stepup');
+  jar.delete(STEP_UP_COOKIE);
   jar.set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -49,13 +50,13 @@ export async function createStaffStepUp(staffId: string, sessionVersion: number)
     .setIssuedAt()
     .setExpirationTime('5m')
     .sign(getAuthSecret());
-  (await cookies()).set('xv_staff_stepup', token, {
+  (await cookies()).set(STEP_UP_COOKIE, token, {
     httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: 5 * 60,
   });
 }
 
 export async function hasRecentStaffStepUp(staffId: string, sessionVersion: number) {
-  const token = (await cookies()).get('xv_staff_stepup')?.value;
+  const token = (await cookies()).get(STEP_UP_COOKIE)?.value;
   if (!token) return false;
   try {
     const { payload } = await jwtVerify(token, getAuthSecret(), {
@@ -68,7 +69,7 @@ export async function hasRecentStaffStepUp(staffId: string, sessionVersion: numb
 export async function clearStaffSession() {
   const jar = await cookies();
   jar.delete(COOKIE);
-  jar.delete('xv_staff_stepup');
+  jar.delete(STEP_UP_COOKIE);
 }
 
 export async function getStaff() {
