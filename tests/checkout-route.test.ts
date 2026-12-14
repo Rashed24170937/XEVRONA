@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { POST } from '../app/api/checkout/route';
 
+process.env.NEXT_PUBLIC_SITE_URL = 'http://localhost:3000';
+
 const validCheckout = {
   acceptedTerms: true,
   items: [{ id: 'product-test-id', qty: 1 }],
