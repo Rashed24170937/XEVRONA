@@ -18,7 +18,7 @@ export async function addStaff(fd: FormData) {
   const password = str(fd, 'password');
   if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 12 || password.length > 128) return;
   const passwordHash = await hashPassword(password);
-  await prisma.staff.upsert({ where: { email }, update: { name, role, active: true, canManageProducts, passwordHash }, create: { email, name, role, canManageProducts, passwordHash } });
+  await prisma.staff.upsert({ where: { email }, update: { name, role, active: true, canManageProducts, passwordHash, sessionVersion: { increment: 1 } }, create: { email, name, role, canManageProducts, passwordHash } });
   await audit(me.email, 'Team member added', `${email} (${role})`);
   revalidatePath('/super/team');
 }
@@ -38,7 +38,7 @@ export async function toggleStaff(fd: FormData) {
   const me = await requireStaff('super');
   const s = await prisma.staff.findUnique({ where: { id: str(fd, 'id') } });
   if (!s || s.id === me.id) return; // Cannot disable yourself
-  await prisma.staff.update({ where: { id: s.id }, data: { active: !s.active } });
+  await prisma.staff.update({ where: { id: s.id }, data: { active: !s.active, sessionVersion: { increment: 1 } } });
   await audit(me.email, s.active ? 'Access disabled' : 'Access enabled', s.email);
   revalidatePath('/super/team');
 }
