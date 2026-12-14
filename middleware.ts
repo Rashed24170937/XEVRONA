@@ -22,7 +22,7 @@ export async function middleware(req: NextRequest) {
       issuer: 'xevrona',
       audience: 'xevrona-staff',
     });
-    if (!payload.sub || !Number.isInteger(payload.ver)) throw new Error('invalid staff session');
+    if (!payload.sub || typeof payload.ver !== 'number' || !Number.isInteger(payload.ver)) throw new Error('invalid staff session');
     if (portal === 'super' && payload.role !== 'SUPER_ADMIN') {
       const url = req.nextUrl.clone();
       url.pathname = '/admin';
