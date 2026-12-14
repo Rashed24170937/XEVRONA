@@ -11,8 +11,8 @@ import { saveSettings } from '@/app/actions/super';
 
 export const metadata = { title: 'Site Settings', robots: { index: false } };
 
-export default async function SettingsPage() {
-  const me = await requireStaff('super');
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ stepUp?: string }> }) {
+  const [me, params] = await Promise.all([requireStaff('super'), searchParams]);
   const [s, passkeys] = await Promise.all([
     getSettings(),
     prisma.staffPasskey.findMany({
@@ -27,6 +27,7 @@ export default async function SettingsPage() {
   const C = (name: keyof typeof s, label: string) => <label className="check"><input type="checkbox" name={name} defaultChecked={s[name] === 'true'} /> {label}</label>;
   return (
     <AdminShell staff={me} portal="super" title="Settings">
+      {params.stepUp === 'required' && <Panel title="Passkey verification required"><p className="muted">For your protection, verify your passkey using the button in the top bar. The verification remains valid for 5 minutes. Then retry the action.</p></Panel>}
       <Panel title="Login & Password Security"><PasswordSettings hasPassword={Boolean(me.passwordHash)} currentEmail={me.email} portal="super" /></Panel>
       <Panel title="Passkeys">
         <PasskeySettings portal="super" passkeys={passkeys.map((key) => ({
