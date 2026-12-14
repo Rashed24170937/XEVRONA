@@ -51,7 +51,7 @@ export async function getStaff() {
       issuer: SESSION_ISSUER,
       audience: SESSION_AUDIENCE,
     });
-    if (!payload.sub || typeof payload.ver !== 'number' || !Number.isInteger(payload.ver)) return null;
+    if (!payload.sub || typeof payload.ver !== 'number' || !Number.isInteger(payload.ver) || typeof payload.authAt !== 'number' || Math.floor(Date.now() / 1000) - payload.authAt > 12 * 60 * 60) return null;
     const staff = await prisma.staff.findUnique({ where: { id: String(payload.sub) } });
     return staff && staff.active && staff.sessionVersion === payload.ver ? staff : null;
   } catch {
