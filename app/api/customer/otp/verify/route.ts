@@ -16,6 +16,8 @@ export async function POST(req:Request){
  const a=Buffer.from(customerCodeHash(email,p.data.code)),b=Buffer.from(otp.codeHash);
  if(a.length!==b.length||!crypto.timingSafeEqual(a,b)){await prisma.customerOtpCode.update({where:{id:otp.id},data:{attempts:{increment:1}}});return NextResponse.json({error:'Incorrect code'},{status:401});}
  const customer=await prisma.customer.upsert({where:{email},create:{email,name:p.data.name||email.split('@')[0]},update:p.data.name?{name:p.data.name}:{}});
+ const consumed=await prisma.customerOtpCode.updateMany({where:{id:otp.id,used:false,expiresAt:{gt:new Date()},attempts:{lt:5}},data:{used:true}});
+ if(consumed.count!==1)return NextResponse.json({error:'Code expired or already used.'},{status:401});
  const jar=await cookies();const challenge=jar.get('xv_customer_2fa')?.value;
  const secondFactorSatisfied=await verifyCustomerSecondFactorChallenge(challenge,customer.id);
  if(customer.twoFactorEnabled&&!secondFactorSatisfied){
@@ -26,7 +28,5 @@ export async function POST(req:Request){
   const challengeToken=await createCustomerSecondFactorChallenge(customer.id);
   const res=NextResponse.json({ok:true,secondFactorRequired:true});res.cookies.set('xv_customer_2fa',challengeToken,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:300});return res;
  }
- const consumed=await prisma.customerOtpCode.updateMany({where:{id:otp.id,used:false,expiresAt:{gt:new Date()},attempts:{lt:5}},data:{used:true}});
- if(consumed.count!==1)return NextResponse.json({error:'Code expired or already used.'},{status:401});
  jar.delete('xv_customer_2fa');await createCustomerSession(customer.id);return NextResponse.json({ok:true,redirect:'/account'});
 }
