@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 export type StaffPortal = 'admin' | 'super';
-export type WebAuthnPurpose = 'REGISTRATION' | 'AUTHENTICATION';
+export type WebAuthnPurpose = 'REGISTRATION' | 'AUTHENTICATION' | 'STEP_UP';
 
 export function portalToDb(portal: StaffPortal) {
   return portal === 'super' ? 'SUPER' as const : 'ADMIN' as const;
