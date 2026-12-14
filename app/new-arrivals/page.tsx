@@ -5,8 +5,9 @@ import { prisma } from '@/lib/prisma';
 import { ProductCard } from '@/components/product-card';
 
 export const metadata: Metadata = {
-  title: 'New Arrivals | XEVRONA',
+  title: 'New Arrivals',
   description: 'Discover the latest products newly added to XEVRONA.',
+  alternates: { canonical: '/new-arrivals' },
 };
 
 export default async function NewArrivalsPage() {
