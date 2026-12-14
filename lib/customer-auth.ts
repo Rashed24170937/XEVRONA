@@ -3,7 +3,8 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { prisma } from './prisma';
 
-const COOKIE = 'xv_customer';
+const COOKIE = process.env.NODE_ENV === 'production' ? '__Host-xv_customer' : 'xv_customer';
+export const CUSTOMER_SECOND_FACTOR_COOKIE = process.env.NODE_ENV === 'production' ? '__Host-xv_customer_2fa' : 'xv_customer_2fa';
 const secret = () => {
   const v = process.env.AUTH_SECRET;
   if (!v || v.length < 32) throw new Error('AUTH_SECRET is not configured');
@@ -44,4 +45,4 @@ export async function verifyCustomerSecondFactorChallenge(token: string | undefi
   } catch { return false; }
 }
 
-export async function clearCustomerSession() { const jar = await cookies(); jar.delete(COOKIE); jar.delete('xv_customer_2fa'); }
+export async function clearCustomerSession() { const jar = await cookies(); jar.delete(COOKIE); jar.delete(CUSTOMER_SECOND_FACTOR_COOKIE); }
