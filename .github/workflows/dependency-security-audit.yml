@@ -7,6 +7,7 @@ on:
     paths:
       - 'package.json'
       - 'package-lock.json'
+      - 'prisma/schema.prisma'
       - '.github/workflows/dependency-security-audit.yml'
   pull_request:
     paths:
