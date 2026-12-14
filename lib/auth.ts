@@ -29,7 +29,9 @@ export async function createStaffSession(staffId: string) {
     .setExpirationTime('30m')
     .sign(getAuthSecret());
 
-  (await cookies()).set(COOKIE, token, {
+  const jar = await cookies();
+  jar.delete('xv_staff_stepup');
+  jar.set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -64,7 +66,9 @@ export async function hasRecentStaffStepUp(staffId: string, sessionVersion: numb
 }
 
 export async function clearStaffSession() {
-  (await cookies()).delete(COOKIE);
+  const jar = await cookies();
+  jar.delete(COOKIE);
+  jar.delete('xv_staff_stepup');
 }
 
 export async function getStaff() {
