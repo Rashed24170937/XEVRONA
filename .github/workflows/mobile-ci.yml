@@ -72,9 +72,10 @@ jobs:
         run: flutter build apk --debug --no-pub
 
       - name: Upload Android debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: xevrona-android-debug
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          archive: false
           if-no-files-found: error
           retention-days: 7
