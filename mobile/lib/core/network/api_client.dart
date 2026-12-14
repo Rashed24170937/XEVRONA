@@ -98,7 +98,7 @@ class ApiClient {
     }
 
     // Keep only the app's own short-lived challenge and customer session cookies.
-    final cookiePattern = RegExp(r'(?:^|,\\s*)(xv_customer(?:_2fa)?)=([^;,\\s]+)');
+    final cookiePattern = RegExp(r'(?:^|,\s*)(xv_customer(?:_2fa)?)=([^;,\s]+)');
     for (final match in cookiePattern.allMatches(header)) {
       final name = match.group(1)!;
       final value = match.group(2)!;
