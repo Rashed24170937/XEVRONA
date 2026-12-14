@@ -17,7 +17,7 @@ const validCheckout = {
 function request(body: unknown) {
   return new Request('http://localhost/api/checkout', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
     body: JSON.stringify(body),
   });
 }
