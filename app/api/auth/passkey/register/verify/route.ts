@@ -1,3 +1,4 @@
+import { isTrustedSameOrigin } from '@/lib/request-security';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { verifyRegistrationResponse, type RegistrationResponseJSON } from '@simplewebauthn/server';
@@ -13,6 +14,7 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const staff = await getStaff();
   if (!staff) return NextResponse.json({ error: 'Please log in again.' }, { status: 401 });
 
