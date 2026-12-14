@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { isTrustedSameOrigin } from '@/lib/request-security';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getStaff } from '@/lib/auth';
+import { getStaff, hasRecentStaffStepUp } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { mailLayout, sendMail } from '@/lib/mail';
 import { audit } from '@/lib/audit';
@@ -18,6 +18,9 @@ export async function POST(req: Request) {
   if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const approver = await getStaff();
   if (!approver || approver.role !== 'SUPER_ADMIN') return NextResponse.json({ error: 'Super Admin access required.' }, { status: 403 });
+  if (!await hasRecentStaffStepUp(approver.id, approver.sessionVersion)) {
+    return NextResponse.json({ error: 'Complete passkey step-up verification before approving recovery.' }, { status: 403 });
+  }
   if (!approver.lastLoginAt || Date.now() - approver.lastLoginAt.getTime() > 10 * 60 * 1000) {
     return NextResponse.json({ error: 'Sign in again before approving recovery.' }, { status: 403 });
   }
