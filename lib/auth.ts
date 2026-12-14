@@ -38,6 +38,31 @@ export async function createStaffSession(staffId: string) {
   });
 }
 
+export async function createStaffStepUp(staffId: string, sessionVersion: number) {
+  const token = await new SignJWT({ typ: 'staff-step-up', ver: sessionVersion })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuer(SESSION_ISSUER)
+    .setAudience('xevrona-staff-step-up')
+    .setSubject(staffId)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(getAuthSecret());
+  (await cookies()).set('xv_staff_stepup', token, {
+    httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: 5 * 60,
+  });
+}
+
+export async function hasRecentStaffStepUp(staffId: string, sessionVersion: number) {
+  const token = (await cookies()).get('xv_staff_stepup')?.value;
+  if (!token) return false;
+  try {
+    const { payload } = await jwtVerify(token, getAuthSecret(), {
+      algorithms: ['HS256'], issuer: SESSION_ISSUER, audience: 'xevrona-staff-step-up',
+    });
+    return payload.typ === 'staff-step-up' && payload.sub === staffId && payload.ver === sessionVersion;
+  } catch { return false; }
+}
+
 export async function clearStaffSession() {
   (await cookies()).delete(COOKIE);
 }
