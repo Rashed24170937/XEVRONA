@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowRight, BadgeCheck, CreditCard, Headset, ShieldCheck, Truck, Globe2, Sparkles } from 'lucide-react';
 
@@ -14,7 +15,10 @@ const promises = [
   { icon: Headset, title: 'Dedicated Customer Support', text: 'Our support team is ready to help before and after your purchase.' },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (slug !== 'about') notFound();
+
   return (
     <div className="about-page">
       <section className="about-hero">
