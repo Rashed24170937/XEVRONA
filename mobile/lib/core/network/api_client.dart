@@ -114,7 +114,7 @@ class ApiClient {
 
     // A combined Set-Cookie header may contain commas inside Expires attributes.
     final cookieParts = header.split(
-      RegExp(r',(?=\\s*[A-Za-z0-9_]+=)'),
+      RegExp(r',(?=\s*[A-Za-z0-9_]+=)'),
     );
     for (final part in cookieParts) {
       final pair = part.split(';').first.trim();
@@ -125,9 +125,9 @@ class ApiClient {
       if (!_sessionCookies.contains(name)) continue;
 
       final value = pair.substring(index + 1).trim();
-      final expired = RegExp(r'(?:^|;)\\s*max-age=0(?:;|$)', caseSensitive: false)
+      final expired = RegExp(r'(?:^|;)\s*max-age=0(?:;|$)', caseSensitive: false)
               .hasMatch(part) ||
-          RegExp(r'(?:^|;)\\s*expires=Thu, 01 Jan 1970', caseSensitive: false)
+          RegExp(r'(?:^|;)\s*expires=Thu, 01 Jan 1970', caseSensitive: false)
               .hasMatch(part);
 
       if (value.isEmpty || expired) {
