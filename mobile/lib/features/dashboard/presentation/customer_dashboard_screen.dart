@@ -458,11 +458,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _cartView() {
-    if (_cart.isEmpty) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    if (_cart.isEmpty) { return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Icon(Icons.remove_shopping_cart_outlined, size: 52, color: AppTheme.navySoft),
       const SizedBox(height: 12), Text(tr('Your cart is empty.', 'আপনার কার্ট খালি।')),
       const SizedBox(height: 12), FilledButton(onPressed: () => setState(() => _tab = 1), child: Text(tr('Browse products', 'পণ্য দেখুন'))),
-    ]));
+    ])); }
     return ListView(padding: const EdgeInsets.all(16), children: [
       ..._cartProducts.map((p) {
         final id = p['id'].toString();
@@ -487,12 +487,12 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   Widget _ordersView() {
     if (_loadingOrders) { return const Center(child: CircularProgressIndicator()); }
-    if (_orders.isEmpty) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    if (_orders.isEmpty) { return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Icon(Icons.receipt_long_outlined, size: 52, color: AppTheme.navySoft),
       const SizedBox(height: 12), Text(tr('No orders found for this account.', 'এই অ্যাকাউন্টে কোনো অর্ডার পাওয়া যায়নি।')),
       const SizedBox(height: 6), Text(tr('Orders placed with this account email will appear here.', 'এই অ্যাকাউন্টের ইমেইল দিয়ে করা অর্ডার এখানে দেখা যাবে।'), textAlign: TextAlign.center),
       const SizedBox(height: 12), OutlinedButton(onPressed: _loadOrders, child: Text(tr('Refresh', 'রিফ্রেশ'))),
-    ]));
+    ])); }
     return RefreshIndicator(onRefresh: _loadOrders, child: ListView(padding: const EdgeInsets.all(14), children: _orders.map((o) {
       final items = o['items'] is List ? (o['items'] as List) : [];
       return Card(margin: const EdgeInsets.only(bottom: 12), child: ExpansionTile(
