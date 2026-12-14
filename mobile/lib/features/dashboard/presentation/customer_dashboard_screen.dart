@@ -20,6 +20,7 @@ class CustomerDashboardScreen extends StatefulWidget {
 class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   Map<String, dynamic>? _profile;
   List<Map<String, dynamic>> _products = [];
+  final Map<String, Map<String, dynamic>> _knownProducts = {};
   List<Map<String, dynamic>> _orders = [];
   final Map<String, int> _cart = {};
   final _searchController = TextEditingController();
@@ -36,7 +37,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   String _profileValue(String key) => (_profile?[key] ?? '').toString().trim();
   int get _cartCount => _cart.values.fold(0, (a, b) => a + b);
   List<Map<String, dynamic>> get _cartProducts =>
-      _products.where((p) => _cart.containsKey(p['id'])).toList();
+      _cart.keys.map((id) => _knownProducts[id]).whereType<Map<String, dynamic>>().toList();
   int get _cartTotal => _cartProducts.fold(
       0, (sum, p) => sum + _number(p['price']) * (_cart[p['id']] ?? 0));
 
@@ -84,10 +85,15 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       final result = await widget.apiClient.get(path);
       final raw = result['products'];
       if (!mounted) return;
+      final loaded = raw is List
+          ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
+          : <Map<String, dynamic>>[];
       setState(() {
-        _products = raw is List
-            ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
-            : [];
+        _products = loaded;
+        for (final product in loaded) {
+          final id = product['id']?.toString();
+          if (id != null && id.isNotEmpty) _knownProducts[id] = product;
+        }
         _loadingProducts = false;
       });
     } on ApiException catch (e) {
@@ -142,7 +148,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   void _changeQty(String id, int delta) {
-    final product = _products.firstWhere((p) => p['id'] == id, orElse: () => {});
+    final product = _knownProducts[id] ?? {};
     final next = (_cart[id] ?? 0) + delta;
     if (next <= 0) {
       setState(() => _cart.remove(id));
