@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { jwtVerify } from 'jose';
+import { SignJWT, jwtVerify } from 'jose';
 
 const STAFF_COOKIE = process.env.NODE_ENV === 'production' ? '__Host-xv_staff' : 'xv_staff';
 
@@ -22,14 +22,31 @@ export async function middleware(req: NextRequest) {
       issuer: 'xevrona',
       audience: 'xevrona-staff',
     });
-    if (!payload.sub || typeof payload.ver !== 'number' || !Number.isInteger(payload.ver)) throw new Error('invalid staff session');
+    if (!payload.sub || typeof payload.ver !== 'number' || !Number.isInteger(payload.ver) || typeof payload.authAt !== 'number') throw new Error('invalid staff session');
+    if (Math.floor(Date.now() / 1000) - payload.authAt > 12 * 60 * 60) throw new Error('absolute staff session lifetime exceeded');
     if (portal === 'super' && payload.role !== 'SUPER_ADMIN') {
       const url = req.nextUrl.clone();
       url.pathname = '/admin';
       url.search = '';
       return NextResponse.redirect(url);
     }
-    return NextResponse.next();
+    const refreshed = await new SignJWT({ role: payload.role, ver: payload.ver, authAt: payload.authAt })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setIssuer('xevrona')
+      .setAudience('xevrona-staff')
+      .setSubject(String(payload.sub))
+      .setIssuedAt()
+      .setExpirationTime('30m')
+      .sign(getAuthSecret());
+    const response = NextResponse.next();
+    response.cookies.set(STAFF_COOKIE, refreshed, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 30,
+    });
+    return response;
   } catch {
     const url = req.nextUrl.clone();
     url.pathname = portal === 'super' ? '/superdomain/login' : '/admin/login';
