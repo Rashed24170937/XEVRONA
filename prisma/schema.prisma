@@ -45,6 +45,7 @@ enum StaffPortal {
 enum StaffWebAuthnPurpose {
   REGISTRATION
   AUTHENTICATION
+  STEP_UP
 }
 
 enum StaffRecoveryStatus {
