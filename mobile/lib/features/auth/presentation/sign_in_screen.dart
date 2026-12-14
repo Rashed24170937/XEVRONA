@@ -32,6 +32,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _requestCode() async {
+    final isSecondFactor = _secondFactor;
     setState(() { _loading = true; _error = null; });
     try {
       await widget.repository.requestEmailCode(
@@ -39,7 +40,11 @@ class _SignInScreenState extends State<SignInScreen> {
         name: _nameController.text,
       );
       if (!mounted) return;
-      setState(() { _codeSent = true; _secondFactor = false; });
+      setState(() {
+        _codeSent = true;
+        _secondFactor = isSecondFactor;
+        _codeController.clear();
+      });
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
