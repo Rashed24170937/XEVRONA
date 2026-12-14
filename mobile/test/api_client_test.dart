@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:xevrona_mobile/core/network/api_client.dart';
 import 'package:xevrona_mobile/features/auth/data/auth_repository.dart';
@@ -25,7 +26,7 @@ void main() {
   });
 
   test('requests an email OTP using the website API contract', () async {
-    final client = http.MockClient((request) async {
+    final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/api/customer/otp/request');
       expect(jsonDecode(request.body), {
@@ -45,7 +46,7 @@ void main() {
   });
 
   test('persists the customer session cookie in secure storage', () async {
-    final client = http.MockClient((request) async {
+    final client = MockClient((request) async {
       return http.Response(
         '{"ok":true,"redirect":"/account"}',
         200,
@@ -69,7 +70,7 @@ void main() {
   });
 
   test('keeps the second-factor challenge cookie for the next OTP step', () async {
-    final client = http.MockClient((request) async {
+    final client = MockClient((request) async {
       return http.Response(
         '{"ok":true,"secondFactorRequired":true}',
         200,
