@@ -6,6 +6,7 @@ import { AdminShell } from '@/components/admin/shell';
 import { Panel } from '@/components/admin/ui';
 import { PasswordSettings } from '@/components/admin/password-settings';
 import { PasskeySettings } from '@/components/admin/passkey-settings';
+import { SuperAdminRecovery } from '@/components/admin/super-recovery';
 import { saveSettings } from '@/app/actions/super';
 
 export const metadata = { title: 'Site Settings', robots: { index: false } };
@@ -34,6 +35,7 @@ export default async function SettingsPage() {
           lastUsedAt: key.lastUsedAt?.toISOString() ?? null,
         }))} />
       </Panel>
+      <Panel title="Super Admin Passkey Recovery"><SuperAdminRecovery /></Panel>
       <form action={saveSettings} className="stack">
         <Panel title="Store Information">
           <div className="form-grid">
