@@ -1,3 +1,4 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/config/app_config.dart';
@@ -34,6 +35,11 @@ class _XevronaAppState extends State<XevronaApp> {
       theme: AppTheme.light,
       locale: _locale,
       supportedLocales: AppConfig.supportedLocales,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: HomeScreen(
         locale: _locale,
         onLocaleChanged: _changeLocale,
