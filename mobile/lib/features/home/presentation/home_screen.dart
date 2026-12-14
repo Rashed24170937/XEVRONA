@@ -1,22 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/sign_in_screen.dart';
+import '../../dashboard/presentation/customer_dashboard_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     required this.locale,
     required this.onLocaleChanged,
     required this.authRepository,
+    required this.apiClient,
     super.key,
   });
 
   final Locale locale;
   final ValueChanged<Locale> onLocaleChanged;
   final AuthRepository authRepository;
+  final ApiClient apiClient;
 
   bool get _isBangla => locale.languageCode == 'bn';
+
+  Future<void> _openSignIn(BuildContext context) async {
+    final signedIn = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => SignInScreen(repository: authRepository),
+      ),
+    );
+    if (signedIn != true || !context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CustomerDashboardScreen(
+          apiClient: apiClient,
+          locale: locale,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -104,9 +125,7 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             FilledButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<bool>(builder: (_) => SignInScreen(repository: authRepository)),
-              ),
+              onPressed: () => _openSignIn(context),
               icon: const Icon(Icons.login),
               label: Text(_isBangla ? 'লগইন / অ্যাকাউন্ট তৈরি' : 'Sign in / Create account'),
             ),
