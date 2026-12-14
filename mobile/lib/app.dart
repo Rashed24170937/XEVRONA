@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'core/config/app_config.dart';
+import 'core/network/api_client.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/data/auth_repository.dart';
 import 'features/home/presentation/home_screen.dart';
 
 class XevronaApp extends StatefulWidget {
@@ -13,9 +15,15 @@ class XevronaApp extends StatefulWidget {
 
 class _XevronaAppState extends State<XevronaApp> {
   Locale _locale = const Locale('en');
+  late final ApiClient _apiClient = ApiClient();
+  late final AuthRepository _authRepository = AuthRepository(_apiClient);
 
-  void _changeLocale(Locale locale) {
-    setState(() => _locale = locale);
+  void _changeLocale(Locale locale) => setState(() => _locale = locale);
+
+  @override
+  void dispose() {
+    _apiClient.close();
+    super.dispose();
   }
 
   @override
@@ -29,6 +37,7 @@ class _XevronaAppState extends State<XevronaApp> {
       home: HomeScreen(
         locale: _locale,
         onLocaleChanged: _changeLocale,
+        authRepository: _authRepository,
       ),
     );
   }
