@@ -123,6 +123,7 @@ model Customer {
   shippingCountry String?
   passwordHash String?
   twoFactorEnabled Boolean @default(false)
+  sessionVersion Int @default(0)
   googleId   String?  @unique
   facebookId String?  @unique
   createdAt  DateTime @default(now())
