@@ -1,3 +1,4 @@
+import { isTrustedSameOrigin } from '@/lib/request-security';
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -9,6 +10,7 @@ const schema = z.object({ email: z.string().email().max(254) });
 const hash = (email: string, code: string) => crypto.createHash('sha256').update(`${email}:${code}:${process.env.AUTH_SECRET}`).digest('hex');
 
 export async function POST(req: Request) {
+  if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const staff = await getStaff();
   if (!staff) return NextResponse.json({ error: 'Please log in again.' }, { status: 401 });
   const parsed = schema.safeParse(await req.json().catch(() => null));
