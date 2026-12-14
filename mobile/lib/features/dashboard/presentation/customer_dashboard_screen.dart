@@ -2,16 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../auth/presentation/sign_in_screen.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
   const CustomerDashboardScreen({
     required this.apiClient,
+    required this.authRepository,
     required this.locale,
+    this.guestMode = false,
     super.key,
   });
 
   final ApiClient apiClient;
+  final AuthRepository authRepository;
   final Locale locale;
+  final bool guestMode;
 
   @override
   State<CustomerDashboardScreen> createState() => _CustomerDashboardScreenState();
@@ -28,6 +34,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   bool _loadingProducts = true;
   bool _loadingOrders = false;
   bool _busy = false;
+  late bool _isGuest = widget.guestMode;
   String? _profileError;
   String? _productError;
   int _tab = 0;
@@ -46,7 +53,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _loadProfile();
+    if (!_isGuest) { _loadProfile(); }
     _loadProducts();
   }
 
@@ -109,6 +116,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Future<void> _loadOrders() async {
+    if (_isGuest) { return; }
     setState(() => _loadingOrders = true);
     try {
       final result = await widget.apiClient.get('/api/customer/orders');
@@ -158,6 +166,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Future<void> _editProfile() async {
+    if (!await _ensureSignedIn()) { return; }
+    if (_profile == null) { await _loadProfile(); }
     if (_profile == null) { return; }
     final name = TextEditingController(text: _profileValue('name'));
     final phone = TextEditingController(text: _profileValue('phone'));
@@ -233,6 +243,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   Future<void> _checkout() async {
     if (_cart.isEmpty) { return; }
+    if (!await _ensureSignedIn()) { return; }
     final name = TextEditingController(text: _profileValue('name'));
     final phone = TextEditingController(text: _profileValue('phone'));
     final email = TextEditingController(text: _profileValue('email'));
@@ -317,6 +328,24 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     name.dispose(); phone.dispose(); email.dispose(); address.dispose(); district.dispose(); note.dispose();
   }
 
+  Future<bool> _ensureSignedIn() async {
+    if (!_isGuest) { return true; }
+    final signedIn = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => SignInScreen(repository: widget.authRepository)),
+    );
+    if (signedIn != true || !mounted) { return false; }
+    setState(() { _isGuest = false; _loadingProfile = true; });
+    await _loadProfile();
+    return mounted && _profile != null;
+  }
+
+  Future<void> _selectTab(int index) async {
+    if ((index == 3 || index == 4) && !await _ensureSignedIn()) { return; }
+    if (!mounted) { return; }
+    setState(() => _tab = index);
+    if (index == 3) { _loadOrders(); }
+  }
+
   Future<void> _signOut() async {
     setState(() => _busy = true);
     try {
@@ -342,13 +371,16 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         title: Text(title),
         actions: [
           if (_busy) const Padding(padding: EdgeInsets.all(16), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
-          IconButton(tooltip: tr('Sign out', 'লগআউট'), onPressed: _busy ? null : _signOut, icon: const Icon(Icons.logout)),
+          if (_isGuest)
+            TextButton(onPressed: _busy ? null : _ensureSignedIn, child: Text(tr('Sign in', 'লগইন')))
+          else
+            IconButton(tooltip: tr('Sign out', 'লগআউট'), onPressed: _busy ? null : _signOut, icon: const Icon(Icons.logout)),
         ],
       ),
       body: SafeArea(child: _body()),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: _selectTab,
         destinations: [
           NavigationDestination(icon: const Icon(Icons.dashboard_outlined), label: tr('Home', 'হোম')),
           NavigationDestination(icon: const Icon(Icons.storefront_outlined), label: tr('Shop', 'শপ')),
@@ -374,7 +406,17 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(color: AppTheme.navy, borderRadius: BorderRadius.circular(24)),
-        child: Row(children: [
+        child: _isGuest
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.public, color: AppTheme.gold, size: 30),
+              const SizedBox(height: 12),
+              Text(tr('Welcome to XEVRONA', 'XEVRONA-তে স্বাগতম'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Text(tr('Browse products and add items to your cart. Sign in only when you are ready to checkout.', 'পণ্য দেখুন ও কার্টে যোগ করুন। অর্ডার করার সময় লগইন করলেই হবে।'), style: const TextStyle(color: Colors.white70)),
+              const SizedBox(height: 12),
+              OutlinedButton(onPressed: _ensureSignedIn, child: Text(tr('Sign in / Create account', 'লগইন / অ্যাকাউন্ট তৈরি'))),
+            ])
+          : Row(children: [
           CircleAvatar(radius: 28, backgroundColor: Colors.white,
             foregroundImage: _profileValue('image').isNotEmpty ? NetworkImage(_profileValue('image')) : null,
             child: _profileValue('image').isEmpty ? const Icon(Icons.person, color: AppTheme.navy, size: 30) : null),
@@ -395,7 +437,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.5, children: [
         _shortcut(Icons.storefront, tr('Browse products', 'পণ্য দেখুন'), () => setState(() => _tab = 1)),
         _shortcut(Icons.shopping_cart, tr('Shopping cart', 'শপিং কার্ট'), () => setState(() => _tab = 2), subtitle: '$_cartCount'),
-        _shortcut(Icons.receipt_long, tr('My orders', 'আমার অর্ডার'), () { setState(() => _tab = 3); _loadOrders(); }, subtitle: '${_orders.length}'),
+        _shortcut(Icons.receipt_long, tr('My orders', 'আমার অর্ডার'), () => _selectTab(3), subtitle: '${_orders.length}'),
         _shortcut(Icons.manage_accounts, tr('Edit profile', 'প্রোফাইল সম্পাদনা'), _editProfile),
       ]),
       const SizedBox(height: 18),
@@ -486,6 +528,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _ordersView() {
+    if (_isGuest) { return Center(child: FilledButton(onPressed: _ensureSignedIn, child: Text(tr('Sign in to view orders', 'অর্ডার দেখতে লগইন করুন')))); }
     if (_loadingOrders) { return const Center(child: CircularProgressIndicator()); }
     if (_orders.isEmpty) { return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Icon(Icons.receipt_long_outlined, size: 52, color: AppTheme.navySoft),
@@ -512,6 +555,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _profileView() {
+    if (_isGuest) { return Center(child: FilledButton(onPressed: _ensureSignedIn, child: Text(tr('Sign in to view profile', 'প্রোফাইল দেখতে লগইন করুন')))); }
     if (_loadingProfile) { return const Center(child: CircularProgressIndicator()); }
     if (_profileError != null) { return _errorTile(_profileError!, _loadProfile); }
     return ListView(padding: const EdgeInsets.all(18), children: [
