@@ -6,17 +6,40 @@ import { taka } from '@/lib/format';
 import { AddToCart } from '@/components/add-to-cart';
 import { ProductCard } from '@/components/product-card';
 
+const SITE_URL = 'https://xevrona.shop';
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await prisma.product.findUnique({ where: { slug } });
-  if (!p) return {};
+  if (!p || !p.active) {
+    return { robots: { index: false, follow: false } };
+  }
+
+  const description = p.description?.trim().replace(/\s+/g, ' ').slice(0, 160)
+    || `Shop ${p.name} at XEVRONA. Check product details, price and availability.`;
+  const url = `${SITE_URL}/products/${p.slug}`;
+  const images = p.images.slice(0, 4);
+
   return {
     title: p.name,
-    description: p.description?.slice(0, 150),
-    alternates: { canonical: `/products/${p.slug}` },
-    openGraph: { images: p.images[0] ? [p.images[0]] : [] },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website',
+      url,
+      siteName: 'XEVRONA',
+      title: p.name,
+      description,
+      images,
+    },
+    twitter: {
+      card: images.length ? 'summary_large_image' : 'summary',
+      title: p.name,
+      description,
+      images,
+    },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
   };
 }
 
@@ -26,9 +49,28 @@ export default async function ProductPage({ params }: Props) {
   if (!p || !p.active) notFound();
   const related = await prisma.product.findMany({ where: { active: true, id: { not: p.id }, categoryId: p.categoryId }, include: { category: true }, take: 3 });
   const off = p.comparePrice && p.comparePrice > p.price ? Math.round(((p.comparePrice - p.price) / p.comparePrice) * 100) : 0;
+  const productUrl = `${SITE_URL}/products/${p.slug}`;
+  const productImages = p.images.map((image) => image.startsWith('http') ? image : `${SITE_URL}${image.startsWith('/') ? '' : '/'}${image}`);
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    description: p.description || undefined,
+    image: productImages.length ? productImages : undefined,
+    category: p.category?.name || undefined,
+    url: productUrl,
+    offers: {
+      '@type': 'Offer',
+      url: productUrl,
+      priceCurrency: 'BDT',
+      price: String(p.price),
+      availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    },
+  };
 
   return (
     <div className="page-shell">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
       <div className="breadcrumbs"><Link href="/">Home</Link> / <Link href="/shop">Shop</Link> / {p.name}</div>
       <div className="detail-grid">
         <div className="gallery">
