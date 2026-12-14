@@ -52,6 +52,15 @@ class ApiClient {
     return _decode(response);
   }
 
+  Future<Map<String, dynamic>> patch(String path, {Map<String, dynamic>? body}) async {
+    final response = await _client.patch(
+      _uri(path),
+      headers: await _headers(),
+      body: jsonEncode(body ?? <String, dynamic>{}),
+    );
+    return _decode(response);
+  }
+
   Future<void> logout() async {
     final request = http.Request('POST', _uri('/api/customer/logout'))
       ..followRedirects = false
