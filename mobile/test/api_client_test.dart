@@ -93,4 +93,23 @@ void main() {
         )).called(1);
     api.close();
   });
+
+  test('loads the authenticated customer profile for the dashboard', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/customer/profile');
+      return http.Response(
+        '{"name":"Buyer","email":"buyer@example.com","shippingCountry":"Bangladesh","twoFactorEnabled":false}',
+        200,
+      );
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    final profile = await api.get('/api/customer/profile');
+
+    expect(profile['name'], 'Buyer');
+    expect(profile['email'], 'buyer@example.com');
+    expect(profile['shippingCountry'], 'Bangladesh');
+    api.close();
+  });
 }
