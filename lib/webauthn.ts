@@ -9,7 +9,8 @@ export function portalToDb(portal: StaffPortal) {
 }
 
 export function getWebAuthnConfig() {
-  const configuredOrigin = process.env.WEBAUTHN_ORIGIN || process.env.NEXT_PUBLIC_SITE_URL || 'https://xevrona.shop';
+  const developmentOrigin = process.env.NODE_ENV === 'production' ? 'https://xevrona.shop' : 'http://localhost:3000';
+  const configuredOrigin = process.env.WEBAUTHN_ORIGIN || process.env.NEXT_PUBLIC_SITE_URL || developmentOrigin;
   const originUrl = new URL(configuredOrigin);
   const rpID = process.env.WEBAUTHN_RP_ID || originUrl.hostname;
 
