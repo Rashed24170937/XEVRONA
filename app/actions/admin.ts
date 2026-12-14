@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { OrderStatus, PaymentStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { requireProductManager, requireStaff } from '@/lib/auth';
+import { hasRecentStaffStepUp, requireProductManager, requireStaff } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { setOrderStatus } from '@/lib/orders';
 import { shortId, slugify } from '@/lib/format';
@@ -12,8 +12,14 @@ import { shortId, slugify } from '@/lib/format';
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 const num = (fd: FormData, k: string) => Math.max(0, Math.round(Number(str(fd, k)) || 0));
 
-export async function saveProduct(fd: FormData) {
+async function requireProductManagerWithStepUp() {
   const staff = await requireProductManager();
+  if (staff.role === 'SUPER_ADMIN' && !await hasRecentStaffStepUp(staff.id, staff.sessionVersion)) redirect('/super/settings?stepUp=required');
+  return staff;
+}
+
+export async function saveProduct(fd: FormData) {
+  const staff = await requireProductManagerWithStepUp();
   const id = str(fd, 'id');
   const back = `/admin/products/${id || 'new'}`;
 
@@ -46,7 +52,7 @@ export async function saveProduct(fd: FormData) {
 }
 
 export async function deleteProduct(fd: FormData) {
-  const staff = await requireProductManager();
+  const staff = await requireProductManagerWithStepUp();
   const id = str(fd, 'id');
   const p = await prisma.product.findUnique({ where: { id }, include: { _count: { select: { items: true } } } });
   if (!p) return;
@@ -62,7 +68,7 @@ export async function deleteProduct(fd: FormData) {
 }
 
 export async function saveCategory(fd: FormData) {
-  const staff = await requireProductManager();
+  const staff = await requireProductManagerWithStepUp();
   const id = str(fd, 'id');
   const name = str(fd, 'name');
   if (name.length < 2) return;
@@ -87,7 +93,7 @@ export async function saveCategory(fd: FormData) {
   revalidatePath('/super/categories');
 }
 export async function deleteCategory(fd: FormData) {
-  const staff = await requireProductManager();
+  const staff = await requireProductManagerWithStepUp();
   const c = await prisma.category.delete({ where: { id: str(fd, 'id') } });
   await audit(staff.email, 'Category deleted', c.name);
   revalidatePath('/', 'layout');
