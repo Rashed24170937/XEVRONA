@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getStaff } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { audit } from '@/lib/audit';
 
 const schema = z.object({ reason: z.string().trim().min(12).max(500) });
 
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Provide a recovery reason (12–500 characters).' }, { status: 400 });
 
+  await prisma.staffRecoveryRequest.updateMany({ where: { targetStaffId: staff.id, status: { in: ['PENDING', 'APPROVED'] }, expiresAt: { lte: new Date() } }, data: { status: 'EXPIRED', codeHash: null } });
   const recent = await prisma.staffRecoveryRequest.count({
     where: { requesterStaffId: staff.id, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
   });
@@ -26,9 +28,16 @@ export async function POST(req: Request) {
   });
   if (pending) return NextResponse.json({ error: 'An active recovery request already exists.' }, { status: 409 });
 
-  const request = await prisma.staffRecoveryRequest.create({
-    data: { targetStaffId: staff.id, requesterStaffId: staff.id, reason: parsed.data.reason, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
-    select: { id: true, status: true, expiresAt: true },
-  });
+  let request;
+  try {
+    request = await prisma.staffRecoveryRequest.create({
+      data: { targetStaffId: staff.id, requesterStaffId: staff.id, reason: parsed.data.reason, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+      select: { id: true, status: true, expiresAt: true },
+    });
+  } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') return NextResponse.json({ error: 'An active recovery request already exists.' }, { status: 409 });
+    throw error;
+  }
+  await audit(staff.email, 'Super Admin passkey recovery requested', request.id);
   return NextResponse.json({ ok: true, request });
 }
