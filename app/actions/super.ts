@@ -1,16 +1,23 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { hasRecentStaffStepUp, requireStaff } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { hashPassword } from '@/lib/password';
 import { BOOLEAN_SETTINGS, SETTING_DEFAULTS, type SettingKey } from '@/lib/settings';
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 
-export async function addStaff(fd: FormData) {
+async function requireSuperStepUp() {
   const me = await requireStaff('super');
+  if (!await hasRecentStaffStepUp(me.id, me.sessionVersion)) redirect('/super?error=step-up-required');
+  return me;
+}
+
+export async function addStaff(fd: FormData) {
+  const me = await requireSuperStepUp();
   const email = str(fd, 'email').toLowerCase();
   const name = str(fd, 'name') || email.split('@')[0];
   const role = str(fd, 'role') === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'ADMIN';
@@ -24,7 +31,7 @@ export async function addStaff(fd: FormData) {
 }
 
 export async function toggleProductPermission(fd: FormData) {
-  const me = await requireStaff('super');
+  const me = await requireSuperStepUp();
   const id = str(fd, 'id');
   const s = await prisma.staff.findUnique({ where: { id } });
   if (!s || s.role !== 'ADMIN') return;
@@ -35,7 +42,7 @@ export async function toggleProductPermission(fd: FormData) {
 }
 
 export async function toggleStaff(fd: FormData) {
-  const me = await requireStaff('super');
+  const me = await requireSuperStepUp();
   const s = await prisma.staff.findUnique({ where: { id: str(fd, 'id') } });
   if (!s || s.id === me.id) return; // Cannot disable yourself
   await prisma.staff.update({ where: { id: s.id }, data: { active: !s.active, sessionVersion: { increment: 1 } } });
@@ -44,7 +51,7 @@ export async function toggleStaff(fd: FormData) {
 }
 
 export async function deleteStaff(fd: FormData) {
-  const me = await requireStaff('super');
+  const me = await requireSuperStepUp();
   const s = await prisma.staff.findUnique({ where: { id: str(fd, 'id') } });
   if (!s || s.id === me.id) return;
   await prisma.staff.delete({ where: { id: s.id } });
@@ -53,7 +60,7 @@ export async function deleteStaff(fd: FormData) {
 }
 
 export async function saveSettings(fd: FormData) {
-  const me = await requireStaff('super');
+  const me = await requireSuperStepUp();
   for (const key of Object.keys(SETTING_DEFAULTS) as SettingKey[]) {
     const value = BOOLEAN_SETTINGS.includes(key) ? (fd.get(key) === 'on' ? 'true' : 'false') : str(fd, key);
     await prisma.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
