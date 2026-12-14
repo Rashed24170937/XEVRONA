@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { createCustomerSecondFactorChallenge, createCustomerSession, customerCodeHash, normalizeEmail, verifyCustomerSecondFactorChallenge } from '@/lib/customer-auth';
+import { CUSTOMER_SECOND_FACTOR_COOKIE, createCustomerSecondFactorChallenge, createCustomerSession, customerCodeHash, normalizeEmail, verifyCustomerSecondFactorChallenge } from '@/lib/customer-auth';
 import { mailLayout, sendMail } from '@/lib/mail';
 const schema=z.object({email:z.string().email(),code:z.string().regex(/^\d{6}$/),name:z.string().trim().min(1).max(80).optional()});
 export async function POST(req:Request){
@@ -18,7 +18,7 @@ export async function POST(req:Request){
  const customer=await prisma.customer.upsert({where:{email},create:{email,name:p.data.name||email.split('@')[0]},update:p.data.name?{name:p.data.name}:{}});
  const consumed=await prisma.customerOtpCode.updateMany({where:{id:otp.id,used:false,expiresAt:{gt:new Date()},attempts:{lt:5}},data:{used:true}});
  if(consumed.count!==1)return NextResponse.json({error:'Code expired or already used.'},{status:401});
- const jar=await cookies();const challenge=jar.get('xv_customer_2fa')?.value;
+ const jar=await cookies();const challenge=jar.get(CUSTOMER_SECOND_FACTOR_COOKIE)?.value;
  const secondFactorSatisfied=await verifyCustomerSecondFactorChallenge(challenge,customer.id);
  if(customer.twoFactorEnabled&&!secondFactorSatisfied){
   const code=String(crypto.randomInt(100000,1000000));
@@ -26,7 +26,7 @@ export async function POST(req:Request){
   await prisma.customerOtpCode.create({data:{email,codeHash:customerCodeHash(email,code),expiresAt:new Date(Date.now()+5*60*1000)}});
   try{await sendMail({to:email,subject:'Your XEVRONA second-step verification code',html:mailLayout('Additional sign-in verification',`<p>Enter this second code to finish signing in:</p><p style="font-size:34px;letter-spacing:10px;font-weight:700;background:#efeee9;padding:14px 18px;display:inline-block">${code}</p><p>This code expires in 5 minutes. Do not share it.</p>`)});}catch(e){console.error('2FA mail failed',e);return NextResponse.json({error:'Could not send second verification code.'},{status:503});}
   const challengeToken=await createCustomerSecondFactorChallenge(customer.id);
-  const res=NextResponse.json({ok:true,secondFactorRequired:true});res.cookies.set('xv_customer_2fa',challengeToken,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:300});return res;
+  const res=NextResponse.json({ok:true,secondFactorRequired:true});res.cookies.set(CUSTOMER_SECOND_FACTOR_COOKIE,challengeToken,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:300});return res;
  }
- jar.delete('xv_customer_2fa');await createCustomerSession(customer.id);return NextResponse.json({ok:true,redirect:'/account'});
+ jar.delete(CUSTOMER_SECOND_FACTOR_COOKIE);await createCustomerSession(customer.id);return NextResponse.json({ok:true,redirect:'/account'});
 }
