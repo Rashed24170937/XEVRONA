@@ -39,6 +39,7 @@ class _XevronaAppState extends State<XevronaApp> {
         locale: _locale,
         onLocaleChanged: _changeLocale,
         authRepository: _authRepository,
+        apiClient: _apiClient,
       ),
     );
   }
