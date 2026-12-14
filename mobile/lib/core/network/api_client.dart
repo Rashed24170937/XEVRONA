@@ -61,7 +61,7 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> _decode(http.Response response) async {
-    _saveCookies(response.headers['set-cookie']);
+    await _saveCookies(response.headers['set-cookie']);
     final dynamic decoded;
     try {
       decoded = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
