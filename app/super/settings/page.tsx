@@ -1,16 +1,25 @@
 import { requireStaff } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 import { getSettings } from '@/lib/settings';
 import { sslConfigured } from '@/lib/sslcommerz';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel } from '@/components/admin/ui';
 import { PasswordSettings } from '@/components/admin/password-settings';
+import { PasskeySettings } from '@/components/admin/passkey-settings';
 import { saveSettings } from '@/app/actions/super';
 
 export const metadata = { title: 'Site Settings', robots: { index: false } };
 
 export default async function SettingsPage() {
   const me = await requireStaff('super');
-  const s = await getSettings();
+  const [s, passkeys] = await Promise.all([
+    getSettings(),
+    prisma.staffPasskey.findMany({
+      where: { staffId: me.id },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, name: true, deviceType: true, backedUp: true, createdAt: true, lastUsedAt: true },
+    }),
+  ]);
   const T = (name: keyof typeof s, label: string, ph = '') => (
     <label><span className="lbl">{label}</span><input className="field" name={name} defaultValue={s[name]} placeholder={ph} /></label>
   );
@@ -18,6 +27,13 @@ export default async function SettingsPage() {
   return (
     <AdminShell staff={me} portal="super" title="Settings">
       <Panel title="Login & Password Security"><PasswordSettings hasPassword={Boolean(me.passwordHash)} currentEmail={me.email} portal="super" /></Panel>
+      <Panel title="Passkeys">
+        <PasskeySettings portal="super" passkeys={passkeys.map((key) => ({
+          ...key,
+          createdAt: key.createdAt.toISOString(),
+          lastUsedAt: key.lastUsedAt?.toISOString() ?? null,
+        }))} />
+      </Panel>
       <form action={saveSettings} className="stack">
         <Panel title="Store Information">
           <div className="form-grid">
