@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { startAuthentication } from '@simplewebauthn/browser';
 
 type RecoveryRequest = {
   id: string;
@@ -45,9 +46,24 @@ export function SuperAdminRecovery() {
     finally { setBusy(false); }
   }
 
+  async function performStepUp() {
+    const optionsResponse = await fetch('/api/auth/passkey/step-up/options', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ portal: 'super' }),
+    });
+    const options = await optionsResponse.json().catch(() => ({}));
+    if (!optionsResponse.ok) throw new Error(options.error || 'Unable to start passkey step-up.');
+    const assertion = await startAuthentication({ optionsJSON: options });
+    const verifyResponse = await fetch('/api/auth/passkey/step-up/verify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ portal: 'super', response: assertion }),
+    });
+    const verified = await verifyResponse.json().catch(() => ({}));
+    if (!verifyResponse.ok) throw new Error(verified.error || 'Passkey step-up failed.');
+  }
+
   async function approve(id: string) {
     setBusy(true); setMessage('');
     try {
+      await performStepUp();
       const response = await fetch('/api/auth/recovery/approve', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
       });
