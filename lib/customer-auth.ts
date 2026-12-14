@@ -19,7 +19,9 @@ export async function createCustomerSession(id: string) {
   if (!customer) throw new Error('Customer account not found');
   const token = await new SignJWT({ typ: 'customer', ver: customer.sessionVersion }).setProtectedHeader({ alg: 'HS256' })
     .setIssuer('xevrona').setAudience('xevrona-customer').setSubject(id).setIssuedAt().setExpirationTime('30d').sign(secret());
-  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production',
+  const jar = await cookies();
+  jar.delete(CUSTOMER_SECOND_FACTOR_COOKIE);
+  jar.set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 });
 }
 export async function getCustomer() {
