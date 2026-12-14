@@ -60,14 +60,22 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     setState(() { _loadingProfile = true; _profileError = null; });
     try {
       final result = await widget.apiClient.get('/api/customer/profile');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _profile = result; _loadingProfile = false; });
-      if ((_profileValue('email')).isNotEmpty) _loadOrders();
+      if ((_profileValue('email')).isNotEmpty) {
+        _loadOrders();
+      }
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _profileError = e.message; _loadingProfile = false; });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _profileError = tr('Could not load your account. Check your connection.',
             'অ্যাকাউন্ট লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
@@ -84,7 +92,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           : '/api/mobile/products?q=${Uri.encodeQueryComponent(query.trim())}';
       final result = await widget.apiClient.get(path);
       final raw = result['products'];
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       final loaded = raw is List
           ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
           : <Map<String, dynamic>>[];
@@ -92,15 +102,21 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _products = loaded;
         for (final product in loaded) {
           final id = product['id']?.toString();
-          if (id != null && id.isNotEmpty) _knownProducts[id] = product;
+          if (id != null && id.isNotEmpty) {
+            _knownProducts[id] = product;
+          }
         }
         _loadingProducts = false;
       });
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _productError = e.message; _loadingProducts = false; });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _productError = tr('Could not load products.', 'পণ্য লোড করা যায়নি।');
         _loadingProducts = false;
@@ -113,7 +129,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     try {
       final result = await widget.apiClient.get('/api/customer/orders');
       final raw = result['orders'];
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _orders = raw is List
             ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
@@ -121,7 +139,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _loadingOrders = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _loadingOrders = false);
     }
   }
@@ -132,7 +152,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   void _addToCart(Map<String, dynamic> product) {
     final id = product['id']?.toString() ?? '';
-    if (id.isEmpty) return;
+    if (id.isEmpty) {
+      return;
+    }
     final stock = _number(product['stock']);
     if (stock < 1) {
       _message(tr('This product is out of stock.', 'পণ্যটি স্টকে নেই।'));
@@ -158,7 +180,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Future<void> _editProfile() async {
-    if (_profile == null) return;
+    if (_profile == null) {
+      return;
+    }
     final name = TextEditingController(text: _profileValue('name'));
     final phone = TextEditingController(text: _profileValue('phone'));
     final address = TextEditingController(text: _profileValue('shippingAddress'));
@@ -191,7 +215,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel', 'বাতিল'))),
           FilledButton(onPressed: () {
-            if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
+            if (formKey.currentState!.validate()) {
+              Navigator.pop(dialogContext, true);
+            }
           }, child: Text(tr('Save', 'সংরক্ষণ'))),
         ],
       ),
@@ -210,11 +236,17 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           'gender': _profile?['gender'],
         });
         await _loadProfile();
-        if (mounted) _message(tr('Profile updated.', 'প্রোফাইল আপডেট হয়েছে।'));
+        if (mounted) {
+          _message(tr('Profile updated.', 'প্রোফাইল আপডেট হয়েছে।'));
+        }
       } on ApiException catch (e) {
-        if (mounted) _message(e.message);
+        if (mounted) {
+          _message(e.message);
+        }
       } finally {
-        if (mounted) setState(() => _busy = false);
+        if (mounted) setState(() {
+          => _busy = false);
+        }
       }
     }
     name.dispose(); phone.dispose(); address.dispose(); city.dispose(); postal.dispose(); country.dispose(); dob.dispose();
@@ -232,7 +264,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       );
 
   Future<void> _checkout() async {
-    if (_cart.isEmpty) return;
+    if (_cart.isEmpty) {
+      return;
+    }
     final name = TextEditingController(text: _profileValue('name'));
     final phone = TextEditingController(text: _profileValue('phone'));
     final email = TextEditingController(text: _profileValue('email'));
@@ -258,7 +292,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 _field(address, tr('Full address', 'সম্পূর্ণ ঠিকানা'), required: true, maxLines: 2),
                 _field(district, tr('District', 'জেলা'), required: true),
                 DropdownButtonFormField<String>(
-                  value: area,
+                  initialValue: area,
                   decoration: InputDecoration(labelText: tr('Delivery area', 'ডেলিভারি এলাকা'), border: const OutlineInputBorder()),
                   items: [
                     DropdownMenuItem(value: 'INSIDE_DHAKA', child: Text(tr('Inside Dhaka', 'ঢাকার ভিতরে'))),
@@ -284,7 +318,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel', 'বাতিল'))),
             FilledButton(onPressed: () {
-              if (formKey.currentState!.validate() && accepted) Navigator.pop(dialogContext, true);
+              if (formKey.currentState!.validate() && accepted) {
+                Navigator.pop(dialogContext, true);
+              }
             }, child: Text(tr('Place order', 'অর্ডার করুন'))),
           ],
         ),
@@ -301,17 +337,25 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           'district': district.text.trim(), 'area': area, 'note': note.text.trim(),
           'paymentMethod': 'COD',
         });
-        if (!mounted) return;
+        if (!mounted) {
+          return;
+        }
         setState(() { _cart.clear(); _tab = 3; });
         await _loadOrders();
         final number = result['number']?.toString() ?? '';
         _message(tr('Order placed: $number', 'অর্ডার সম্পন্ন: $number'));
       } on ApiException catch (e) {
-        if (mounted) _message(e.message);
+        if (mounted) {
+          _message(e.message);
+        }
       } catch (_) {
-        if (mounted) _message(tr('Could not place the order. Please try again.', 'অর্ডার করা যায়নি। আবার চেষ্টা করুন।'));
+        if (mounted) {
+          _message(tr('Could not place the order. Please try again.', 'অর্ডার করা যায়নি। আবার চেষ্টা করুন।'));
+        }
       } finally {
-        if (mounted) setState(() => _busy = false);
+        if (mounted) setState(() {
+          => _busy = false);
+        }
       }
     }
     name.dispose(); phone.dispose(); email.dispose(); address.dispose(); district.dispose(); note.dispose();
@@ -321,10 +365,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     setState(() => _busy = true);
     try {
       await widget.apiClient.logout();
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _busy = false);
       _message(tr('Could not sign out. Please try again.', 'লগআউট করা যায়নি। আবার চেষ্টা করুন।'));
     }
@@ -361,10 +409,18 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _body() {
-    if (_tab == 0) return _overview();
-    if (_tab == 1) return _shop();
-    if (_tab == 2) return _cartView();
-    if (_tab == 3) return _ordersView();
+    if (_tab == 0) {
+      return _overview();
+    }
+    if (_tab == 1) {
+      return _shop();
+    }
+    if (_tab == 2) {
+      return _cartView();
+    }
+    if (_tab == 3) {
+      return _ordersView();
+    }
     return _profileView();
   }
 
@@ -486,7 +542,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _ordersView() {
-    if (_loadingOrders) return const Center(child: CircularProgressIndicator());
+    if (_loadingOrders) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (_orders.isEmpty) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Icon(Icons.receipt_long_outlined, size: 52, color: AppTheme.navySoft),
       const SizedBox(height: 12), Text(tr('No orders found for this account.', 'এই অ্যাকাউন্টে কোনো অর্ডার পাওয়া যায়নি।')),
@@ -512,8 +570,12 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _profileView() {
-    if (_loadingProfile) return const Center(child: CircularProgressIndicator());
-    if (_profileError != null) return _errorTile(_profileError!, _loadProfile);
+    if (_loadingProfile) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_profileError != null) {
+      return _errorTile(_profileError!, _loadProfile);
+    }
     return ListView(padding: const EdgeInsets.all(18), children: [
       Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: AppTheme.navy, borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_profileValue('name'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
