@@ -1,3 +1,4 @@
+import { isTrustedSameOrigin } from '@/lib/request-security';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getStaff } from '@/lib/auth';
@@ -7,6 +8,7 @@ import { audit } from '@/lib/audit';
 const schema = z.object({ id: z.string().min(1), portal: z.enum(['admin', 'super']) });
 
 export async function DELETE(req: Request) {
+  if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const staff = await getStaff();
   if (!staff) return NextResponse.json({ error: 'Please log in again.' }, { status: 401 });
   const parsed = schema.safeParse(await req.json().catch(() => null));
