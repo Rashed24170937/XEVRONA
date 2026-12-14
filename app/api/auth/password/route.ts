@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getStaff } from '@/lib/auth';
+import { createStaffSession, getStaff } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { audit } from '@/lib/audit';
@@ -25,7 +25,12 @@ export async function POST(req: Request) {
   }
 
   const passwordHash = await hashPassword(parsed.data.password);
-  await prisma.staff.update({ where: { id: staff.id }, data: { passwordHash } });
+  await prisma.staff.update({
+    where: { id: staff.id },
+    data: { passwordHash, sessionVersion: { increment: 1 } },
+  });
+  // Re-issue this browser's session; all other previously issued staff sessions are now revoked.
+  await createStaffSession(staff.id);
   await audit(staff.email, 'Login password updated');
   return NextResponse.json({ ok: true });
 }
