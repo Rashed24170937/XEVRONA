@@ -1,30 +1,90 @@
 {
   "report_id": "XEVRONA-GATE2-20261214-01",
-  "generated_at": "2026-12-14T00:58:00Z",
+  "generated_at": "2026-12-14T01:02:00Z",
   "repository": "Rashed24170937/XEVRONA",
   "branch": "feat/phase-2-advanced-security",
-  "tested_commit": "aee7f74319a12a84f679acd4f38d53f4e1f79493",
+  "tested_commit": "4cd4e3a1f49cfb6489ab9f1177aaf39787bfe5db",
   "main_head_at_audit": "68a7f2e7b4ed3c2d11febf0c6e1eb85b6607905d",
   "main_modified": false,
   "render_service_branch": "main",
   "render_live_commit": "68a7f2e7b4ed3c2d11febf0c6e1eb85b6607905d",
   "gate2_status": "NOT_APPROVED",
   "checks": [
-    {"name":"GitHub Actions TypeScript check","status":"PASS","evidence":"Workflow run 49188286209; TypeScript step completed successfully."},
-    {"name":"Prisma schema validation","status":"PASS","evidence":"Workflow run 49188286209; Prisma reported schema valid."},
-    {"name":"Automated test suite","status":"PASS","evidence":"Workflow run 49188286209; 11 tests passed, 0 failed."},
-    {"name":"Locked dependency installation and npm audit","status":"PASS","evidence":"Workflow run 49188286209; npm ci completed and reported 0 vulnerabilities. Dependency Security Audit also passed on schema/dependency commit c15a545db548870ce4f0201da3681d49fd7591da."},
-    {"name":"WebAuthn passkey registration and login implementation","status":"IMPLEMENTED_NOT_RUNTIME_VERIFIED","evidence":"Registration, assertion verification, credential counters, challenge purpose binding, replay-safe challenge consumption, and passkey settings UI are committed."},
-    {"name":"WebAuthn step-up implementation","status":"IMPLEMENTED_NOT_RUNTIME_VERIFIED","evidence":"Five-minute session-version-bound step-up grant is used to protect Super Admin mutations and recovery approval."},
-    {"name":"Dual-control Super Admin passkey recovery","status":"IMPLEMENTED_NOT_RUNTIME_VERIFIED","evidence":"Separate requester and approver, 8-digit one-time code, HMAC hash, 15-minute expiry, five-attempt cap, atomic consume, passkey removal, session revocation, and audit records are implemented."},
-    {"name":"Staff session controls","status":"IMPLEMENTED_NOT_RUNTIME_VERIFIED","evidence":"Sliding 30-minute idle expiry, 12-hour absolute lifetime, sessionVersion revocation, Secure HttpOnly SameSite cookies, and production __Host- cookie names are implemented."},
-    {"name":"Customer session and 2FA controls","status":"IMPLEMENTED_NOT_RUNTIME_VERIFIED","evidence":"Customer sessionVersion revocation, signed five-minute second-factor challenge, atomic OTP consumption, same-origin mutation guards, and production __Host- cookie names are implemented."},
-    {"name":"IDOR and privilege escalation dynamic tests","status":"NOT_RUN","evidence":"Static source review covered customer ownership checks, order access tokens, staff role gates, product permissions, and admin order access. No isolated authenticated integration environment or seeded test identities were available."},
-    {"name":"Virtual Authenticator Playwright HTTPS registration/login/step-up","status":"NOT_RUN","evidence":"No isolated HTTPS preview deployment was available; no virtual-authenticator PASS is claimed."},
-    {"name":"Hardware authenticator test","status":"NOT_RUN","evidence":"No physical authenticator test session was performed."},
-    {"name":"Resend verification/password-reset delivery and failure injection","status":"NOT_RUN","evidence":"No approved Resend test-account delivery/failure-injection run was performed."},
-    {"name":"Runtime and migration database least privilege","status":"FAIL","evidence":"Read-only Neon role inventory on the production branch returned only xevrona_owner. Separate runtime and migration roles are not configured. Production DB roles were not changed."},
-    {"name":"Preview deployment and migration execution","status":"NOT_RUN","evidence":"Render service remains configured for main and the live deployment remains on commit 68a7f2e7b4ed3c2d11febf0c6e1eb85b6607905d. No Phase 2 deployment or production migration was performed."}
+    {
+      "name": "GitHub Actions TypeScript check",
+      "status": "PASS",
+      "evidence": "Workflow run 49188858831; TypeScript step completed successfully."
+    },
+    {
+      "name": "Prisma schema validation",
+      "status": "PASS",
+      "evidence": "Workflow run 49188858831; Prisma reported schema valid."
+    },
+    {
+      "name": "Automated test suite",
+      "status": "PASS",
+      "evidence": "Workflow run 49188858831; 11 tests passed, 0 failed."
+    },
+    {
+      "name": "Locked dependency installation and npm audit",
+      "status": "PASS",
+      "evidence": "Workflow run 49188858831; npm ci completed and reported 0 vulnerabilities. Dependency Security Audit also passed on schema/dependency commit c15a545db548870ce4f0201da3681d49fd7591da."
+    },
+    {
+      "name": "WebAuthn passkey registration and login implementation",
+      "status": "IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+      "evidence": "Registration, assertion verification, credential counters, challenge purpose binding, replay-safe challenge consumption, and passkey settings UI are committed."
+    },
+    {
+      "name": "WebAuthn step-up implementation",
+      "status": "IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+      "evidence": "Five-minute session-version-bound step-up grant is used to protect Super Admin mutations and recovery approval."
+    },
+    {
+      "name": "Dual-control Super Admin passkey recovery",
+      "status": "IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+      "evidence": "Separate requester and approver, 8-digit one-time code, HMAC hash, 15-minute expiry, five-attempt cap, atomic consume, passkey removal, session revocation, and audit records are implemented."
+    },
+    {
+      "name": "Staff session controls",
+      "status": "IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+      "evidence": "Sliding 30-minute idle expiry, 12-hour absolute lifetime, sessionVersion revocation, Secure HttpOnly SameSite cookies, and production __Host- cookie names are implemented."
+    },
+    {
+      "name": "Customer session and 2FA controls",
+      "status": "IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+      "evidence": "Customer sessionVersion revocation, signed five-minute second-factor challenge, atomic OTP consumption, same-origin mutation guards, and production __Host- cookie names are implemented."
+    },
+    {
+      "name": "IDOR and privilege escalation dynamic tests",
+      "status": "NOT_RUN",
+      "evidence": "Static source review covered customer ownership checks, order access tokens, staff role gates, product permissions, and admin order access. No isolated authenticated integration environment or seeded test identities were available."
+    },
+    {
+      "name": "Virtual Authenticator Playwright HTTPS registration/login/step-up",
+      "status": "NOT_RUN",
+      "evidence": "No isolated HTTPS preview deployment was available; no virtual-authenticator PASS is claimed."
+    },
+    {
+      "name": "Hardware authenticator test",
+      "status": "NOT_RUN",
+      "evidence": "No physical authenticator test session was performed."
+    },
+    {
+      "name": "Resend verification/password-reset delivery and failure injection",
+      "status": "NOT_RUN",
+      "evidence": "No approved Resend test-account delivery/failure-injection run was performed."
+    },
+    {
+      "name": "Runtime and migration database least privilege",
+      "status": "FAIL",
+      "evidence": "Read-only Neon role inventory on the production branch returned only xevrona_owner. Separate runtime and migration roles are not configured. Production DB roles were not changed."
+    },
+    {
+      "name": "Preview deployment and migration execution",
+      "status": "NOT_RUN",
+      "evidence": "Render service remains configured for main and the live deployment remains on commit 68a7f2e7b4ed3c2d11febf0c6e1eb85b6607905d. No Phase 2 deployment or production migration was performed."
+    }
   ],
   "restrictions_observed": [
     "main branch was not modified",
@@ -33,5 +93,6 @@
     "production secrets and credential values were not read or changed",
     "live payment configuration was not changed"
   ],
-  "approval_rule": "Gate 2 remains NOT_APPROVED until every Critical/High item has real runtime evidence marked PASS and the database least-privilege blocker is resolved."
+  "approval_rule": "Gate 2 remains NOT_APPROVED until every Critical/High item has real runtime evidence marked PASS and the database least-privilege blocker is resolved.",
+  "workflow_run_id": 49188858831
 }
