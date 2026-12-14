@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { createCustomerSecondFactorChallenge, createCustomerSession, getCustomer, customerCodeHash } from '@/lib/customer-auth';
+import { CUSTOMER_SECOND_FACTOR_COOKIE, createCustomerSecondFactorChallenge, createCustomerSession, getCustomer, customerCodeHash } from '@/lib/customer-auth';
 import { prisma } from '@/lib/prisma';
 import { mailLayout, sendMail } from '@/lib/mail';
 
@@ -75,7 +75,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
       }
       const challengeToken = await createCustomerSecondFactorChallenge(customer.id);
       const res = NextResponse.redirect(appUrl(`/login?step=second&email=${encodeURIComponent(email)}`));
-      res.cookies.set('xv_customer_2fa', challengeToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 300 });
+      res.cookies.set(CUSTOMER_SECOND_FACTOR_COOKIE, challengeToken, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 300 });
       res.cookies.delete(`xv_oauth_${provider}`);
       return res;
     }
