@@ -52,5 +52,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Could not send the verification code. Please try again later.' }, { status: 503 });
   }
 
-  return NextResponse.json({ ok: true, email });
+  const response = NextResponse.json({ ok: true, email });
+  // The email OTP is the required second factor for this password sign-in.
+  response.cookies.set('xv_customer_2fa', customer.id, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 600,
+  });
+  return response;
 }
