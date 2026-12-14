@@ -3,7 +3,10 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { prisma } from './prisma';
 
-export const COOKIE = 'xv_staff';
+export const COOKIE = process.env.NODE_ENV === 'production' ? '__Host-xv_staff' : 'xv_staff';
+const SESSION_ISSUER = 'xevrona';
+const SESSION_AUDIENCE = 'xevrona-staff';
+
 function getAuthSecret() {
   const value = process.env.AUTH_SECRET;
   if (!value || value.length < 32) throw new Error('AUTH_SECRET must be configured with at least 32 characters');
@@ -11,14 +14,21 @@ function getAuthSecret() {
 }
 
 export async function createStaffSession(staffId: string) {
-  const staff = await prisma.staff.findUnique({ where: { id: staffId }, select: { role: true, active: true } });
+  const staff = await prisma.staff.findUnique({
+    where: { id: staffId },
+    select: { role: true, active: true, sessionVersion: true },
+  });
   if (!staff || !staff.active) throw new Error('Staff account is inactive');
-  const token = await new SignJWT({ role: staff.role })
+
+  const token = await new SignJWT({ role: staff.role, ver: staff.sessionVersion })
     .setProtectedHeader({ alg: 'HS256' })
+    .setIssuer(SESSION_ISSUER)
+    .setAudience(SESSION_AUDIENCE)
     .setSubject(staffId)
     .setIssuedAt()
     .setExpirationTime('12h')
     .sign(getAuthSecret());
+
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -36,9 +46,14 @@ export async function getStaff() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, getAuthSecret());
+    const { payload } = await jwtVerify(token, getAuthSecret(), {
+      algorithms: ['HS256'],
+      issuer: SESSION_ISSUER,
+      audience: SESSION_AUDIENCE,
+    });
+    if (!payload.sub || !Number.isInteger(payload.ver)) return null;
     const staff = await prisma.staff.findUnique({ where: { id: String(payload.sub) } });
-    return staff && staff.active ? staff : null;
+    return staff && staff.active && staff.sessionVersion === payload.ver ? staff : null;
   } catch {
     return null;
   }
