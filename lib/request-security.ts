@@ -11,11 +11,10 @@ export function isTrustedSameOrigin(req: Request): boolean {
     return false;
   }
 
-  const configured = [
-    process.env.NEXT_PUBLIC_SITE_URL,
-    process.env.WEBAUTHN_ORIGIN,
-    DEFAULT_ORIGIN,
-  ].filter((value): value is string => Boolean(value)).map((value) => {
+  const configuredValues = [process.env.NEXT_PUBLIC_SITE_URL, process.env.WEBAUTHN_ORIGIN]
+    .filter((value): value is string => Boolean(value));
+  if (configuredValues.length === 0) configuredValues.push(DEFAULT_ORIGIN);
+  const configured = configuredValues.map((value) => {
     try { return new URL(value).origin; } catch { return ''; }
   });
 
