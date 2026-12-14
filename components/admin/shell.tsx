@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { StepUpButton } from '@/components/admin/step-up-button';
 import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users, UserRound } from 'lucide-react';
 
 type Staff = { image?: string | null; name: string; email: string; role: string; canManageProducts?: boolean };
@@ -59,6 +60,7 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
           <label htmlFor="nav-toggle" className="burger"><Menu size={20} /></label>
           <h1>{title}</h1>
           <div className="top-user">
+            {portal === 'super' && <StepUpButton />}
             <div className="top-user-avatar">{staff.image ? <img src={staff.image} alt="" /> : <span>{staff.name.trim().charAt(0).toUpperCase()}</span>}</div>
             <div><b>{staff.name}</b><small>{isSuper ? 'Super Admin' : 'Admin'}</small></div>
             <form action="/api/auth/logout" method="post">
