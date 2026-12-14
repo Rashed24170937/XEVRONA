@@ -12,6 +12,10 @@ services:
         value: "22"
       - key: NEXT_PUBLIC_SITE_URL
         value: https://xevrona.shop
+      - key: WEBAUTHN_RP_ID
+        value: xevrona.shop
+      - key: WEBAUTHN_ORIGIN
+        value: https://xevrona.shop
       - key: AUTH_SECRET
         generateValue: true
       - key: SEED_DEMO
