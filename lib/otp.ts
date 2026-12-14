@@ -2,10 +2,10 @@ import crypto from 'crypto';
 import { prisma } from './prisma';
 import { otpMail, sendMail } from './mail';
 
-const hash = (email: string, code: string) => {
+const hash = (email: string, code: string, portal: Portal) => {
   const secret = process.env.AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error('AUTH_SECRET must be configured with at least 32 characters');
-  return crypto.createHash('sha256').update(`${email}:${code}:${secret}`).digest('hex');
+  return crypto.createHash('sha256').update(`${portal}:${email}:${code}:${secret}`).digest('hex');
 };
 
 type Portal = 'admin' | 'super';
@@ -26,13 +26,13 @@ export async function requestLoginCode(emailRaw: string, portal: Portal) {
   await prisma.otpCode.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3600 * 1000) } } });
   await prisma.otpCode.updateMany({ where: { email, used: false }, data: { used: true } });
   await prisma.otpCode.create({
-    data: { email, codeHash: hash(email, code), expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
+    data: { email, codeHash: hash(email, code, portal), expiresAt: new Date(Date.now() + 10 * 60 * 1000) },
   });
 
   try {
     await sendMail({ to: email, subject: `XEVRONA login code: ${code}`, html: otpMail(code, staff.name) });
   } catch (e) {
-    await prisma.otpCode.updateMany({ where: { email, codeHash: hash(email, code), used: false }, data: { used: true } });
+    await prisma.otpCode.updateMany({ where: { email, codeHash: hash(email, code, portal), used: false }, data: { used: true } });
     console.error('OTP mail failed', e);
     throw new Error('Unable to deliver login code');
   }
@@ -50,7 +50,7 @@ export async function verifyLoginCode(emailRaw: string, code: string, portal: Po
   });
   if (!otp || otp.attempts >= 5) return null;
 
-  const a = Buffer.from(hash(email, code.trim()));
+  const a = Buffer.from(hash(email, code.trim(), portal));
   const b = Buffer.from(otp.codeHash);
   const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
 
