@@ -3,7 +3,10 @@ import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { ProductCard } from '@/components/product-card';
 
-export const metadata: Metadata = { title: 'All Products' };
+export const metadata: Metadata = {
+  title: 'All Products',
+  alternates: { canonical: '/shop' },
+};
 
 export default async function Shop({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
