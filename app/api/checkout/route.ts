@@ -1,9 +1,11 @@
+import { isTrustedSameOrigin } from '@/lib/request-security';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { checkoutSchema, createOrder, OrderError, setOrderStatus } from '@/lib/orders';
 import { initSslPayment, sslConfigured } from '@/lib/sslcommerz';
 
 export async function POST(req: Request) {
+  if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid information' }, { status: 400 });
