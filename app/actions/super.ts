@@ -12,7 +12,7 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 
 async function requireSuperStepUp() {
   const me = await requireStaff('super');
-  if (!await hasRecentStaffStepUp(me.id, me.sessionVersion)) redirect('/super?error=step-up-required');
+  if (!await hasRecentStaffStepUp(me.id, me.sessionVersion)) redirect('/super/settings?stepUp=required');
   return me;
 }
 
