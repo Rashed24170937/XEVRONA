@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getStaff } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { mailLayout, sendMail } from '@/lib/mail';
+import { audit } from '@/lib/audit';
 
 const schema = z.object({ id: z.string().min(1) });
 function hashCode(id: string, code: string) {
@@ -59,5 +60,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Could not deliver the recovery code. The approval has been invalidated.' }, { status: 503 });
   }
 
+  await audit(approver.email, 'Super Admin passkey recovery approved', request.id);
   return NextResponse.json({ ok: true });
 }
