@@ -50,6 +50,7 @@ export async function POST(req: Request) {
       expectedOrigin: origin,
       expectedRPID: rpID,
       requireUserVerification: true,
+      supportedAlgorithmIDs: [-7, -257],
     });
   } catch {
     await recordChallengeFailure(challenge.id);
