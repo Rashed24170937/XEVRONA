@@ -38,7 +38,7 @@ test('checkout API rejects requests with Terms acceptance set to false', async (
 test('checkout API rejects malformed JSON without creating an order', async () => {
   const response = await POST(new Request('http://localhost/api/checkout', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
     body: '{invalid-json',
   }));
   assert.equal(response.status, 400);
