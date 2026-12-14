@@ -1,3 +1,4 @@
+import { isTrustedSameOrigin } from '@/lib/request-security';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { verifyLoginCode } from '@/lib/otp';
@@ -11,6 +12,7 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const p = schema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: 'Enter the 6-digit code' }, { status: 400 });
 
