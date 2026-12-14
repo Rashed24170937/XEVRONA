@@ -45,6 +45,10 @@ export async function toggleStaff(fd: FormData) {
   const me = await requireSuperStepUp();
   const s = await prisma.staff.findUnique({ where: { id: str(fd, 'id') } });
   if (!s || s.id === me.id) return; // Cannot disable yourself
+  if (s.role === 'SUPER_ADMIN' && s.active) {
+    const activeSuperAdmins = await prisma.staff.count({ where: { role: 'SUPER_ADMIN', active: true } });
+    if (activeSuperAdmins <= 1) return; // Preserve at least one active Super Admin.
+  }
   await prisma.staff.update({ where: { id: s.id }, data: { active: !s.active, sessionVersion: { increment: 1 } } });
   await audit(me.email, s.active ? 'Access disabled' : 'Access enabled', s.email);
   revalidatePath('/super/team');
@@ -54,6 +58,10 @@ export async function deleteStaff(fd: FormData) {
   const me = await requireSuperStepUp();
   const s = await prisma.staff.findUnique({ where: { id: str(fd, 'id') } });
   if (!s || s.id === me.id) return;
+  if (s.role === 'SUPER_ADMIN' && s.active) {
+    const activeSuperAdmins = await prisma.staff.count({ where: { role: 'SUPER_ADMIN', active: true } });
+    if (activeSuperAdmins <= 1) return; // Preserve at least one active Super Admin.
+  }
   await prisma.staff.delete({ where: { id: s.id } });
   await audit(me.email, 'Team member deleted', s.email);
   revalidatePath('/super/team');
