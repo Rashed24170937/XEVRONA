@@ -1,3 +1,4 @@
+import { isTrustedSameOrigin } from '@/lib/request-security';
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -7,6 +8,7 @@ import { mailLayout, sendMail } from '@/lib/mail';
 
 const schema = z.object({ email: z.string().email(), name: z.string().trim().min(1).max(80).optional() });
 export async function POST(req: Request) {
+  if (!isTrustedSameOrigin(req)) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const p = schema.safeParse(await req.json().catch(() => null));
   if (!p.success) return NextResponse.json({ error: 'Enter a valid email address' }, { status: 400 });
   const email = normalizeEmail(p.data.email);
