@@ -22,6 +22,17 @@ class HomeScreen extends StatelessWidget {
 
   bool get _isBangla => locale.languageCode == 'bn';
 
+  void _openGuestShop(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => CustomerDashboardScreen(
+        apiClient: apiClient,
+        authRepository: authRepository,
+        locale: locale,
+        guestMode: true,
+      ),
+    ));
+  }
+
   Future<void> _openSignIn(BuildContext context) async {
     final signedIn = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -33,6 +44,7 @@ class HomeScreen extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => CustomerDashboardScreen(
           apiClient: apiClient,
+          authRepository: authRepository,
           locale: locale,
         ),
       ),
@@ -128,6 +140,12 @@ class HomeScreen extends StatelessWidget {
               onPressed: () => _openSignIn(context),
               icon: const Icon(Icons.login),
               label: Text(_isBangla ? 'লগইন / অ্যাকাউন্ট তৈরি' : 'Sign in / Create account'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => _openGuestShop(context),
+              icon: const Icon(Icons.storefront_outlined),
+              label: Text(_isBangla ? 'লগইন ছাড়া কেনাকাটা করুন' : 'Continue as guest'),
             ),
             const SizedBox(height: 22),
             Text(_isBangla ? 'পরবর্তী ধাপ' : 'What comes next',
