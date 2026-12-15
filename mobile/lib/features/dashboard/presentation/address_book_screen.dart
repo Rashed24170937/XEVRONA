@@ -138,8 +138,11 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
 
     final saved = await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
+        builder: (context, setDialogState) => PopScope(
+          canPop: !_gettingLocation,
+          child: AlertDialog(
           title: Text(existing == null ? tr('Add address', 'ঠিকানা যোগ করুন') : tr('Edit address', 'ঠিকানা সম্পাদনা')),
           content: SizedBox(
             width: 440,
@@ -154,7 +157,9 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
                         address: address,
                         district: district,
                         country: country,
-                        updateDialog: setDialogState,
+                        updateDialog: (callback) {
+                          if (context.mounted) setDialogState(callback);
+                        },
                       ),
                       icon: _gettingLocation
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -183,12 +188,12 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel', 'বাতিল'))),
-            FilledButton(onPressed: () {
+            TextButton(onPressed: _gettingLocation ? null : () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel', 'বাতিল'))),
+            FilledButton(onPressed: _gettingLocation ? null : () {
               if (formKey.currentState!.validate()) { Navigator.pop(dialogContext, true); }
             }, child: Text(tr('Save', 'সংরক্ষণ'))),
           ],
-        ),
+        )),
       ),
     );
 
