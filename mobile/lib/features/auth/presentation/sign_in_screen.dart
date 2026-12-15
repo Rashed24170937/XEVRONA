@@ -38,7 +38,10 @@ class _SignInScreenState extends State<SignInScreen> {
     final isSecondFactor = _secondFactor;
     setState(() { _loading = true; _error = null; });
     try {
-      if (_passwordMode && !isSecondFactor) {
+      if (isSecondFactor) {
+        // The OTP verification API has already sent the second-factor code.
+        // Requesting a normal sign-in OTP here would invalidate that code.
+      } else if (_passwordMode) {
         await widget.repository.requestPasswordLogin(
           email: _emailController.text,
           password: _passwordController.text,
@@ -74,7 +77,12 @@ class _SignInScreenState extends State<SignInScreen> {
       );
       if (!mounted) return;
       if (result['secondFactorRequired'] == true) {
-        setState(() { _secondFactor = true; _codeController.clear(); });
+        // The server sent the second code as part of this response.
+        setState(() {
+          _secondFactor = true;
+          _codeSent = true;
+          _codeController.clear();
+        });
       } else {
         setState(() => _signedIn = true);
       }
@@ -202,7 +210,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     : tr('Sign in with password', 'পাসওয়ার্ড দিয়ে লগইন')),
               ),
             ],
-            if (_codeSent) ...[
+            if (_codeSent && !_secondFactor) ...[
               const SizedBox(height: 8),
               TextButton(
                 onPressed: _loading ? null : () => setState(() {
