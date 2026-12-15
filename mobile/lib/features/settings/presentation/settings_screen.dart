@@ -311,6 +311,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
 
     final code = TextEditingController();
+    final navigator = Navigator.of(context);
     final saving = ValueNotifier<bool>(false);
     final verified = ValueNotifier<bool>(false);
     final error = ValueNotifier<String?>(null);
@@ -318,7 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (dialogContext) => PopScope(
+        builder: (_) => PopScope(
           canPop: false,
           child: AlertDialog(
             title: Text(tr('Verify security change', 'নিরাপত্তা পরিবর্তন যাচাই')),
@@ -352,7 +353,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 builder: (context, isSaving, _) => ValueListenableBuilder<bool>(
                   valueListenable: verified,
                   builder: (context, isVerified, _) => TextButton(
-                    onPressed: isSaving ? null : () => Navigator.pop(dialogContext),
+                    onPressed: isSaving ? null : () => navigator.pop(),
                     child: Text(isVerified ? tr('Done', 'সম্পন্ন') : tr('Cancel', 'বাতিল')),
                   ),
                 ),
