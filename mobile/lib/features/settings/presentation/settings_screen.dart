@@ -16,6 +16,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onFontScaleChanged,
     required this.apiClient,
     required this.onTwoFactorChanged,
+    this.onEmailChanged,
     this.phone = '',
     this.email = '',
     this.xevronaId = '',
@@ -31,6 +32,7 @@ class SettingsScreen extends StatefulWidget {
   final ValueChanged<double> onFontScaleChanged;
   final ApiClient apiClient;
   final ValueChanged<bool> onTwoFactorChanged;
+  final ValueChanged<String>? onEmailChanged;
   final String phone;
   final String email;
   final String xevronaId;
@@ -246,6 +248,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       if (verified == true && mounted) {
         setState(() => _email = targetEmail);
+        widget.onEmailChanged?.call(targetEmail);
         messenger.showSnackBar(
           SnackBar(content: Text(tr('Email address updated.', 'ইমেইল ঠিকানা পরিবর্তন হয়েছে।'))),
         );
