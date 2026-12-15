@@ -46,6 +46,7 @@ class CustomerDashboardScreen extends StatefulWidget {
 class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   Map<String, dynamic>? _profile;
   List<Map<String, dynamic>> _products = [];
+  List<Map<String, dynamic>> _newArrivals = [];
   final Map<String, Map<String, dynamic>> _knownProducts = {};
   List<Map<String, dynamic>> _orders = [];
   final Map<String, int> _cart = {};
@@ -54,15 +55,18 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   final _searchController = TextEditingController();
   bool _loadingProfile = true;
   bool _loadingProducts = true;
+  bool _loadingNewArrivals = true;
   bool _loadingMoreProducts = false;
   bool _productsHasMore = false;
   int _productPage = 1;
   String _activeProductQuery = '';
+  bool _activeNewOnly = false;
   bool _loadingOrders = false;
   bool _busy = false;
   late bool _isGuest = widget.guestMode;
   String? _profileError;
   String? _productError;
+  String? _newArrivalsError;
   String? _selectedCategorySlug;
   int _tab = 0;
 
@@ -93,6 +97,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     // Restore a previously authenticated customer session before falling back to guest mode.
     _loadProfile();
     _initializeProductsAndCart();
+    _loadNewArrivals();
   }
 
   @override
@@ -227,9 +232,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     String query = '',
     String? category,
     bool append = false,
+    bool newOnly = false,
   }) async {
     final effectiveQuery = append ? _activeProductQuery : query.trim();
     final effectiveCategory = category ?? _selectedCategorySlug;
+    final effectiveNewOnly = append ? _activeNewOnly : newOnly;
     final page = append ? _productPage : 1;
     if (append && (!_productsHasMore || _loadingMoreProducts)) { return; }
 
@@ -241,6 +248,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _productsHasMore = false;
         _productPage = 1;
         _activeProductQuery = effectiveQuery;
+        _activeNewOnly = effectiveNewOnly;
       }
     });
 
@@ -251,6 +259,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           'q=${Uri.encodeQueryComponent(effectiveQuery)}',
         if (effectiveCategory != null && effectiveCategory.isNotEmpty)
           'category=${Uri.encodeQueryComponent(effectiveCategory)}',
+        if (effectiveNewOnly) 'newOnly=true',
       ].join('&');
       final result = await widget.apiClient.get('/api/mobile/products?$params');
       final raw = result['products'];
@@ -294,6 +303,49 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _loadingMoreProducts = false;
       });
     }
+  }
+
+  Future<void> _loadNewArrivals() async {
+    setState(() {
+      _loadingNewArrivals = true;
+      _newArrivalsError = null;
+    });
+    try {
+      final result = await widget.apiClient.get('/api/mobile/products?newOnly=true&page=1');
+      final raw = result['products'];
+      final cutoff = DateTime.now().toUtc().subtract(const Duration(days: 30));
+      final fresh = raw is List
+          ? raw.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).where((product) {
+              final createdAt = DateTime.tryParse(product['createdAt']?.toString() ?? '');
+              return createdAt != null && !createdAt.toUtc().isBefore(cutoff);
+            }).take(6).toList()
+          : <Map<String, dynamic>>[];
+      if (!mounted) { return; }
+      setState(() {
+        _newArrivals = fresh;
+        _loadingNewArrivals = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) { return; }
+      setState(() {
+        _newArrivalsError = e.message;
+        _loadingNewArrivals = false;
+      });
+    } catch (_) {
+      if (!mounted) { return; }
+      setState(() {
+        _newArrivalsError = tr('Could not load new arrivals.', 'নতুন পণ্য লোড করা যায়নি।');
+        _loadingNewArrivals = false;
+      });
+    }
+  }
+
+  void _openNewArrivals() {
+    setState(() {
+      _tab = 1;
+      _selectedCategorySlug = null;
+    });
+    _loadProducts(newOnly: true);
   }
 
   Future<void> _loadOrders() async {
@@ -752,13 +804,21 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _overview() => RefreshIndicator(
-    onRefresh: () async { if (!_isGuest) await _loadProfile(); await _loadProducts(); if (!_isGuest) await _loadOrders(); },
+    onRefresh: () async {
+      if (!_isGuest) await _loadProfile();
+      await _loadProducts();
+      await _loadNewArrivals();
+      if (!_isGuest) await _loadOrders();
+    },
     child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
       Row(children: [
         Expanded(child: TextField(
           controller: _searchController,
           textInputAction: TextInputAction.search,
-          onSubmitted: (value) { setState(() => _tab = 1); _loadProducts(query: value); },
+          onSubmitted: (value) {
+          setState(() { _tab = 1; _activeNewOnly = false; });
+          _loadProducts(query: value);
+        },
           decoration: InputDecoration(
             hintText: tr('Search products', 'পণ্য খুঁজুন'),
             prefixIcon: const Icon(Icons.search),
@@ -799,19 +859,20 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       if (!_isGuest && _profileError != null) _errorTile(_profileError!, _loadProfile),
       const SizedBox(height: 18),
       Row(children: [
-        Expanded(child: Text(tr('Flash deals', 'বিশেষ অফার'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800))),
-        TextButton(onPressed: () => _selectTab(1), child: Text(tr('See all', 'সব দেখুন'))),
+        Expanded(child: Text(tr('New Arrivals', 'নতুন পণ্য'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800))),
+        TextButton(onPressed: _openNewArrivals, child: Text(tr('See all', 'সব দেখুন'))),
       ]),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(color: const Color(0xFFFFE9E4), borderRadius: BorderRadius.circular(14)),
-        child: Row(children: [
-          const Icon(Icons.bolt, color: Color(0xFFD83A2E)),
-          const SizedBox(width: 8),
-          Expanded(child: Text(tr('Deals across multiple product categories', 'বিভিন্ন ক্যাটাগরিতে অফার'), style: const TextStyle(color: Color(0xFF9D332B), fontWeight: FontWeight.w700))),
-          const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF9D332B)),
-        ]),
-      ),
+      if (_loadingNewArrivals)
+        const Padding(padding: EdgeInsets.all(18), child: Center(child: CircularProgressIndicator()))
+      else if (_newArrivalsError != null)
+        _errorTile(_newArrivalsError!, _loadNewArrivals)
+      else if (_newArrivals.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Text(tr('No new arrivals in the last 30 days.', 'গত ৩০ দিনে নতুন কোনো পণ্য যোগ হয়নি।')),
+        )
+      else
+        _productGrid(_newArrivals),
       const SizedBox(height: 16),
       Row(children: [
         Expanded(child: Text(tr('Explore products', 'পণ্য দেখুন'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800))),
@@ -823,7 +884,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       else if (_products.isEmpty) Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(tr('Products will appear here when published by XEVRONA.', 'XEVRONA থেকে পণ্য প্রকাশ হলে এখানে দেখা যাবে।'))))
       else _productGrid(_products),
       const SizedBox(height: 12),
-      OutlinedButton(onPressed: () => _selectTab(1), child: Text(tr('Browse all products', 'সব পণ্য দেখুন'))),
+      OutlinedButton(onPressed: () {
+        setState(() => _activeNewOnly = false);
+        _selectTab(1);
+        _loadProducts();
+      }, child: Text(tr('Browse all products', 'সব পণ্য দেখুন'))),
     ]),
   );
 
@@ -848,7 +913,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       avatar: Icon(slug == null ? Icons.grid_view_rounded : Icons.category_outlined, size: 17, color: AppTheme.navy),
       label: Text(label),
       onPressed: () {
-        setState(() { _tab = 1; _selectedCategorySlug = slug; });
+        setState(() {
+          _tab = 1;
+          _selectedCategorySlug = slug;
+          _activeNewOnly = false;
+        });
         _loadProducts(category: slug, query: _searchController.text);
       },
       backgroundColor: _selectedCategorySlug == slug ? const Color(0xFFE8D8C2) : Colors.white,
