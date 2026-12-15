@@ -29,7 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
       shortcut: ['/favicon.ico'],
       apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
-    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
+    // Only the homepage and /shop are intended to appear in Google Search.
+    // Individual public pages remain crawlable so Google can process this directive.
+    robots: { index: false, follow: true, googleBot: { index: false, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     openGraph: {
       type: 'website',
       url: SITE_URL,
