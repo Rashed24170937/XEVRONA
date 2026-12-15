@@ -66,7 +66,7 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
     required TextEditingController country,
     required void Function(void Function()) updateDialog,
   }) async {
-    if (_gettingLocation) return;
+    if (_gettingLocation) {\n      return;\n    }
     updateDialog(() => _gettingLocation = true);
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -166,7 +166,7 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
                         district: district,
                         country: country,
                         updateDialog: (callback) {
-                          if (context.mounted) setDialogState(callback);
+                          if (context.mounted) {\n                            setDialogState(callback);\n                          }
                         },
                       ),
                       icon: _gettingLocation
