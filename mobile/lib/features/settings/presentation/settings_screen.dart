@@ -13,6 +13,8 @@ class SettingsScreen extends StatefulWidget {
     required this.onLocaleChanged,
     required this.onDarkModeChanged,
     required this.onFontScaleChanged,
+    this.phone = '',
+    this.xevronaId = '',
     super.key,
   });
 
@@ -22,6 +24,8 @@ class SettingsScreen extends StatefulWidget {
   final ValueChanged<Locale> onLocaleChanged;
   final ValueChanged<bool> onDarkModeChanged;
   final ValueChanged<double> onFontScaleChanged;
+  final String phone;
+  final String xevronaId;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -56,200 +60,142 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  Future<void> _savePreference(String key, bool value) =>
+  Future<void> _save(String key, bool value) =>
       _storage.write(key: key, value: value.toString());
 
-  void _message(String value) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
-  }
-
-  Future<void> _openFeedback() async {
-    final uri = Uri(
-      scheme: 'mailto',
-      path: 'support@xevrona.shop',
-      queryParameters: {
-        'subject': 'XEVRONA App Feedback',
-        'body': 'Please describe your feedback here:',
-      },
-    );
-    try {
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
-        _message(tr('No email app is available on this device.', 'এই ডিভাইসে ইমেইল অ্যাপ পাওয়া যায়নি।'));
-      }
-    } catch (_) {
-      if (mounted) _message(tr('Could not open your email app.', 'ইমেইল অ্যাপ খোলা যায়নি।'));
-    }
-  }
-
-  void _openFaq() {
+  void _push(String title, List<Widget> children) {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _InformationScreen(
-        title: tr('FAQ', 'সাধারণ জিজ্ঞাসা'),
-        isBangla: _bn,
-        children: [
-          _FaqItem(tr('How do I place an order?', 'কীভাবে অর্ডার করব?'),
-              tr('Choose a product, add it to your cart, select a delivery address and place a Cash on Delivery order.', 'পণ্য নির্বাচন করে কার্টে যোগ করুন, ডেলিভারি ঠিকানা বেছে নিয়ে ক্যাশ অন ডেলিভারি অর্ডার করুন।')),
-          _FaqItem(tr('How can I manage my addresses?', 'ঠিকানা কীভাবে পরিচালনা করব?'),
-              tr('Open You → Address Book to add, edit or choose your default delivery address.', 'You → Address Book থেকে ঠিকানা যোগ, সম্পাদনা বা ডিফল্ট ঠিকানা নির্বাচন করুন।')),
-          _FaqItem(tr('How do I track an order?', 'অর্ডার কীভাবে দেখব?'),
-              tr('Open My Orders to view your order history and available status details.', 'My Orders খুলে অর্ডারের তালিকা ও পাওয়া স্ট্যাটাস দেখুন।')),
-          _FaqItem(tr('How do I update the app?', 'অ্যাপ কীভাবে আপডেট করব?'),
-              tr('Open Settings → About → Check for updates.', 'Settings → About → Check for updates খুলুন।')),
-          _FaqItem(tr('How do I contact support?', 'সাপোর্টে যোগাযোগ করব কীভাবে?'),
-              tr('Use Feedback in Settings to open an email to XEVRONA support.', 'Settings-এর Feedback ব্যবহার করে XEVRONA সাপোর্টে ইমেইল পাঠান।')),
-        ],
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: ListView(padding: const EdgeInsets.all(16), children: children),
       ),
     ));
   }
 
-  void _openAbout() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => _InformationScreen(
-        title: tr('About XEVRONA', 'XEVRONA সম্পর্কে'),
-        isBangla: _bn,
-        children: [
-          const SizedBox(height: 8),
-          const Center(child: Icon(Icons.shopping_bag_outlined, size: 54, color: AppTheme.navy)),
-          const SizedBox(height: 12),
-          const Center(child: Text('XEVRONA', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppTheme.navy))),
-          const SizedBox(height: 8),
-          Center(child: Text(tr('A marketplace for everyday discoveries.', 'আপনার প্রতিদিনের প্রয়োজনীয় কেনাকাটার মার্কেটপ্লেস।'), textAlign: TextAlign.center)),
-          const SizedBox(height: 18),
-          ListTile(
-            leading: const Icon(Icons.system_update_alt),
-            title: Text(tr('Check for updates', 'আপডেট চেক করুন')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => AppUpdateScreen(isBangla: _bn),
-            )),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.description_outlined),
-            title: Text(tr('License information', 'লাইসেন্স তথ্য')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showLicensePage(
-              context: context,
-              applicationName: 'XEVRONA',
-              applicationLegalese: '© XEVRONA',
-            ),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: Text(tr('App version', 'অ্যাপ ভার্সন')),
-            subtitle: const Text('XEVRONA Mobile'),
-          ),
-        ],
+  Widget _tile(String title, IconData icon, VoidCallback action, {String? subtitle}) =>
+      ListTile(
+        leading: Icon(icon, color: AppTheme.navy),
+        title: Text(title),
+        subtitle: subtitle == null ? null : Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: action,
+      );
+
+  Widget _group(List<Widget> children) => Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      );
+
+  Widget _divider() => const Divider(height: 1, indent: 16, endIndent: 16);
+
+  void _openLinkedPhone() {
+    _push(tr('Linked Phone', 'সংযুক্ত ফোন'), [
+      ListTile(
+        leading: const Icon(Icons.phone_android, color: AppTheme.navy),
+        title: Text(tr('Current phone number', 'বর্তমান ফোন নম্বর')),
+        subtitle: Text(widget.phone.isEmpty
+            ? tr('No phone number is linked to this profile.', 'এই প্রোফাইলে কোনো ফোন নম্বর যুক্ত নেই।')
+            : widget.phone),
       ),
-    ));
+      const SizedBox(height: 8),
+      Text(tr(
+        'Changing a linked number must be completed through a verified OTP process. This option will be enabled when that secure flow is connected.',
+        'ফোন নম্বর পরিবর্তন করতে OTP যাচাই সম্পন্ন করতে হবে। নিরাপদ যাচাই ব্যবস্থা যুক্ত হলে এই সুবিধা চালু হবে।',
+      )),
+    ]);
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr('Settings', 'সেটিংস'))),
-    body: ListView(
-      padding: const EdgeInsets.fromLTRB(14, 16, 14, 28),
-      children: [
-        _section(tr('Preferences', 'পছন্দসমূহ')),
-        Card(child: Column(children: [
-          ListTile(
-            leading: const Icon(Icons.language_outlined, color: AppTheme.navy),
-            title: Text(tr('Language', 'ভাষা')),
-            subtitle: Text(_bn ? 'বাংলা' : 'English'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              widget.onLocaleChanged(_bn ? const Locale('en') : const Locale('bn'));
-              Navigator.of(context).pop();
-            },
-          ),
-          const Divider(height: 1),
-          if (_loading)
-            const Padding(padding: EdgeInsets.all(16), child: LinearProgressIndicator())
-          else ...[
-            SwitchListTile(
-              secondary: const Icon(Icons.volume_up_outlined, color: AppTheme.navy),
-              title: Text(tr('Sound', 'সাউন্ড')),
-              value: _sound,
-              onChanged: (value) {
-                setState(() => _sound = value);
-                _savePreference('settings_notification_sound', value);
-              },
-            ),
-            SwitchListTile(
-              secondary: const Icon(Icons.vibration, color: AppTheme.navy),
-              title: Text(tr('Vibrations', 'ভাইব্রেশন')),
-              value: _vibration,
-              onChanged: (value) {
-                setState(() => _vibration = value);
-                _savePreference('settings_notification_vibration', value);
-              },
-            ),
-            SwitchListTile(
-              secondary: const Icon(Icons.local_shipping_outlined, color: AppTheme.navy),
-              title: Text(tr('Order notifications', 'অর্ডার নোটিফিকেশন')),
-              value: _orderNotifications,
-              onChanged: (value) {
-                setState(() => _orderNotifications = value);
-                _savePreference('settings_order_notifications', value);
-              },
-            ),
-          ],
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.text_fields, color: AppTheme.navy),
-            title: Text(tr('Font size', 'ফন্ট সাইজ')),
-            subtitle: Text(_fontLabel(widget.fontScale)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _chooseFontSize,
-          ),
-          SwitchListTile(
-            secondary: const Icon(Icons.dark_mode_outlined, color: AppTheme.navy),
-            title: Text(tr('Dark mode', 'ডার্ক মোড')),
-            value: widget.isDarkMode,
-            onChanged: widget.onDarkModeChanged,
-          ),
-        ])),
-        const SizedBox(height: 18),
-        _section(tr('Help & support', 'সহায়তা ও সাপোর্ট')),
-        Card(child: Column(children: [
-          ListTile(
-            leading: const Icon(Icons.help_outline, color: AppTheme.navy),
-            title: const Text('FAQ'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _openFaq,
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.feedback_outlined, color: AppTheme.navy),
-            title: Text(tr('Feedback', 'মতামত জানান')),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: _openFeedback,
-          ),
-        ])),
-        const SizedBox(height: 18),
-        _section(tr('About', 'সম্পর্কে')),
-        Card(child: ListTile(
-          leading: const Icon(Icons.info_outline, color: AppTheme.navy),
-          title: Text(tr('About XEVRONA', 'XEVRONA সম্পর্কে')),
-          subtitle: Text(tr('Updates, licenses and app information', 'আপডেট, লাইসেন্স ও অ্যাপের তথ্য')),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: _openAbout,
-        )),
+  void _openAccountSecurity() {
+    _push(tr('Account & Security', 'অ্যাকাউন্ট ও নিরাপত্তা'), [
+      _tile(tr('XEVRONA ID', 'XEVRONA আইডি'), Icons.badge_outlined,
+          _openXevronaId,
+          subtitle: tr('Your unique customer identity', 'আপনার ইউনিক কাস্টমার পরিচয়')),
+      _divider(),
+      _tile(tr('Account Logs', 'অ্যাকাউন্ট লগ'), Icons.history,
+          _openAccountLogs,
+          subtitle: tr('Phone details and account activity', 'ফোনের তথ্য ও অ্যাকাউন্ট কার্যকলাপ')),
+      _divider(),
+      _tile(tr('Delete Account', 'অ্যাকাউন্ট মুছুন'), Icons.delete_outline,
+          _openDeleteAccount,
+          subtitle: tr('Account deletion information', 'অ্যাকাউন্ট মুছে ফেলার তথ্য')),
+    ]);
+  }
+
+  void _openXevronaId() {
+    _push(tr('XEVRONA ID', 'XEVRONA আইডি'), [
+      const Icon(Icons.badge_outlined, size: 48, color: AppTheme.navy),
+      const SizedBox(height: 12),
+      Text(
+        widget.xevronaId.isEmpty ? tr('Not assigned yet', 'এখনো বরাদ্দ হয়নি') : widget.xevronaId,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+      ),
+      const SizedBox(height: 12),
+      Text(tr(
+        'New customer IDs are intended to be assigned automatically when an account is activated, starting from 271200. The secure server-side ID service is not connected yet, so no ID is generated or displayed as confirmed here.',
+        'নতুন কাস্টমার অ্যাকাউন্ট অ্যাক্টিভ হলে 271200 থেকে ধারাবাহিকভাবে আইডি তৈরি হবে। সার্ভার-সাইড নিরাপদ আইডি ব্যবস্থা এখনো যুক্ত হয়নি, তাই এখানে কোনো আইডি তৈরি বা নিশ্চিত দেখানো হচ্ছে না।',
+      )),
+    ]);
+  }
+
+  void _openAccountLogs() {
+    _push(tr('Account Logs', 'অ্যাকাউন্ট লগ'), [
+      ListTile(
+        leading: const Icon(Icons.phone_outlined),
+        title: Text(tr('Linked phone', 'সংযুক্ত ফোন')),
+        subtitle: Text(widget.phone.isEmpty ? tr('Not available', 'তথ্য নেই') : widget.phone),
+      ),
+      const SizedBox(height: 8),
+      Text(tr(
+        'Verified sign-in history and account-change logs will appear here after the account audit-log service is connected. Passwords and OTP codes will never be shown in logs.',
+        'অ্যাকাউন্ট অডিট-লগ ব্যবস্থা যুক্ত হলে যাচাইকৃত লগইন ও অ্যাকাউন্ট পরিবর্তনের ইতিহাস এখানে দেখা যাবে। পাসওয়ার্ড ও OTP কখনো লগে দেখানো হবে না।',
+      )),
+    ]);
+  }
+
+  void _openDeleteAccount() {
+    _push(tr('Delete Account', 'অ্যাকাউন্ট মুছুন'), [
+      const Icon(Icons.warning_amber_rounded, size: 46, color: Colors.deepOrange),
+      const SizedBox(height: 12),
+      Text(tr(
+        'Account deletion is not enabled yet. It must include identity re-verification and a review of order records and legal retention requirements. No account data has been deleted.',
+        'অ্যাকাউন্ট মুছে ফেলার সুবিধা এখনো চালু হয়নি। এটি চালু করতে পরিচয় পুনরায় যাচাই এবং অর্ডার/আইনগত রেকর্ড সংরক্ষণের বিষয় নিশ্চিত করতে হবে। কোনো অ্যাকাউন্ট ডেটা মুছে ফেলা হয়নি।',
+      )),
+    ]);
+  }
+
+  void _openNotifications() {
+    _push(tr('Notification', 'নোটিফিকেশন'), [
+      if (_loading) const LinearProgressIndicator(),
+      if (!_loading) ...[
+        SwitchListTile(
+          secondary: const Icon(Icons.volume_up_outlined, color: AppTheme.navy),
+          title: Text(tr('Sound', 'সাউন্ড')),
+          value: _sound,
+          onChanged: (v) { setState(() => _sound = v); _save('settings_notification_sound', v); },
+        ),
+        _divider(),
+        SwitchListTile(
+          secondary: const Icon(Icons.vibration, color: AppTheme.navy),
+          title: Text(tr('Vibrations', 'ভাইব্রেশন')),
+          value: _vibration,
+          onChanged: (v) { setState(() => _vibration = v); _save('settings_notification_vibration', v); },
+        ),
+        _divider(),
+        SwitchListTile(
+          secondary: const Icon(Icons.local_shipping_outlined, color: AppTheme.navy),
+          title: Text(tr('Order Notification', 'অর্ডার নোটিফিকেশন')),
+          value: _orderNotifications,
+          onChanged: (v) { setState(() => _orderNotifications = v); _save('settings_order_notifications', v); },
+        ),
       ],
-    ),
-  );
-
-  String _fontLabel(double scale) {
-    if (scale < 0.96) return tr('Small', 'ছোট');
-    if (scale > 1.04) return tr('Large', 'বড়');
-    return tr('Default', 'স্বাভাবিক');
+      const SizedBox(height: 8),
+      Text(tr(
+        'These preferences are saved on this device. Actual push notification delivery still requires notification-service integration.',
+        'এই পছন্দগুলো এই ডিভাইসে সংরক্ষিত হয়। প্রকৃত পুশ নোটিফিকেশন পাঠাতে নোটিফিকেশন সার্ভিস যুক্ত করতে হবে।',
+      )),
+    ]);
   }
-
-  Widget _section(String label) => Padding(
-    padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.navy)),
-  );
 
   Future<void> _chooseFontSize() async {
     var selected = widget.fontScale;
@@ -257,21 +203,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(tr('Font size', 'ফন্ট সাইজ')),
+          title: Text(tr('Font Size', 'ফন্ট সাইজ')),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(tr('Preview text', 'নমুনা লেখা'), style: TextStyle(fontSize: 16 * selected)),
-            Slider(
-              value: selected,
-              min: 0.9,
-              max: 1.2,
-              divisions: 6,
+            Slider(value: selected, min: 0.9, max: 1.2, divisions: 6,
               label: selected.toStringAsFixed(2),
-              onChanged: (value) => setDialogState(() => selected = value),
-            ),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(tr('Small', 'ছোট')),
-              Text(tr('Large', 'বড়')),
-            ]),
+              onChanged: (v) => setDialogState(() => selected = v)),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(tr('Cancel', 'বাতিল'))),
@@ -282,41 +219,137 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (result != null) widget.onFontScaleChanged(result);
   }
-}
 
-class _FaqItem {
-  const _FaqItem(this.question, this.answer);
-  final String question;
-  final String answer;
-}
+  void _openFontSize() {
+    _push(tr('Font Size', 'ফন্ট সাইজ'), [
+      ListTile(
+        title: Text(tr('Current size', 'বর্তমান সাইজ')),
+        subtitle: Text(widget.fontScale.toStringAsFixed(2)),
+      ),
+      FilledButton.icon(
+        onPressed: _chooseFontSize,
+        icon: const Icon(Icons.text_fields),
+        label: Text(tr('Adjust font size', 'ফন্ট সাইজ পরিবর্তন করুন')),
+      ),
+    ]);
+  }
 
-class _InformationScreen extends StatelessWidget {
-  const _InformationScreen({
-    required this.title,
-    required this.isBangla,
-    required this.children,
-  });
-  final String title;
-  final bool isBangla;
-  final List<Object> children;
+  void _openDarkMode() {
+    _push(tr('Dark Mode', 'ডার্ক মোড'), [
+      SwitchListTile(
+        secondary: const Icon(Icons.dark_mode_outlined, color: AppTheme.navy),
+        title: Text(tr('Enable Dark Mode', 'ডার্ক মোড চালু করুন')),
+        value: widget.isDarkMode,
+        onChanged: widget.onDarkModeChanged,
+      ),
+    ]);
+  }
+
+  void _openFaq() {
+    _push('FAQ', [
+      ExpansionTile(title: Text(tr('How do I place an order?', 'কীভাবে অর্ডার করব?')),
+        children: [Padding(padding: const EdgeInsets.all(16), child: Text(tr('Choose a product, add it to your cart, select a delivery address and place your order.', 'পণ্য কার্টে যোগ করে ডেলিভারি ঠিকানা নির্বাচন করে অর্ডার দিন।')))]),
+      ExpansionTile(title: Text(tr('How can I manage addresses?', 'ঠিকানা কীভাবে পরিচালনা করব?')),
+        children: [Padding(padding: const EdgeInsets.all(16), child: Text(tr('Open your profile and choose Address Book.', 'প্রোফাইল থেকে Address Book খুলুন।')))]),
+      ExpansionTile(title: Text(tr('How do I check updates?', 'আপডেট কীভাবে দেখব?')),
+        children: [Padding(padding: const EdgeInsets.all(16), child: Text(tr('Open Settings → About → Check for Updates.', 'Settings → About → Check for Updates খুলুন।')))]),
+    ]);
+  }
+
+  Future<void> _openFeedback() async {
+    final uri = Uri(
+      scheme: 'mailto',
+      path: 'support@xevrona.shop',
+      queryParameters: {'subject': 'XEVRONA App Feedback'},
+    );
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('No email app is available.', 'ইমেইল অ্যাপ পাওয়া যায়নি।'))),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Could not open email app.', 'ইমেইল অ্যাপ খোলা যায়নি।'))),
+        );
+      }
+    }
+  }
+
+  void _openAbout() {
+    _push(tr('About', 'সম্পর্কে'), [
+      const SizedBox(height: 8),
+      const Center(child: Icon(Icons.shopping_bag_outlined, size: 52, color: AppTheme.navy)),
+      const Center(child: Text('XEVRONA', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900))),
+      const SizedBox(height: 12),
+      _tile(tr('Check for Updates', 'আপডেট দেখুন'), Icons.system_update_alt, () {
+        Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => AppUpdateScreen(isBangla: _bn),
+        ));
+      }),
+      _divider(),
+      _tile(tr('License Information', 'লাইসেন্স তথ্য'), Icons.description_outlined, () {
+        showLicensePage(context: context, applicationName: 'XEVRONA', applicationLegalese: '© XEVRONA');
+      }),
+      _divider(),
+      _tile(tr('Terms of Service', 'সেবার শর্তাবলি'), Icons.gavel_outlined, () {
+        _showPolicyUnavailable(tr('Terms of Service', 'সেবার শর্তাবলি'));
+      }),
+      _divider(),
+      _tile(tr('Privacy Policy', 'গোপনীয়তা নীতি'), Icons.privacy_tip_outlined, () {
+        _showPolicyUnavailable(tr('Privacy Policy', 'গোপনীয়তা নীতি'));
+      }),
+    ]);
+  }
+
+  void _showPolicyUnavailable(String title) {
+    _push(title, [
+      Text(tr(
+        'The official policy page has not yet been connected to this app. This screen will link to the published XEVRONA policy once its canonical website URL is verified.',
+        'অফিশিয়াল নীতিমালা পৃষ্ঠা এখনো এই অ্যাপে যুক্ত হয়নি। XEVRONA ওয়েবসাইটের সঠিক প্রকাশিত URL যাচাই হলে এখানে যুক্ত করা হবে।',
+      )),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(title: Text(tr('Settings', 'সেটিংস'))),
     body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: children.map((child) {
-        if (child is _FaqItem) {
-          return Card(
-            child: ExpansionTile(
-              title: Text(child.question, style: const TextStyle(fontWeight: FontWeight.w700)),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              children: [Align(alignment: Alignment.centerLeft, child: Text(child.answer))],
-            ),
-          );
-        }
-        return child is Widget ? child : const SizedBox.shrink();
-      }).toList(),
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 28),
+      children: [
+        _group([
+          _tile(tr('Linked Phone', 'সংযুক্ত ফোন'), Icons.phone_android, _openLinkedPhone,
+            subtitle: widget.phone.isEmpty ? tr('View linked number', 'সংযুক্ত নম্বর দেখুন') : widget.phone),
+          _divider(),
+          _tile(tr('Account & Security', 'অ্যাকাউন্ট ও নিরাপত্তা'), Icons.security, _openAccountSecurity),
+          _divider(),
+          _tile(tr('Notification', 'নোটিফিকেশন'), Icons.notifications_outlined, _openNotifications),
+          _divider(),
+          _tile(tr('Font Size', 'ফন্ট সাইজ'), Icons.text_fields, _openFontSize),
+          _divider(),
+          _tile(tr('Dark Mode', 'ডার্ক মোড'), Icons.dark_mode_outlined, _openDarkMode,
+            subtitle: widget.isDarkMode ? tr('On', 'চালু') : tr('Off', 'বন্ধ')),
+          _divider(),
+          _tile('FAQ', Icons.help_outline, _openFaq),
+          _divider(),
+          _tile(tr('Feedback', 'মতামত জানান'), Icons.feedback_outlined, _openFeedback),
+          _divider(),
+          _tile(tr('About', 'সম্পর্কে'), Icons.info_outline, _openAbout),
+        ]),
+        const SizedBox(height: 16),
+        ListTile(
+          leading: const Icon(Icons.language_outlined, color: AppTheme.navy),
+          title: Text(tr('Language', 'ভাষা')),
+          subtitle: Text(_bn ? 'বাংলা' : 'English'),
+          trailing: const Icon(Icons.swap_horiz),
+          onTap: () {
+            widget.onLocaleChanged(_bn ? const Locale('en') : const Locale('bn'));
+            Navigator.of(context).pop();
+          },
+        ),
+      ],
     ),
   );
 }
