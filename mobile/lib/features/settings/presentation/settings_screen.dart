@@ -220,36 +220,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _openNotifications() {
-    _push(tr('Notification', 'নোটিফিকেশন'), [
-      if (_loading) const LinearProgressIndicator(),
-      if (!_loading) ...[
-        SwitchListTile(
-          secondary: const Icon(Icons.volume_up_outlined, color: AppTheme.navy),
-          title: Text(tr('Sound', 'সাউন্ড')),
-          value: _sound,
-          onChanged: (v) { setState(() => _sound = v); _save('settings_notification_sound', v); },
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => StatefulBuilder(
+        builder: (pageContext, setPageState) => Scaffold(
+          appBar: AppBar(title: Text(tr('Notification', 'নোটিফিকেশন'))),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (_loading) const LinearProgressIndicator(),
+              if (!_loading) ...[
+                SwitchListTile(
+                  secondary: const Icon(Icons.volume_up_outlined, color: AppTheme.navy),
+                  title: Text(tr('Sound', 'সাউন্ড')),
+                  value: _sound,
+                  onChanged: (v) {
+                    setPageState(() => _sound = v);
+                    _save('settings_notification_sound', v);
+                  },
+                ),
+                _divider(),
+                SwitchListTile(
+                  secondary: const Icon(Icons.vibration, color: AppTheme.navy),
+                  title: Text(tr('Vibrations', 'ভাইব্রেশন')),
+                  value: _vibration,
+                  onChanged: (v) {
+                    setPageState(() => _vibration = v);
+                    _save('settings_notification_vibration', v);
+                  },
+                ),
+                _divider(),
+                SwitchListTile(
+                  secondary: const Icon(Icons.local_shipping_outlined, color: AppTheme.navy),
+                  title: Text(tr('Order Notification', 'অর্ডার নোটিফিকেশন')),
+                  value: _orderNotifications,
+                  onChanged: (v) {
+                    setPageState(() => _orderNotifications = v);
+                    _save('settings_order_notifications', v);
+                  },
+                ),
+              ],
+              const SizedBox(height: 8),
+              Text(tr(
+                'These preferences are saved on this device. Actual push notification delivery still requires notification-service integration.',
+                'এই পছন্দগুলো এই ডিভাইসে সংরক্ষিত হয়। প্রকৃত পুশ নোটিফিকেশন পাঠাতে নোটিফিকেশন সার্ভিস যুক্ত করতে হবে।',
+              )),
+            ],
+          ),
         ),
-        _divider(),
-        SwitchListTile(
-          secondary: const Icon(Icons.vibration, color: AppTheme.navy),
-          title: Text(tr('Vibrations', 'ভাইব্রেশন')),
-          value: _vibration,
-          onChanged: (v) { setState(() => _vibration = v); _save('settings_notification_vibration', v); },
-        ),
-        _divider(),
-        SwitchListTile(
-          secondary: const Icon(Icons.local_shipping_outlined, color: AppTheme.navy),
-          title: Text(tr('Order Notification', 'অর্ডার নোটিফিকেশন')),
-          value: _orderNotifications,
-          onChanged: (v) { setState(() => _orderNotifications = v); _save('settings_order_notifications', v); },
-        ),
-      ],
-      const SizedBox(height: 8),
-      Text(tr(
-        'These preferences are saved on this device. Actual push notification delivery still requires notification-service integration.',
-        'এই পছন্দগুলো এই ডিভাইসে সংরক্ষিত হয়। প্রকৃত পুশ নোটিফিকেশন পাঠাতে নোটিফিকেশন সার্ভিস যুক্ত করতে হবে।',
-      )),
-    ]);
+      ),
+    ));
   }
 
   Future<void> _chooseFontSize() async {
@@ -290,14 +309,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _openDarkMode() {
-    _push(tr('Dark Mode', 'ডার্ক মোড'), [
-      SwitchListTile(
-        secondary: const Icon(Icons.dark_mode_outlined, color: AppTheme.navy),
-        title: Text(tr('Enable Dark Mode', 'ডার্ক মোড চালু করুন')),
-        value: widget.isDarkMode,
-        onChanged: widget.onDarkModeChanged,
+    var enabled = widget.isDarkMode;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => StatefulBuilder(
+        builder: (pageContext, setPageState) => Scaffold(
+          appBar: AppBar(title: Text(tr('Dark Mode', 'ডার্ক মোড'))),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.dark_mode_outlined, color: AppTheme.navy),
+                title: Text(tr('Enable Dark Mode', 'ডার্ক মোড চালু করুন')),
+                value: enabled,
+                onChanged: (value) {
+                  setPageState(() => enabled = value);
+                  widget.onDarkModeChanged(value);
+                },
+              ),
+            ],
+          ),
+        ),
       ),
-    ]);
+    ));
   }
 
   void _openFaq() {
