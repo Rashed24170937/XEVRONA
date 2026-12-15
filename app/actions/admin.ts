@@ -33,7 +33,7 @@ export async function saveProduct(fd: FormData) {
     active = requestedActive;
   }
 
-  const images = str(fd, 'images').split('\\n').map((s) => s.trim()).filter((s) => /^(https?:\\/\\/|\\/)/.test(s));
+  const images = str(fd, 'images').split('\n').map((s) => s.trim()).filter((s) => /^(https?:\/\/|\/)/.test(s));
   const data = {
     name: str(fd, 'name'),
     description: str(fd, 'description') || null,
