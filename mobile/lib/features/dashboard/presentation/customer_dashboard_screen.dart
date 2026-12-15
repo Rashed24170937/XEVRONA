@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_const_constructors
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_client.dart';
