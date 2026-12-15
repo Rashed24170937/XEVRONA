@@ -9,6 +9,7 @@ import '../../auth/presentation/sign_in_screen.dart';
 import 'product_details_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import 'address_book_screen.dart';
+import 'checkout_address_selection.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
   const CustomerDashboardScreen({
@@ -339,15 +340,15 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       // Manual checkout remains available if the address book cannot be loaded.
     }
     if (!mounted) { return; }
-    Map<String, dynamic>? selectedAddress;
-    for (final item in savedAddresses) {
-      if (item['isDefault'] == true) { selectedAddress = item; break; }
-    }
-    final name = TextEditingController(text: selectedAddress?['recipient']?.toString() ?? _profileValue('name'));
-    final phone = TextEditingController(text: selectedAddress?['phone']?.toString() ?? _profileValue('phone'));
+    final selectedAddress = selectDefaultCheckoutAddress(savedAddresses);
+    final defaultFields = selectedAddress == null
+        ? <String, String>{}
+        : checkoutFieldsFromAddress(selectedAddress);
+    final name = TextEditingController(text: defaultFields['name']?.isNotEmpty == true ? defaultFields['name']! : _profileValue('name'));
+    final phone = TextEditingController(text: defaultFields['phone']?.isNotEmpty == true ? defaultFields['phone']! : _profileValue('phone'));
     final email = TextEditingController(text: _profileValue('email'));
-    final address = TextEditingController(text: selectedAddress?['address']?.toString() ?? _profileValue('shippingAddress'));
-    final district = TextEditingController(text: selectedAddress?['district']?.toString() ?? _profileValue('shippingCity'));
+    final address = TextEditingController(text: defaultFields['address']?.isNotEmpty == true ? defaultFields['address']! : _profileValue('shippingAddress'));
+    final district = TextEditingController(text: defaultFields['district']?.isNotEmpty == true ? defaultFields['district']! : _profileValue('shippingCity'));
     final note = TextEditingController();
     String? selectedAddressId = selectedAddress?['id']?.toString();
     final formKey = GlobalKey<FormState>();
