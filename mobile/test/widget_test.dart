@@ -8,6 +8,11 @@ void main() {
 
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Flash deals'), findsOneWidget);
+
+    // The currency label sits below the first viewport in the dashboard list.
+    await tester.ensureVisible(find.text('৳ BDT'));
+    await tester.pump();
+
     expect(find.text('৳ BDT'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Shop'), findsOneWidget);
