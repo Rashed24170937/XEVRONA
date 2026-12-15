@@ -13,7 +13,7 @@ if (signingFile.exists()) {
 
 android {
     namespace = "shop.xevrona.xevrona_mobile"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 34
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
