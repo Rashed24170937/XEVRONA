@@ -203,20 +203,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setDialogState(() => error = tr('Passwords do not match.', 'পাসওয়ার্ড মিলছে না।'));
                       return;
                     }
+                    final messenger = ScaffoldMessenger.of(this.context);
                     setDialogState(() { saving = true; error = null; });
                     try {
                       await widget.apiClient.post('/api/customer/password', body: {
                         'current': current.text,
                         'next': next.text,
                       });
-                      if (!mounted) return;
+                      if (!mounted || !dialogContext.mounted) return;
                       Navigator.pop(dialogContext);
-                      ScaffoldMessenger.of(this.context).showSnackBar(
-                        SnackBar(content: Text(tr('Password updated successfully.', 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।'))),
-                      );
+                      if (messenger.mounted) {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(tr('Password updated successfully.', 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।'))),
+                        );
+                      }
                     } on ApiException catch (e) {
+                      if (!dialogContext.mounted) return;
                       setDialogState(() { saving = false; error = e.message; });
                     } catch (_) {
+                      if (!dialogContext.mounted) return;
                       setDialogState(() {
                         saving = false;
                         error = tr('Could not update the password. Try again.', 'পাসওয়ার্ড পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।');
@@ -307,23 +312,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setDialogState(() => error = tr('Enter the 6-digit code.', '৬ সংখ্যার কোড দিন।'));
                       return;
                     }
+                    final messenger = ScaffoldMessenger.of(this.context);
                     setDialogState(() { saving = true; error = null; });
                     try {
                       final result = await widget.apiClient.post(
                         '/api/customer/2fa/verify',
                         body: {'code': enteredCode, 'enabled': enabled},
                       );
-                      if (!mounted) return;
+                      if (!mounted || !dialogContext.mounted) return;
                       setState(() => _twoFactorEnabled = result['enabled'] == true);
                       Navigator.pop(dialogContext);
-                      ScaffoldMessenger.of(this.context).showSnackBar(
-                        SnackBar(content: Text(_twoFactorEnabled
-                            ? tr('Two-factor authentication enabled.', 'টু-ফ্যাক্টর নিরাপত্তা চালু হয়েছে।')
-                            : tr('Two-factor authentication disabled.', 'টু-ফ্যাক্টর নিরাপত্তা বন্ধ হয়েছে।'))),
-                      );
+                      if (messenger.mounted) {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(_twoFactorEnabled
+                              ? tr('Two-factor authentication enabled.', 'টু-ফ্যাক্টর নিরাপত্তা চালু হয়েছে।')
+                              : tr('Two-factor authentication disabled.', 'টু-ফ্যাক্টর নিরাপত্তা বন্ধ হয়েছে।'))),
+                        );
+                      }
                     } on ApiException catch (e) {
+                      if (!dialogContext.mounted) return;
                       setDialogState(() { saving = false; error = e.message; });
                     } catch (_) {
+                      if (!dialogContext.mounted) return;
                       setDialogState(() {
                         saving = false;
                         error = tr('Verification failed. Request a new code.', 'যাচাই ব্যর্থ হয়েছে। নতুন কোড নিন।');
