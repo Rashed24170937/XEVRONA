@@ -13,3 +13,7 @@ ios/Flutter/.last_build_id
 .env
 .env.*
 !.env.example
+
+# Android release signing material must never be committed.
+android/key.properties
+android/app/*.jks
