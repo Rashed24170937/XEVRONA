@@ -1,0 +1,29 @@
+name: xevrona_mobile
+description: XEVRONA cross-platform marketplace mobile app.
+publish_to: "none"
+version: 1.0.2+3
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_secure_storage: ^9.2.2
+  http: ^1.2.2
+  geocoding: ^3.0.0
+  geolocator: ^13.0.2
+  material_ui: ^1.13.0
+  package_info_plus: ^8.3.0
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
