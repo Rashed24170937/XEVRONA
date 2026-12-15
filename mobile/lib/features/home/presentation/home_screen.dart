@@ -29,6 +29,10 @@ class HomeScreen extends StatelessWidget {
         authRepository: authRepository,
         locale: locale,
         onLocaleChanged: onLocaleChanged,
+        isDarkMode: false,
+        fontScale: 1.0,
+        onDarkModeChanged: (_) {},
+        onFontScaleChanged: (_) {},
         guestMode: true,
       ),
     ));
@@ -48,6 +52,10 @@ class HomeScreen extends StatelessWidget {
           authRepository: authRepository,
           locale: locale,
           onLocaleChanged: onLocaleChanged,
+          isDarkMode: false,
+          fontScale: 1.0,
+          onDarkModeChanged: (_) {},
+          onFontScaleChanged: (_) {},
         ),
       ),
     );
