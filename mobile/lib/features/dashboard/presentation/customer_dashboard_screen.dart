@@ -45,6 +45,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   late bool _isGuest = widget.guestMode;
   String? _profileError;
   String? _productError;
+  String? _selectedCategorySlug;
   int _tab = 0;
 
   bool get _bn => widget.locale.languageCode == 'bn';
@@ -101,7 +102,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     }
   }
 
-  Future<void> _loadProducts({String query = ''}) async {
+  Future<void> _loadProducts({String query = '', String? category}) async {
     setState(() { _loadingProducts = true; _productError = null; });
     try {
       final loaded = <Map<String, dynamic>>[];
@@ -114,6 +115,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           'page=$page',
           if (query.trim().isNotEmpty)
             'q=${Uri.encodeQueryComponent(query.trim())}',
+          if ((category ?? _selectedCategorySlug) != null && (category ?? _selectedCategorySlug)!.isNotEmpty)
+            'category=${Uri.encodeQueryComponent(category ?? _selectedCategorySlug!)}',
         ].join('&');
         final result = await widget.apiClient.get('/api/mobile/products?$params');
         final raw = result['products'];
@@ -563,13 +566,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       ]),
       const SizedBox(height: 12),
       SizedBox(height: 42, child: ListView(scrollDirection: Axis.horizontal, children: [
-        _categoryChip(Icons.grid_view_rounded, tr('All', 'সব')),
-        _categoryChip(Icons.devices_outlined, tr('Electronics', 'ইলেকট্রনিক্স')),
-        _categoryChip(Icons.checkroom_outlined, tr('Fashion', 'ফ্যাশন')),
-        _categoryChip(Icons.chair_outlined, tr('Home', 'ঘর ও আসবাব')),
-        _categoryChip(Icons.face_retouching_natural_outlined, tr('Beauty', 'বিউটি')),
-        _categoryChip(Icons.toys_outlined, tr('Baby & Kids', 'শিশু')),
-        _categoryChip(Icons.sports_soccer_outlined, tr('Sports', 'খেলাধুলা')),
+        _categoryChip(null, tr('All', 'সব')),
+        ..._availableCategories.map((category) => _categoryChip(
+          category['slug']!, category['name']!,
+        )),
       ])),
       const SizedBox(height: 14),
       Container(
@@ -621,13 +621,31 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     ]),
   );
 
-  Widget _categoryChip(IconData icon, String label) => Padding(
+  List<Map<String, String>> get _availableCategories {
+    final bySlug = <String, String>{};
+    for (final product in _knownProducts.values) {
+      final raw = product['category'];
+      if (raw is Map) {
+        final slug = raw['slug']?.toString().trim() ?? '';
+        final name = raw['name']?.toString().trim() ?? '';
+        if (slug.isNotEmpty && name.isNotEmpty) bySlug[slug] = name;
+      }
+    }
+    final entries = bySlug.entries.toList()
+      ..sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
+    return entries.map((entry) => {'slug': entry.key, 'name': entry.value}).toList();
+  }
+
+  Widget _categoryChip(String? slug, String label) => Padding(
     padding: const EdgeInsets.only(right: 8),
     child: ActionChip(
-      avatar: Icon(icon, size: 17, color: AppTheme.navy),
+      avatar: Icon(slug == null ? Icons.grid_view_rounded : Icons.category_outlined, size: 17, color: AppTheme.navy),
       label: Text(label),
-      onPressed: () { setState(() => _tab = 1); _loadProducts(); },
-      backgroundColor: Colors.white,
+      onPressed: () {
+        setState(() { _tab = 1; _selectedCategorySlug = slug; });
+        _loadProducts(category: slug, query: _searchController.text);
+      },
+      backgroundColor: _selectedCategorySlug == slug ? const Color(0xFFE8D8C2) : Colors.white,
       side: BorderSide(color: AppTheme.navy.withValues(alpha: .10)),
     ),
   );
@@ -674,6 +692,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
 
   Widget _shop() => Column(children: [
+    SizedBox(height: 42, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+      _categoryChip(null, tr('All', 'সব')),
+      ..._availableCategories.map((category) => _categoryChip(category['slug']!, category['name']!)),
+    ])),
     Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 6), child: Row(children: [
       Expanded(child: TextField(controller: _searchController, textInputAction: TextInputAction.search,
         onSubmitted: (v) => _loadProducts(query: v),
