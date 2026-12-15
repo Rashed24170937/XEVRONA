@@ -106,11 +106,19 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
         throw Exception(tr('The location was found, but its address details are unavailable.', 'লোকেশন পাওয়া গেছে, কিন্তু ঠিকানার তথ্য পাওয়া যায়নি।'));
       }
       updateDialog(() {
-        if (addressParts.isNotEmpty) address.text = addressParts.join(', ');
-        if (districtValue.trim().isNotEmpty) district.text = districtValue.trim();
-        if ((place.country ?? '').trim().isNotEmpty) country.text = place.country!.trim();
+        if (addressParts.isNotEmpty) {
+          address.text = addressParts.join(', ');
+        }
+        if (districtValue.trim().isNotEmpty) {
+          district.text = districtValue.trim();
+        }
+        if ((place.country ?? '').trim().isNotEmpty) {
+          country.text = place.country!.trim();
+        }
       });
-      if (mounted) _message(tr('Current location added. Review and complete the address before saving.', 'বর্তমান লোকেশন যোগ হয়েছে। সংরক্ষণের আগে ঠিকানা দেখে প্রয়োজনীয় তথ্য পূরণ করুন।'));
+      if (mounted) {
+        _message(tr('Current location added. Review and complete the address before saving.', 'বর্তমান লোকেশন যোগ হয়েছে। সংরক্ষণের আগে ঠিকানা দেখে প্রয়োজনীয় তথ্য পূরণ করুন।'));
+      }
     } catch (error) {
       if (mounted) {
         final message = error.toString().replaceFirst('Exception: ', '');
