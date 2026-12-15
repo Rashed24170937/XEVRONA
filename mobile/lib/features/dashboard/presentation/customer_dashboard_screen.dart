@@ -375,10 +375,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                       child: Text('${item['label'] ?? tr('Address', 'ঠিকানা')} • ${item['district'] ?? ''}', overflow: TextOverflow.ellipsis),
                     )).toList(),
                     onChanged: (id) {
-                      Map<String, dynamic>? chosen;
-                      for (final item in savedAddresses) {
-                        if (item['id']?.toString() == id) { chosen = item; break; }
-                      }
+                      final chosen = findCheckoutAddressById(savedAddresses, id);
                       setDialogState(() {
                         selectedAddressId = id;
                         selectedAddress = chosen;
