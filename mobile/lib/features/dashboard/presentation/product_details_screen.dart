@@ -29,7 +29,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   List<String> get images {
     final raw = widget.product['images'];
-    if (raw is List) return raw.map((e) => e.toString()).where((e) => e.isNotEmpty).take(5).toList();
+    if (raw is List) {
+      return raw.map((e) => e.toString()).where((e) => e.isNotEmpty).take(5).toList();
+    }
     return [];
   }
 
