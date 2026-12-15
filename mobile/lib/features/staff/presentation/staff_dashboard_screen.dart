@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import 'product_management_screen.dart';
+import 'staff_orders_screen.dart';
 
 class StaffDashboardScreen extends StatefulWidget {
   const StaffDashboardScreen({
@@ -178,6 +179,22 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                             ),
                         ]),
                       )),
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.navy),
+                          title: Text(tr('Order management', 'অর্ডার ব্যবস্থাপনা'),
+                              style: const TextStyle(fontWeight: FontWeight.w800)),
+                          subtitle: Text(tr('Review orders and update delivery tracking', 'অর্ডার দেখুন এবং ডেলিভারি ট্র্যাকিং আপডেট করুন')),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => StaffOrdersScreen(
+                              apiClient: widget.apiClient,
+                              locale: widget.locale,
+                            ),
+                          )),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       if (permissions['canReadProducts'] == true) ...[
                         const SizedBox(height: 12),
                         Card(
