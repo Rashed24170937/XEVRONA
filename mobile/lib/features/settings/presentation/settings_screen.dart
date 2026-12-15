@@ -310,6 +310,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
 
+    if (!mounted) { return; }
     final code = TextEditingController();
     final navigator = Navigator.of(context);
     final saving = ValueNotifier<bool>(false);
