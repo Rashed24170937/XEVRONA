@@ -19,7 +19,10 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
   String tr(String en, String bn) => widget.isBangla ? bn : en;
 
   @override
-  void initState() { super.initState(); _checkForUpdates(); }
+  void initState() {
+    super.initState();
+    _checkForUpdates();
+  }
 
   int _compareVersions(String a, String b) {
     List<int> parts(String value) => value.split('.')
@@ -43,11 +46,13 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
         headers: const {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'XEVRONA-Mobile-App'},
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode == 404) {
-        if (!mounted) return;
+        if (!mounted) {
+          return;
+        }
         setState(() { _currentVersion = current; _error = tr('No public app release is available yet. Please check again later.', 'এখনো কোনো পাবলিক অ্যাপ রিলিজ প্রকাশিত হয়নি। পরে আবার চেক করুন।'); _checking = false; });
         return;
       }
-      if (response.statusCode != 200) throw Exception('Update service returned ' + response.statusCode.toString());
+      if (response.statusCode != 200) throw Exception('Update service returned ${response.statusCode}');
       final releases = jsonDecode(response.body) as List<dynamic>;
       Map<String, dynamic>? release;
       for (final item in releases.whereType<Map<String, dynamic>>()) {
@@ -58,7 +63,9 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
         }
       }
       if (release == null) {
-        if (!mounted) return;
+        if (!mounted) {
+        return;
+      }
         setState(() {
           _currentVersion = current;
           _error = tr(
@@ -95,10 +102,22 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
     setState(() => _opening = true);
     try {
       final opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-      if (!opened && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Could not open the download link.', 'ডাউনলোড লিংক খোলা যায়নি।'))));
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Could not open the download link.', 'ডাউনলোড লিংক খোলা যায়নি।'))),
+        );
+      }
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Could not open the download link.', 'ডাউনলোড লিংক খোলা যায়নি।'))));
-    } finally { if (mounted) setState(() => _opening = false); }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Could not open the download link.', 'ডাউনলোড লিংক খোলা যায়নি।'))),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _opening = false);
+      }
+    }
   }
 
   @override
