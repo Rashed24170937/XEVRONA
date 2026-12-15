@@ -6,6 +6,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/sign_in_screen.dart';
+import 'product_details_screen.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
   const CustomerDashboardScreen({
@@ -142,7 +143,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _addToCart(Map<String, dynamic> product) {
+  void _addToCart(Map<String, dynamic> product, {int quantity = 1}) {
     final id = product['id']?.toString() ?? '';
     if (id.isEmpty) { return; }
     final stock = _number(product['stock']);
@@ -150,13 +151,23 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       _message(tr('This product is out of stock.', 'পণ্যটি স্টকে নেই।'));
       return;
     }
-    final next = (_cart[id] ?? 0) + 1;
+    final next = (_cart[id] ?? 0) + quantity;
     if (next > stock) {
       _message(tr('You have reached the available stock.', 'স্টকের সর্বোচ্চ পরিমাণ যোগ হয়েছে।'));
       return;
     }
     setState(() => _cart[id] = next);
     _message(tr('Added to cart.', 'কার্টে যোগ হয়েছে।'));
+  }
+
+  Future<void> _openProduct(Map<String, dynamic> product) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ProductDetailsScreen(
+        product: product,
+        isBangla: _bn,
+        onAddToCart: () => _addToCart(product),
+      ),
+    ));
   }
 
   void _changeQty(String id, int delta) {
@@ -521,7 +532,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       return Card(
         clipBehavior: Clip.antiAlias,
         margin: EdgeInsets.zero,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: InkWell(
+          onTap: () => _openProduct(p),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: SizedBox(width: double.infinity, child: imageUrl.isEmpty
             ? const ColoredBox(color: Color(0xFFECEAE3), child: Icon(Icons.image_outlined, color: AppTheme.navy, size: 42))
             : Image.network(imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFECEAE3), child: Icon(Icons.broken_image_outlined))))),
@@ -539,6 +552,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             ]),
           ])),
         ]),
+        ),
       );
     },
   );
@@ -562,7 +576,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     final images = p['images'] is List ? (p['images'] as List) : const [];
     final imageUrl = images.isNotEmpty ? images.first.toString() : '';
     final stock = _number(p['stock']);
-    return Card(margin: const EdgeInsets.only(bottom: 10), child: Padding(
+    return Card(margin: const EdgeInsets.only(bottom: 10), child: InkWell(
+      onTap: () => _openProduct(p),
+      child: Padding(
       padding: const EdgeInsets.all(10),
       child: Row(children: [
         ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 82, height: 82,
@@ -579,7 +595,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         const SizedBox(width: 6),
         IconButton.filled(onPressed: stock > 0 && !_busy ? () => _addToCart(p) : null, icon: const Icon(Icons.add_shopping_cart)),
       ]),
-    ));
+    )));
   }
 
   Widget _cartView() {
