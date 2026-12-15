@@ -31,6 +31,9 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
   final _search = TextEditingController();
   List<Map<String, dynamic>> _orders = [];
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = false;
+  int _page = 1;
   bool _saving = false;
   String? _statusFilter;
   String? _error;
@@ -63,34 +66,51 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+  Future<void> _load({bool loadMore = false}) async {
+    if (loadMore) {
+      if (_loadingMore || !_hasMore) return;
+      setState(() => _loadingMore = true);
+    } else {
+      setState(() {
+        _loading = true;
+        _error = null;
+        _page = 1;
+        _hasMore = false;
+      });
+    }
+    final requestedPage = loadMore ? _page + 1 : 1;
     try {
       final query = <String, String>{
         if (_search.text.trim().isNotEmpty) 'q': _search.text.trim(),
         if (_statusFilter != null) 'status': _statusFilter!,
+        'page': '$requestedPage',
       };
-      final suffix = query.isEmpty ? '' : '?${Uri(queryParameters: query).query}';
-      final result = await widget.apiClient.get('/api/staff/mobile/orders$suffix');
-      if (!mounted) {
-        return;
-      }
+      final result = await widget.apiClient.get('/api/staff/mobile/orders?${Uri(queryParameters: query).query}');
+      if (!mounted) return;
+      final incoming = result['orders'] is List
+          ? (result['orders'] as List).whereType<Map>().map((v) => Map<String, dynamic>.from(v)).toList()
+          : <Map<String, dynamic>>[];
       setState(() {
-        _orders = result['orders'] is List
-            ? (result['orders'] as List).whereType<Map>().map((v) => Map<String, dynamic>.from(v)).toList()
-            : [];
+        _orders = loadMore ? [..._orders, ...incoming] : incoming;
+        _page = requestedPage;
+        _hasMore = result['hasMore'] == true;
         _loading = false;
+        _loadingMore = false;
       });
     } on ApiException catch (e) {
-      if (!mounted) {
-        return;
-      }
-      setState(() { _error = e.message; _loading = false; });
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _loading = false;
+        _loadingMore = false;
+      });
     } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      setState(() { _error = tr('Could not load orders.', 'অর্ডার লোড করা যায়নি।'); _loading = false; });
+      if (!mounted) return;
+      setState(() {
+        _error = tr('Could not load orders.', 'অর্ডার লোড করা যায়নি।');
+        _loading = false;
+        _loadingMore = false;
+      });
     }
   }
 
@@ -247,8 +267,21 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
                           onRefresh: _load,
                           child: ListView.builder(
                             padding: const EdgeInsets.all(12),
-                            itemCount: _orders.length,
+                            itemCount: _orders.length + (_hasMore ? 1 : 0),
                             itemBuilder: (context, index) {
+                              if (index == _orders.length) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  child: Center(
+                                    child: OutlinedButton(
+                                      onPressed: _loadingMore ? null : () => _load(loadMore: true),
+                                      child: _loadingMore
+                                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                          : Text(tr('Load more orders', 'আরও অর্ডার দেখুন')),
+                                    ),
+                                  ),
+                                );
+                              }
                               final order = _orders[index];
                               return Card(
                                 child: ListTile(
