@@ -6,6 +6,7 @@ import { ProductCard } from '@/components/product-card';
 export const metadata: Metadata = {
   title: 'All Products',
   alternates: { canonical: '/shop' },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
 };
 
 export default async function Shop({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
