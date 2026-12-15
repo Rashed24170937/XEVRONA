@@ -158,7 +158,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Text(tr('Language', 'ভাষা')),
             subtitle: Text(_bn ? 'বাংলা' : 'English'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => widget.onLocaleChanged(_bn ? const Locale('en') : const Locale('bn')),
+            onTap: () {
+              widget.onLocaleChanged(_bn ? const Locale('en') : const Locale('bn'));
+              Navigator.of(context).pop();
+            },
           ),
           const Divider(height: 1),
           if (_loading)
