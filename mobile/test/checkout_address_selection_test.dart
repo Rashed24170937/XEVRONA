@@ -3,6 +3,20 @@ import 'package:xevrona_mobile/features/dashboard/presentation/checkout_address_
 
 void main() {
   group('checkout saved address selection', () {
+    test('normalizes API address arrays and safely handles invalid responses', () {
+      final addresses = normalizeCheckoutAddresses([
+        {'id': 'home', 'isDefault': true},
+        'invalid entry',
+        {'id': 7, 'isDefault': false},
+      ]);
+
+      expect(addresses, [
+        {'id': 'home', 'isDefault': true},
+        {'id': 7, 'isDefault': false},
+      ]);
+      expect(normalizeCheckoutAddresses(null), isEmpty);
+      expect(normalizeCheckoutAddresses({'addresses': []}), isEmpty);
+    });
     test('selects the address marked as default, not the first address', () {
       final addresses = [
         {'id': 'home', 'label': 'Home', 'isDefault': false},
