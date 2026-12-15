@@ -322,7 +322,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         '/api/customer/2fa/verify',
                         body: {'code': enteredCode, 'enabled': enabled},
                       );
-                      if (!mounted || !dialogContext.mounted) return;
+                      if (!dialogContext.mounted) return;
+                      if (!mounted) return;
                       setState(() => _twoFactorEnabled = result['enabled'] == true);
                       widget.onTwoFactorChanged(_twoFactorEnabled);
                       Navigator.pop(dialogContext);
