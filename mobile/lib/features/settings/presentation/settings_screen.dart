@@ -188,13 +188,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     final loggedPhone = (log['phone'] ?? '').toString();
                     final created = DateTime.tryParse((log['createdAt'] ?? '').toString())?.toLocal();
                     final when = created == null ? '' :
-                      '\${created.year.toString().padLeft(4, '0')}-\${created.month.toString().padLeft(2, '0')}-\${created.day.toString().padLeft(2, '0')} \${created.hour.toString().padLeft(2, '0')}:\${created.minute.toString().padLeft(2, '0')}';
+                      '${created.year.toString().padLeft(4, '0')}-${created.month.toString().padLeft(2, '0')}-${created.day.toString().padLeft(2, '0')} ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
                     return ListTile(
                       leading: Icon(event == 'SIGN_IN' ? Icons.login : Icons.manage_accounts_outlined),
                       title: Text(detail),
                       subtitle: Text([
                         if (when.isNotEmpty) when,
-                        if (loggedPhone.isNotEmpty) '\${tr('Phone', 'ফোন')}: $loggedPhone',
+                        if (loggedPhone.isNotEmpty) '${tr('Phone', 'ফোন')}: $loggedPhone',
                       ].join(' • ')),
                     );
                   }),
