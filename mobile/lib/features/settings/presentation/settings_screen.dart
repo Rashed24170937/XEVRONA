@@ -220,10 +220,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         );
                       }
                     } on ApiException catch (e) {
-                      if (!dialogContext.mounted) return;
+                      if (!navigator.mounted) return;
                       setDialogState(() { saving = false; error = e.message; });
                     } catch (_) {
-                      if (!dialogContext.mounted) return;
+                      if (!navigator.mounted) return;
                       setDialogState(() {
                         saving = false;
                         error = tr('Could not update the password. Try again.', 'পাসওয়ার্ড পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।');
@@ -316,17 +316,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       return;
                     }
                     final messenger = ScaffoldMessenger.of(this.context);
+                    final navigator = Navigator.of(dialogContext);
                     setDialogState(() { saving = true; error = null; });
                     try {
                       final result = await widget.apiClient.post(
                         '/api/customer/2fa/verify',
                         body: {'code': enteredCode, 'enabled': enabled},
                       );
-                      if (!dialogContext.mounted) return;
-                      if (!mounted) return;
+                      if (!navigator.mounted || !mounted) return;
                       setState(() => _twoFactorEnabled = result['enabled'] == true);
                       widget.onTwoFactorChanged(_twoFactorEnabled);
-                      Navigator.pop(dialogContext);
+                      navigator.pop();
                       if (messenger.mounted) {
                         messenger.showSnackBar(
                           SnackBar(content: Text(_twoFactorEnabled
