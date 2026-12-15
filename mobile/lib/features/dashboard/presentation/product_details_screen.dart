@@ -25,6 +25,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   String? _selectedSize;
 
   String tr(String en, String bn) => widget.isBangla ? bn : en;
+
+  @override
+  void initState() {
+    super.initState();
+    final raw = widget.product['variants'];
+    if (raw is List && raw.whereType<Map>().isNotEmpty) {
+      final first = raw.whereType<Map>().first;
+      _selectedColor = (first['color'] ?? first['colour'] ?? '').toString();
+      _selectedSize = (first['size'] ?? '').toString();
+    }
+  }
   int number(dynamic value) => value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
   List<String> get images {
@@ -43,22 +54,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   List<String> get colors => variants.map((v) => (v['color'] ?? v['colour'] ?? '').toString())
       .where((v) => v.isNotEmpty).toSet().toList();
-  List<String> get sizes => variants.map((v) => (v['size'] ?? '').toString())
+  List<String> get sizes => variants.where((v) => _selectedColor == null || (v['color'] ?? v['colour'] ?? '').toString() == _selectedColor).map((v) => (v['size'] ?? '').toString())
       .where((v) => v.isNotEmpty).toSet().toList();
 
   Map<String, dynamic>? get selectedVariant {
     if (variants.isEmpty) return null;
-    return variants.cast<Map<String, dynamic>?>().firstWhere(
-      (v) => v != null &&
-          (_selectedColor == null || (v['color'] ?? v['colour'] ?? '').toString() == _selectedColor) &&
-          (_selectedSize == null || (v['size'] ?? '').toString() == _selectedSize),
-      orElse: () => variants.first,
-    );
+    for (final variant in variants) {
+      if ((_selectedColor == null || (variant['color'] ?? variant['colour'] ?? '').toString() == _selectedColor) &&
+          (_selectedSize == null || (variant['size'] ?? '').toString() == _selectedSize)) return variant;
+    }
+    return null;
   }
-
-  int get price => number(selectedVariant?['price'] ?? widget.product['price']);
+  int get price => variants.isEmpty ? number(widget.product['price']) : number(selectedVariant?['price']);
   String? get selectedVariantId => selectedVariant?['id']?.toString();
-  int get stock => number(selectedVariant?['stock'] ?? widget.product['stock']);
+  int get stock => variants.isEmpty ? number(widget.product['stock']) : number(selectedVariant?['stock']);
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +121,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, children: colors.map((c) => ChoiceChip(
                     label: Text(c), selected: _selectedColor == c,
-                    onSelected: (_) => setState(() { _selectedColor = c; _imageIndex = 0; }),
+                    onSelected: (_) => setState(() { _selectedColor = c; _selectedSize = sizes.isEmpty ? null : sizes.first; _imageIndex = 0; }),
                   )).toList()),
                   const SizedBox(height: 16),
                 ],
