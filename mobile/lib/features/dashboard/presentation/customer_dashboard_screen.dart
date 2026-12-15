@@ -103,15 +103,25 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   Future<void> _loadProducts({String query = ''}) async {
     setState(() { _loadingProducts = true; _productError = null; });
     try {
-      final path = query.trim().isEmpty
-          ? '/api/mobile/products'
-          : '/api/mobile/products?q=${Uri.encodeQueryComponent(query.trim())}';
-      final result = await widget.apiClient.get(path);
-      final raw = result['products'];
+      final loaded = <Map<String, dynamic>>[];
+      var page = 1;
+      const pageSize = 100;
+      while (true) {
+        final params = <String>[
+          'page=$page',
+          if (query.trim().isNotEmpty)
+            'q=${Uri.encodeQueryComponent(query.trim())}',
+        ].join('&');
+        final result = await widget.apiClient.get('/api/mobile/products?$params');
+        final raw = result['products'];
+        final batch = raw is List
+            ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
+            : <Map<String, dynamic>>[];
+        loaded.addAll(batch);
+        if (batch.length < pageSize) { break; }
+        page++;
+      }
       if (!mounted) { return; }
-      final loaded = raw is List
-          ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
-          : <Map<String, dynamic>>[];
       setState(() {
         _products = loaded;
         for (final product in loaded) {
@@ -501,16 +511,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           const Icon(Icons.shopping_bag_outlined, color: AppTheme.gold, size: 48),
         ]),
       ),
-      if (_isGuest) Padding(
-        padding: const EdgeInsets.only(top: 10),
-        child: Card(child: ListTile(
-          leading: const Icon(Icons.account_circle_outlined, color: AppTheme.navy),
-          title: Text(tr('Sign in to XEVRONA', 'XEVRONA-তে লগইন করুন')),
-          subtitle: Text(tr('Sign in when you are ready to order.', 'অর্ডার করার সময় লগইন করুন।')),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: _ensureSignedIn,
-        )),
-      ) else if (_profileError != null) _errorTile(_profileError!, _loadProfile),
+      if (!_isGuest && _profileError != null) _errorTile(_profileError!, _loadProfile),
       const SizedBox(height: 18),
       Row(children: [
         Expanded(child: Text(tr('Flash deals', 'বিশেষ অফার'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800))),
