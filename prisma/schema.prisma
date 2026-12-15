@@ -46,7 +46,14 @@ model Staff {
   image       String?
   role        Role      @default(ADMIN)
   active             Boolean   @default(true)
-  canManageProducts  Boolean   @default(false)
+  canManageProducts  Boolean   @default(false) // Legacy compatibility flag
+  canReadProducts    Boolean   @default(false)
+  canCreateProducts  Boolean   @default(false)
+  canEditProducts    Boolean   @default(false)
+  canPublishProducts Boolean   @default(false)
+  canArchiveProducts Boolean   @default(false)
+  canDeleteProducts  Boolean   @default(false)
+  canManageInventory Boolean   @default(false)
   lastLoginAt        DateTime?
   createdAt   DateTime  @default(now())
 }

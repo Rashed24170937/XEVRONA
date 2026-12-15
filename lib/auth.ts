@@ -52,8 +52,27 @@ export async function requireStaff(portal: 'admin' | 'super' = 'admin') {
   return staff;
 }
 
-export async function requireProductManager() {
+export type ProductPermission =
+  | 'canReadProducts'
+  | 'canCreateProducts'
+  | 'canEditProducts'
+  | 'canPublishProducts'
+  | 'canArchiveProducts'
+  | 'canDeleteProducts'
+  | 'canManageInventory';
+
+export async function requireProductPermission(permission: ProductPermission) {
   const staff = await requireStaff('admin');
-  if (staff.role !== 'SUPER_ADMIN' && !staff.canManageProducts) redirect('/admin?error=product-access');
+  if (staff.role !== 'SUPER_ADMIN' && !staff[permission]) {
+    redirect('/admin?error=product-access');
+  }
+  return staff;
+}
+
+export async function requireAnyProductPermission(...permissions: ProductPermission[]) {
+  const staff = await requireStaff('admin');
+  if (staff.role !== 'SUPER_ADMIN' && !permissions.some((permission) => staff[permission])) {
+    redirect('/admin?error=product-access');
+  }
   return staff;
 }

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { OrderStatus, PaymentStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { requireProductManager, requireStaff } from '@/lib/auth';
+import { requireProductPermission, requireStaff } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { setOrderStatus } from '@/lib/orders';
 import { shortId, slugify } from '@/lib/format';
@@ -13,28 +13,44 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 const num = (fd: FormData, k: string) => Math.max(0, Math.round(Number(str(fd, k)) || 0));
 
 export async function saveProduct(fd: FormData) {
-  const staff = await requireProductManager();
   const id = str(fd, 'id');
+  const staff = await requireProductPermission(id ? 'canEditProducts' : 'canCreateProducts');
+  const existing = id ? await prisma.product.findUnique({ where: { id } }) : null;
+  if (id && !existing) return;
   const back = `/admin/products/${id || 'new'}`;
+  const canInventory = staff.role === 'SUPER_ADMIN' || staff.canManageInventory;
+  const canPublish = staff.role === 'SUPER_ADMIN' || staff.canPublishProducts;
+  const canArchive = staff.role === 'SUPER_ADMIN' || staff.canArchiveProducts;
 
-  const images = str(fd, 'images').split('\n').map((s) => s.trim()).filter((s) => /^(https?:\/\/|\/)/.test(s));
+  const requestedActive = fd.get('active') === 'on';
+  let active = existing?.active ?? false;
+  if (!existing) {
+    if (requestedActive && !canPublish) redirect(`${back}?error=${encodeURIComponent('You do not have permission to publish products')}`);
+    active = requestedActive && canPublish;
+  } else if (fd.has('active') && requestedActive !== existing.active) {
+    if (requestedActive && !canPublish) redirect(`${back}?error=${encodeURIComponent('You do not have permission to publish products')}`);
+    if (!requestedActive && !canArchive) redirect(`${back}?error=${encodeURIComponent('You do not have permission to archive products')}`);
+    active = requestedActive;
+  }
+
+  const images = str(fd, 'images').split('\\n').map((s) => s.trim()).filter((s) => /^(https?:\\/\\/|\\/)/.test(s));
   const data = {
     name: str(fd, 'name'),
     description: str(fd, 'description') || null,
     price: num(fd, 'price'),
     comparePrice: num(fd, 'comparePrice') || null,
-    stock: num(fd, 'stock'),
+    stock: canInventory ? num(fd, 'stock') : (existing?.stock ?? 0),
     availabilityLabel: str(fd, 'availabilityLabel').slice(0, 40) || 'Available',
     badge: str(fd, 'badge') || null,
     featured: fd.get('featured') === 'on',
-    active: fd.get('active') === 'on',
+    active,
     categoryId: str(fd, 'categoryId') || null,
     images,
   };
   if (data.name.length < 2) redirect(`${back}?error=${encodeURIComponent('Enter a product name')}`);
   if (data.price < 1) redirect(`${back}?error=${encodeURIComponent('Price must be greater than 0')}`);
 
-  if (id) {
+  if (id && existing) {
     await prisma.product.update({ where: { id }, data });
     await audit(staff.email, 'Product updated', data.name);
   } else {
@@ -46,14 +62,13 @@ export async function saveProduct(fd: FormData) {
 }
 
 export async function deleteProduct(fd: FormData) {
-  const staff = await requireProductManager();
   const id = str(fd, 'id');
   const p = await prisma.product.findUnique({ where: { id }, include: { _count: { select: { items: true } } } });
   if (!p) return;
+  const staff = await requireProductPermission(p._count.items > 0 ? 'canArchiveProducts' : 'canDeleteProducts');
   if (p._count.items > 0) {
-    // Hidden instead of deleted to preserve order history
     await prisma.product.update({ where: { id }, data: { active: false } });
-    await audit(staff.email, 'Product hidden (has orders)', p.name);
+    await audit(staff.email, 'Product archived (has orders)', p.name);
   } else {
     await prisma.product.delete({ where: { id } });
     await audit(staff.email, 'Product deleted', p.name);
@@ -62,8 +77,8 @@ export async function deleteProduct(fd: FormData) {
 }
 
 export async function saveCategory(fd: FormData) {
-  const staff = await requireProductManager();
   const id = str(fd, 'id');
+  const staff = await requireProductPermission(id ? 'canEditProducts' : 'canCreateProducts');
   const name = str(fd, 'name');
   if (name.length < 2) return;
   const image = str(fd, 'image') || null;
@@ -87,7 +102,7 @@ export async function saveCategory(fd: FormData) {
   revalidatePath('/super/categories');
 }
 export async function deleteCategory(fd: FormData) {
-  const staff = await requireProductManager();
+  const staff = await requireProductPermission('canDeleteProducts');
   const c = await prisma.category.delete({ where: { id: str(fd, 'id') } });
   await audit(staff.email, 'Category deleted', c.name);
   revalidatePath('/', 'layout');

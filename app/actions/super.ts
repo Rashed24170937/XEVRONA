@@ -9,28 +9,45 @@ import { BOOLEAN_SETTINGS, SETTING_DEFAULTS, type SettingKey } from '@/lib/setti
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 
+const PRODUCT_PERMISSION_FIELDS = [
+  'canReadProducts',
+  'canCreateProducts',
+  'canEditProducts',
+  'canPublishProducts',
+  'canArchiveProducts',
+  'canDeleteProducts',
+  'canManageInventory',
+] as const;
+
 export async function addStaff(fd: FormData) {
   const me = await requireStaff('super');
   const email = str(fd, 'email').toLowerCase();
   const name = str(fd, 'name') || email.split('@')[0];
   const role = str(fd, 'role') === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'ADMIN';
-  const canManageProducts = role === 'ADMIN' && fd.get('canManageProducts') === 'on';
+  const permissions = Object.fromEntries(PRODUCT_PERMISSION_FIELDS.map((key) => [key, role === 'ADMIN' && fd.get(key) === 'on'])) as Record<(typeof PRODUCT_PERMISSION_FIELDS)[number], boolean>;
+  const canManageProducts = Object.values(permissions).some(Boolean);
   const password = str(fd, 'password');
-  if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 12 || password.length > 128) return;
+  if (!/^\\S+@\\S+\\.\\S+$/.test(email) || password.length < 12 || password.length > 128) return;
   const passwordHash = await hashPassword(password);
-  await prisma.staff.upsert({ where: { email }, update: { name, role, active: true, canManageProducts, passwordHash }, create: { email, name, role, canManageProducts, passwordHash } });
+  await prisma.staff.upsert({
+    where: { email },
+    update: { name, role, active: true, canManageProducts, ...permissions, passwordHash },
+    create: { email, name, role, canManageProducts, ...permissions, passwordHash },
+  });
   await audit(me.email, 'Team member added', `${email} (${role})`);
   revalidatePath('/super/team');
 }
 
-export async function toggleProductPermission(fd: FormData) {
+export async function saveStaffPermissions(fd: FormData) {
   const me = await requireStaff('super');
   const id = str(fd, 'id');
-  const s = await prisma.staff.findUnique({ where: { id } });
-  if (!s || s.role !== 'ADMIN') return;
-  const enabled = fd.get('enabled') === 'true';
-  await prisma.staff.update({ where: { id }, data: { canManageProducts: enabled } });
-  await audit(me.email, enabled ? 'Product management enabled' : 'Product management disabled', s.email);
+  const member = await prisma.staff.findUnique({ where: { id } });
+  if (!member || member.role !== 'ADMIN' || member.id === me.id) return;
+  const permissions = Object.fromEntries(PRODUCT_PERMISSION_FIELDS.map((key) => [key, fd.get(key) === 'on'])) as Record<(typeof PRODUCT_PERMISSION_FIELDS)[number], boolean>;
+  const canManageProducts = Object.values(permissions).some(Boolean);
+  await prisma.staff.update({ where: { id }, data: { canManageProducts, ...permissions } });
+  const enabled = PRODUCT_PERMISSION_FIELDS.filter((key) => permissions[key]).join(', ') || 'none';
+  await audit(me.email, 'Admin permissions updated', `${member.email}: ${enabled}`);
   revalidatePath('/super/team');
 }
 

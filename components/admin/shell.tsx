@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users, UserRound } from 'lucide-react';
 
-type Staff = { image?: string | null; name: string; email: string; role: string; canManageProducts?: boolean };
+type Staff = { image?: string | null; name: string; email: string; role: string; canManageProducts?: boolean; canReadProducts?: boolean };
 
 const storeNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -24,6 +24,7 @@ const superNav = [
 
 export function AdminShell({ staff, portal, title, children }: { staff: Staff; portal: 'admin' | 'super'; title: string; children: React.ReactNode }) {
   const isSuper = staff.role === 'SUPER_ADMIN';
+  const canReadProducts = isSuper || staff.canReadProducts || staff.canManageProducts;
   const Item = ({ href, label, icon: Icon }: (typeof storeNav)[number]) => (
     <Link href={href} className="nav-item"><Icon size={17} />{label}</Link>
   );
@@ -47,7 +48,7 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
         ) : (
           <>
             <div className="nav-group">Admin Panel</div>
-            {storeNav.filter((n) => n.href !== '/admin/products' && n.href !== '/admin/categories' || isSuper || staff.canManageProducts).map((n) => <Item key={n.href} {...n} />)}
+            {storeNav.filter((n) => (n.href !== '/admin/products' && n.href !== '/admin/categories') || canReadProducts).map((n) => <Item key={n.href} {...n} />)}
           </>
         )}
         <div className="nav-group">Site</div>
