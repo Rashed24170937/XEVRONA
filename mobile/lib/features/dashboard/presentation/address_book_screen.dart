@@ -45,10 +45,10 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
         _loading = false;
       });
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) { return; }
       setState(() { _error = e.message; _loading = false; });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) { return; }
       setState(() { _error = tr('Could not load addresses.', 'ঠিকানাগুলো লোড করা যায়নি।'); _loading = false; });
     }
   }
@@ -103,7 +103,7 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel', 'বাতিল'))),
             FilledButton(onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
+              if (formKey.currentState!.validate()) { Navigator.pop(dialogContext, true); }
             }, child: Text(tr('Save', 'সংরক্ষণ'))),
           ],
         ),
@@ -184,11 +184,11 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
       await _load();
       if (mounted) { _message(tr('Default address updated.', 'ডিফল্ট ঠিকানা পরিবর্তন হয়েছে।')); }
     } on ApiException catch (e) {
-      if (mounted) _message(e.message);
+      if (mounted) { _message(e.message); }
     } catch (_) {
       if (mounted) { _message(tr('Could not update the default address.', 'ডিফল্ট ঠিকানা পরিবর্তন করা যায়নি।')); }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) { setState(() => _saving = false); }
     }
   }
 
@@ -208,7 +208,7 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true) { return; }
     setState(() => _saving = true);
     try {
       await widget.apiClient.patch('/api/customer/addresses', body: {
@@ -218,11 +218,11 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
       await _load();
       if (mounted) { _message(tr('Address deleted.', 'ঠিকানা মুছে ফেলা হয়েছে।')); }
     } on ApiException catch (e) {
-      if (mounted) _message(e.message);
+      if (mounted) { _message(e.message); }
     } catch (_) {
       if (mounted) { _message(tr('Could not delete this address.', 'ঠিকানা মুছতে সমস্যা হয়েছে।')); }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) { setState(() => _saving = false); }
     }
   }
 
