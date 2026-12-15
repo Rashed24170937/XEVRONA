@@ -1175,6 +1175,12 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 builder: (_) => SettingsScreen(
                   locale: widget.locale,
                   apiClient: widget.apiClient,
+                  onTwoFactorChanged: (enabled) {
+                    if (!mounted) return;
+                    setState(() {
+                      _profile = {...?_profile, 'twoFactorEnabled': enabled};
+                    });
+                  },
                   isDarkMode: widget.isDarkMode,
                   fontScale: widget.fontScale,
                   onLocaleChanged: widget.onLocaleChanged,
