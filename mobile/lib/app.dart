@@ -4,7 +4,7 @@ import 'core/config/app_config.dart';
 import 'core/network/api_client.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_repository.dart';
-import 'features/home/presentation/home_screen.dart';
+import 'features/dashboard/presentation/customer_dashboard_screen.dart';
 
 class XevronaApp extends StatefulWidget {
   const XevronaApp({super.key});
@@ -35,11 +35,11 @@ class _XevronaAppState extends State<XevronaApp> {
       locale: _locale,
       supportedLocales: AppConfig.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: HomeScreen(
+      home: CustomerDashboardScreen(
         locale: _locale,
-        onLocaleChanged: _changeLocale,
         authRepository: _authRepository,
         apiClient: _apiClient,
+        guestMode: true,
       ),
     );
   }
