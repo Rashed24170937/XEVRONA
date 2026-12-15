@@ -54,11 +54,11 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
       if (!mounted) { return; }
       setState(() { _codeSent = true; _code.clear(); });
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) { setState(() => _error = e.message); }
     } catch (_) {
-      if (mounted) setState(() => _error = tr('Could not request a verification code.', 'যাচাই কোড পাঠানো যায়নি।'));
+      if (mounted) { setState(() => _error = tr('Could not request a verification code.', 'যাচাই কোড পাঠানো যায়নি।')); }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) { setState(() => _loading = false); }
     }
   }
 
@@ -74,13 +74,13 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
         code: _code.text,
         portal: _portal,
       );
-      if (mounted) setState(() => _signedIn = true);
+      if (mounted) { setState(() => _signedIn = true); }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) { setState(() => _error = e.message); }
     } catch (_) {
-      if (mounted) setState(() => _error = tr('Verification failed. Try again.', 'যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'));
+      if (mounted) { setState(() => _error = tr('Verification failed. Try again.', 'যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন।')); }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) { setState(() => _loading = false); }
     }
   }
 
