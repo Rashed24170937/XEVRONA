@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { requireStaff } from '@/lib/auth';
 import { audit } from '@/lib/audit';
@@ -28,11 +29,11 @@ export async function addStaff(fd: FormData) {
   const canManageProducts = Object.values(permissions).some(Boolean);
   const password = str(fd, 'password');
   if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 12 || password.length > 128) return;
+  const existing = await prisma.staff.findUnique({ where: { email } });
+  if (existing) redirect('/super/team?error=member-exists');
   const passwordHash = await hashPassword(password);
-  await prisma.staff.upsert({
-    where: { email },
-    update: { name, role, active: true, canManageProducts, ...permissions, passwordHash },
-    create: { email, name, role, canManageProducts, ...permissions, passwordHash },
+  await prisma.staff.create({
+    data: { email, name, role, active: true, canManageProducts, ...permissions, passwordHash },
   });
   await audit(me.email, 'Team member added', `${email} (${role})`);
   revalidatePath('/super/team');
