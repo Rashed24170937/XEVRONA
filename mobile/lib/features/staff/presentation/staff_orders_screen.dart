@@ -88,10 +88,14 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
         _loading = false;
       });
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _error = e.message; _loading = false; });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _error = tr('Could not load orders.', 'অর্ডার লোড করা যায়নি।'); _loading = false; });
     }
   }
