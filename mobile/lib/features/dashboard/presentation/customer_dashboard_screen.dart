@@ -12,6 +12,8 @@ import '../../cart/data/cart_repository.dart';
 import '../../auth/presentation/sign_in_screen.dart';
 import 'product_details_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../staff/presentation/staff_sign_in_screen.dart';
+import '../../staff/presentation/staff_dashboard_screen.dart';
 import 'address_book_screen.dart';
 import 'checkout_address_selection.dart';
 
@@ -821,6 +823,27 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     if (index == 3) { _loadOrders(); }
   }
 
+  Future<void> _openStaffPortal() async {
+    final portal = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => StaffSignInScreen(
+          repository: widget.authRepository,
+          locale: widget.locale,
+        ),
+      ),
+    );
+    if (portal == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StaffDashboardScreen(
+          apiClient: widget.apiClient,
+          portal: portal,
+          locale: widget.locale,
+        ),
+      ),
+    );
+  }
+
   Future<void> _signOut() async {
     setState(() => _busy = true);
     try {
@@ -1216,10 +1239,24 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   Widget _profileView() {
     if (_isGuest) {
       return Center(
-        child: FilledButton.icon(
-          onPressed: _ensureSignedIn,
-          icon: const Icon(Icons.login),
-          label: Text(tr('Sign in to view your account', 'অ্যাকাউন্ট দেখতে লগইন করুন')),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FilledButton.icon(
+                onPressed: _ensureSignedIn,
+                icon: const Icon(Icons.login),
+                label: Text(tr('Sign in to view your account', 'অ্যাকাউন্ট দেখতে লগইন করুন')),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _openStaffPortal,
+                icon: const Icon(Icons.admin_panel_settings_outlined),
+                label: Text(tr('Staff portal', 'স্টাফ পোর্টাল')),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -1413,6 +1450,12 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               )),
             ),
           ),          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: _openStaffPortal,
+            icon: const Icon(Icons.admin_panel_settings_outlined),
+            label: Text(tr('Staff portal', 'স্টাফ পোর্টাল')),
+          ),
+          const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _busy ? null : _signOut,
             icon: const Icon(Icons.logout),
