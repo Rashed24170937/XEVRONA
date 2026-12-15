@@ -28,6 +28,7 @@ class HomeScreen extends StatelessWidget {
         apiClient: apiClient,
         authRepository: authRepository,
         locale: locale,
+        onLocaleChanged: onLocaleChanged,
         guestMode: true,
       ),
     ));
@@ -46,6 +47,7 @@ class HomeScreen extends StatelessWidget {
           apiClient: apiClient,
           authRepository: authRepository,
           locale: locale,
+          onLocaleChanged: onLocaleChanged,
         ),
       ),
     );
