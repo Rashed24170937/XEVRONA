@@ -1442,6 +1442,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   onDarkModeChanged: widget.onDarkModeChanged,
                   onFontScaleChanged: widget.onFontScaleChanged,
                   phone: _profileValue('phone'),
+                  email: _profileValue('email'),
                   xevronaId: _profileValue('xevronaId').isNotEmpty
                       ? _profileValue('xevronaId')
                       : _profileValue('customerNumber'),
