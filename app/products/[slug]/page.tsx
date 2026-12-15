@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await prisma.product.findUnique({ where: { slug } });
   if (!p || !p.active) {
-    return { robots: { index: false, follow: false } };
+    return { robots: { index: false, follow: true, googleBot: { index: false, follow: true } } };
   }
 
   const description = p.description?.trim().replace(/\s+/g, ' ').slice(0, 160)
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images,
     },
-    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
+    robots: { index: false, follow: true, googleBot: { index: false, follow: true, 'max-image-preview': 'large' } },
   };
 }
 
