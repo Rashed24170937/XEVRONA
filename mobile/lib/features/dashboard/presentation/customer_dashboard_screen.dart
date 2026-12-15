@@ -34,6 +34,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   final Map<String, Map<String, dynamic>> _knownProducts = {};
   List<Map<String, dynamic>> _orders = [];
   final Map<String, int> _cart = {};
+  final Map<String, String?> _cartVariantIds = {};
   final _searchController = TextEditingController();
   bool _loadingProfile = true;
   bool _loadingProducts = true;
@@ -49,9 +50,21 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   String _profileValue(String key) => (_profile?[key] ?? '').toString().trim();
   int get _cartCount => _cart.values.fold(0, (a, b) => a + b);
   List<Map<String, dynamic>> get _cartProducts =>
-      _cart.keys.map((id) => _knownProducts[id]).whereType<Map<String, dynamic>>().toList();
-  int get _cartTotal => _cartProducts.fold(
-      0, (sum, p) => sum + _number(p['price']) * (_cart[p['id']] ?? 0));
+      _cart.keys.map((key) => _knownProducts[key.split('::').first]).whereType<Map<String, dynamic>>().toList();
+  int _cartUnitPrice(String key, Map<String, dynamic> product) {
+    final variantId = _cartVariantIds[key];
+    final raw = product['variants'];
+    if (variantId != null && raw is List) {
+      for (final item in raw.whereType<Map>()) {
+        if (item['id']?.toString() == variantId) return _number(item['price']);
+      }
+    }
+    return _number(product['price']);
+  }
+  int get _cartTotal => _cart.entries.fold(0, (sum, entry) {
+    final product = _knownProducts[entry.key.split('::').first];
+    return sum + (product == null ? 0 : _cartUnitPrice(entry.key, product) * entry.value);
+  });
 
   int _number(dynamic value) => value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
@@ -143,20 +156,22 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _addToCart(Map<String, dynamic> product, {int quantity = 1}) {
+  void _addToCart(Map<String, dynamic> product, {int quantity = 1, String? variantId}) {
     final id = product['id']?.toString() ?? '';
-    if (id.isEmpty) { return; }
-    final stock = _number(product['stock']);
-    if (stock < 1) {
-      _message(tr('This product is out of stock.', 'পণ্যটি স্টকে নেই।'));
+    if (id.isEmpty) return;
+    final raw = product['variants'];
+    Map? variant;
+    if (variantId != null && raw is List) {
+      for (final item in raw.whereType<Map>()) { if (item['id']?.toString() == variantId) variant = item; }
+    }
+    final stock = variant == null ? _number(product['stock']) : _number(variant['stock']);
+    final key = '$id::${variantId ?? ''}';
+    final next = (_cart[key] ?? 0) + quantity;
+    if (stock < 1 || next > stock || next > 100) {
+      _message(tr('Selected option does not have enough stock.', 'নির্বাচিত ভ্যারিয়েন্টে পর্যাপ্ত স্টক নেই।'));
       return;
     }
-    final next = (_cart[id] ?? 0) + quantity;
-    if (next > stock) {
-      _message(tr('You have reached the available stock.', 'স্টকের সর্বোচ্চ পরিমাণ যোগ হয়েছে।'));
-      return;
-    }
-    setState(() => _cart[id] = next);
+    setState(() { _cart[key] = next; _cartVariantIds[key] = variantId; });
     _message(tr('Added to cart.', 'কার্টে যোগ হয়েছে।'));
   }
 
@@ -165,21 +180,27 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       builder: (_) => ProductDetailsScreen(
         product: product,
         isBangla: _bn,
-        onAddToCart: (quantity) => _addToCart(product, quantity: quantity),
+        onAddToCart: (quantity, variantId, _) => _addToCart(product, quantity: quantity, variantId: variantId),
       ),
     ));
   }
 
-  void _changeQty(String id, int delta) {
-    final product = _knownProducts[id] ?? {};
-    final next = (_cart[id] ?? 0) + delta;
+  void _changeQty(String key, int delta) {
+    final product = _knownProducts[key.split('::').first] ?? {};
+    final variantId = _cartVariantIds[key];
+    final raw = product['variants'];
+    Map? variant;
+    if (variantId != null && raw is List) {
+      for (final item in raw.whereType<Map>()) { if (item['id']?.toString() == variantId) variant = item; }
+    }
+    final stock = variant == null ? _number(product['stock']) : _number(variant['stock']);
+    final next = (_cart[key] ?? 0) + delta;
     if (next <= 0) {
-      setState(() => _cart.remove(id));
-    } else if (next <= _number(product['stock'])) {
-      setState(() => _cart[id] = next);
+      setState(() { _cart.remove(key); _cartVariantIds.remove(key); });
+    } else if (next <= stock && next <= 100) {
+      setState(() => _cart[key] = next);
     }
   }
-
   Future<void> _editProfile() async {
     if (!await _ensureSignedIn() || !mounted) { return; }
     if (_profile == null) {
@@ -339,7 +360,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       try {
         final result = await widget.apiClient.post('/api/checkout', body: {
           'acceptedTerms': true,
-          'items': _cart.entries.map((e) => {'id': e.key, 'qty': e.value}).toList(),
+          'items': _cart.entries.map((e) => {'id': e.key.split('::').first, if (_cartVariantIds[e.key] != null) 'variantId': _cartVariantIds[e.key], 'qty': e.value}).toList(),
           'name': name.text.trim(), 'phone': phone.text.trim(),
           'email': email.text.trim(), 'address': address.text.trim(),
           'district': district.text.trim(), 'area': area, 'note': note.text.trim(),
@@ -620,16 +641,25 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       const SizedBox(height: 12), FilledButton(onPressed: () => setState(() => _tab = 1), child: Text(tr('Browse products', 'পণ্য দেখুন'))),
     ])); }
     return ListView(padding: const EdgeInsets.all(16), children: [
-      ..._cartProducts.map((p) {
-        final id = p['id'].toString();
-        final qty = _cart[id] ?? 0;
+      ..._cart.entries.map((entry) {
+        final key = entry.key;
+        final p = _knownProducts[key.split('::').first] ?? {};
+        final qty = entry.value;
+        final unitPrice = _cartUnitPrice(key, p);
+        final variantId = _cartVariantIds[key];
+        final raw = p['variants'];
+        Map? variant;
+        if (variantId != null && raw is List) {
+          for (final item in raw.whereType<Map>()) { if (item['id']?.toString() == variantId) variant = item; }
+        }
+        final option = variant == null ? '' : [variant!['color'], variant!['size']].where((v) => v != null && v.toString().isNotEmpty).join(' / ');
         return Card(child: ListTile(
           title: Text(p['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('৳${_number(p['price'])} × $qty = ৳${_number(p['price']) * qty}'),
+          subtitle: Text('${option.isEmpty ? '' : '$option • ' }৳$unitPrice × $qty = ৳${unitPrice * qty}'),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(onPressed: () => _changeQty(id, -1), icon: const Icon(Icons.remove_circle_outline)),
+            IconButton(onPressed: () => _changeQty(key, -1), icon: const Icon(Icons.remove_circle_outline)),
             Text('$qty', style: const TextStyle(fontWeight: FontWeight.w800)),
-            IconButton(onPressed: () => _changeQty(id, 1), icon: const Icon(Icons.add_circle_outline)),
+            IconButton(onPressed: () => _changeQty(key, 1), icon: const Icon(Icons.add_circle_outline)),
           ]),
         ));
       }),
