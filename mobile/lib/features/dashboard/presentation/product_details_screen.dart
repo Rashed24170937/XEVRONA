@@ -61,7 +61,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     if (variants.isEmpty) return null;
     for (final variant in variants) {
       if ((_selectedColor == null || (variant['color'] ?? variant['colour'] ?? '').toString() == _selectedColor) &&
-          (_selectedSize == null || (variant['size'] ?? '').toString() == _selectedSize)) return variant;
+          (_selectedSize == null || (variant['size'] ?? '').toString() == _selectedSize)) {
+        return variant;
+      }
     }
     return null;
   }
