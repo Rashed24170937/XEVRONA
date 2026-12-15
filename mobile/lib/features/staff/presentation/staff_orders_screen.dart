@@ -78,7 +78,9 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
       };
       final suffix = query.isEmpty ? '' : '?\${Uri(queryParameters: query).query}';
       final result = await widget.apiClient.get('/api/staff/mobile/orders$suffix');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _orders = result['orders'] is List
             ? (result['orders'] as List).whereType<Map>().map((v) => Map<String, dynamic>.from(v)).toList()
@@ -179,13 +181,17 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
                     'trackingCode': tracking.text.trim(),
                     'adminNote': note.text.trim(),
                   });
-                  if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext, true);
+                  }
                 } on ApiException catch (e) {
                   _message(e.message);
                 } catch (_) {
                   _message(tr('Could not update order.', 'অর্ডার আপডেট করা যায়নি।'));
                 } finally {
-                  if (dialogContext.mounted) setDialogState(() => _saving = false);
+                  if (dialogContext.mounted) {
+                    setDialogState(() => _saving = false);
+                  }
                 }
               },
               child: _saving
