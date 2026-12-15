@@ -112,4 +112,59 @@ void main() {
     expect(profile['shippingCountry'], 'Bangladesh');
     api.close();
   });
+
+  test('removes an expired customer session cookie', () async {
+    when(() => storage.read(key: 'xevrona_customer_cookies'))
+        .thenAnswer((_) async => 'xv_customer=old-token; xv_customer_2fa=challenge');
+    final client = MockClient((request) async {
+      expect(request.headers['cookie'],
+          'xv_customer=old-token; xv_customer_2fa=challenge');
+      return http.Response(
+        '{"ok":true}',
+        200,
+        headers: {
+          'set-cookie':
+              'xv_customer=; Path=/; Max-Age=0, xv_customer_2fa=; Path=/; Max-Age=0',
+        },
+      );
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    await api.get('/api/customer/profile');
+
+    verify(() => storage.delete(key: 'xevrona_customer_cookies')).called(1);
+    api.close();
+  });
+
+  test('returns the server error message and HTTP status', () async {
+    final client = MockClient((request) async =>
+        http.Response('{"error":"Please sign in again."}', 401));
+    final api = ApiClient(client: client, storage: storage);
+
+    await expectLater(
+      api.get('/api/customer/profile'),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.message, 'message', 'Please sign in again.')
+            .having((error) => error.statusCode, 'statusCode', 401),
+      ),
+    );
+    api.close();
+  });
+
+  test('rejects malformed JSON responses with a safe API error', () async {
+    final client = MockClient((request) async => http.Response('not-json', 200));
+    final api = ApiClient(client: client, storage: storage);
+
+    await expectLater(
+      api.get('/api/customer/profile'),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.message, 'message',
+                'The server returned an unreadable response.')
+            .having((error) => error.statusCode, 'statusCode', 200),
+      ),
+    );
+    api.close();
+  });
 }
