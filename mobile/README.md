@@ -43,11 +43,25 @@ Only a public API origin belongs in this setting. Never embed database URLs, AUT
 
 ## Current integration boundary
 
-- `ApiClient` sends JSON requests to the existing Next.js API and stores only the XEVRONA customer session/challenge cookies using platform secure storage.
-- `AuthRepository` follows the existing customer email-code request and verification endpoints.
-- The current website returns an HTTP-only `xv_customer` cookie. Native cookie persistence and the complete sign-in / second-factor lifecycle must be verified on real Android devices before calling authentication production-ready.
-- Staff login and privileged Admin/Super Admin actions are not wired into the UI yet. Authorization must always be enforced by the server, never by client-side role values.
-- No production database schema, hosting secret, payment setting or live service was changed by this foundation commit.
+### Implemented in the mobile branch
+
+- Customer catalog, search, category filtering, New Arrivals, product details, variants, stock checks, and BDT prices.
+- Persistent cart with quantity limits and direct quantity editing.
+- Address Book with GPS autofill, reverse geocoding, add/edit/delete, and default-address selection.
+- Checkout uses the selected default address when available and currently places Cash on Delivery orders only.
+- Customer email OTP/password sign-in, second-factor verification, customer profile, order history, and account settings.
+- Admin and Super Admin email/password + OTP sign-in in the same app, with a separate staff session and a permission-aware dashboard.
+- Staff profile and dashboard APIs, plus a permission-checked staff product API, are present in this branch.
+
+### Not yet complete
+
+- The mobile staff product-management screens and staff order-management screens are not wired to the new staff APIs yet.
+- Customer phone-number sign-in/change, email-change UI, Google/Facebook OAuth, profile-photo upload, push notifications, and visual search are not implemented in the mobile UI.
+- Seller features are not exposed because the current backend has no Seller role or Seller domain model.
+- Online payment is intentionally disabled; COD is the only payment method shown in the app.
+- The app's API routes added in this feature branch are not live on `xevrona.shop` until this branch's backend changes are deployed. Do not treat a CI build as proof of production API connectivity.
+
+The app and website continue to use the same PostgreSQL/Prisma data source. No mobile-only product, customer, or order database is created. Staff permissions are enforced by the server; UI permission indicators are informational only.
 
 ## Commands
 
