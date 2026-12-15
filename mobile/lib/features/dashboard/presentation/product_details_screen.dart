@@ -12,7 +12,7 @@ class ProductDetailsScreen extends StatefulWidget {
 
   final Map<String, dynamic> product;
   final bool isBangla;
-  final VoidCallback onAddToCart;
+  final ValueChanged<int> onAddToCart;
 
   @override
   State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
@@ -143,7 +143,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: FilledButton.icon(
-            onPressed: stock > 0 ? () { widget.onAddToCart(); Navigator.pop(context); } : null,
+            onPressed: stock > 0 ? () { widget.onAddToCart(_quantity); Navigator.pop(context); } : null,
             icon: const Icon(Icons.shopping_cart_outlined),
             label: Text(tr('Add to cart • ৳$price', 'কার্টে যোগ করুন • ৳$price')),
           ),
