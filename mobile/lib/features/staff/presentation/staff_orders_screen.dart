@@ -76,7 +76,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
         if (_search.text.trim().isNotEmpty) 'q': _search.text.trim(),
         if (_statusFilter != null) 'status': _statusFilter!,
       };
-      final suffix = query.isEmpty ? '' : '?\${Uri(queryParameters: query).query}';
+      final suffix = query.isEmpty ? '' : '?${Uri(queryParameters: query).query}';
       final result = await widget.apiClient.get('/api/staff/mobile/orders$suffix');
       if (!mounted) {
         return;
