@@ -52,7 +52,9 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
         setState(() { _currentVersion = current; _error = tr('No public app release is available yet. Please check again later.', 'এখনো কোনো পাবলিক অ্যাপ রিলিজ প্রকাশিত হয়নি। পরে আবার চেক করুন।'); _checking = false; });
         return;
       }
-      if (response.statusCode != 200) throw Exception('Update service returned ${response.statusCode}');
+      if (response.statusCode != 200) {
+        throw Exception('Update service returned ${response.statusCode}');
+      }
       final releases = jsonDecode(response.body) as List<dynamic>;
       Map<String, dynamic>? release;
       for (final item in releases.whereType<Map<String, dynamic>>()) {
