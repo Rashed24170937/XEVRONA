@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
@@ -447,6 +448,52 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     ));
   }
 
+  Future<void> _showGuestOrderConfirmation({
+    required String number,
+    required String accessToken,
+  }) async {
+    final orderUri = number.isNotEmpty && accessToken.isNotEmpty
+        ? Uri.https('xevrona.shop', '/order/$number', {'token': accessToken})
+        : Uri.https('xevrona.shop', '/track');
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Order placed successfully', 'অর্ডার সফলভাবে সম্পন্ন হয়েছে')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr('Your order number:', 'আপনার অর্ডার নম্বর:')),
+            const SizedBox(height: 6),
+            SelectableText(number.isEmpty ? tr('Not available', 'পাওয়া যায়নি') : number,
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+            const SizedBox(height: 10),
+            Text(tr('Payment method: Cash on Delivery', 'পেমেন্ট পদ্ধতি: ক্যাশ অন ডেলিভারি')),
+            const SizedBox(height: 8),
+            Text(tr('Keep your order number. You can open the order details securely from the button below.', 'অর্ডার নম্বরটি সংরক্ষণ করুন। নিচের বাটন থেকে নিরাপদে অর্ডারের বিস্তারিত দেখতে পারবেন।')),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(tr('Continue shopping', 'কেনাকাটা চালিয়ে যান')),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final opened = await launchUrl(orderUri, mode: LaunchMode.externalApplication);
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+              if (!opened && mounted) {
+                _message(tr('Could not open the order page. Use the order number on the Track Order page.', 'অর্ডার পেজ খোলা যায়নি। Track Order পেজে অর্ডার নম্বর ব্যবহার করুন।'));
+              }
+            },
+            child: Text(tr('View order', 'অর্ডার দেখুন')),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _checkout() async {
     if (_cart.isEmpty) { return; }
     if (!await _ensureSignedIn() || !mounted) { return; }
@@ -599,11 +646,17 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           'paymentMethod': 'COD',
         });
         if (!mounted) { return; }
-        setState(() { _cart.clear(); _tab = 3; });
-        _persistCart();
-        await _loadOrders();
         final number = result['number']?.toString() ?? '';
-        _message(tr('Order placed: $number', 'অর্ডার সম্পন্ন: $number'));
+        final accessToken = result['accessToken']?.toString() ?? '';
+        final guestOrder = _isGuest;
+        setState(() { _cart.clear(); _tab = guestOrder ? 1 : 3; });
+        _persistCart();
+        if (guestOrder) {
+          await _showGuestOrderConfirmation(number: number, accessToken: accessToken);
+        } else {
+          await _loadOrders();
+          _message(tr('Order placed: $number', 'অর্ডার সম্পন্ন: $number'));
+        }
       } on ApiException catch (e) {
         if (mounted) { _message(e.message); }
       } catch (_) {
