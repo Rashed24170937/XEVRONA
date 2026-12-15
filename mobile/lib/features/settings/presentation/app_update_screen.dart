@@ -39,7 +39,7 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
       final info = await PackageInfo.fromPlatform();
       final current = info.version;
       final response = await http.get(
-        Uri.parse('https://api.github.com/repos/Rashed24170937/XEVRONA/releases/latest'),
+        Uri.parse('https://api.github.com/repos/Rashed24170937/XEVRONA/releases?per_page=20'),
         headers: const {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'XEVRONA-Mobile-App'},
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode == 404) {
@@ -48,9 +48,25 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
         return;
       }
       if (response.statusCode != 200) throw Exception('Update service returned ' + response.statusCode.toString());
-      final release = jsonDecode(response.body) as Map<String, dynamic>;
+      final releases = jsonDecode(response.body) as List<dynamic>;
+      final release = releases.whereType<Map<String, dynamic>>().where((item) {
+        final tag = (item['tag_name'] ?? '').toString();
+        return tag.startsWith('mobile-v') && item['draft'] != true && item['prerelease'] != true;
+      }).firstOrNull;
+      if (release == null) {
+        if (!mounted) return;
+        setState(() {
+          _currentVersion = current;
+          _error = tr(
+            'No public app release is available yet. Please check again later.',
+            'এখনো কোনো পাবলিক অ্যাপ রিলিজ প্রকাশিত হয়নি। পরে আবার চেক করুন।',
+          );
+          _checking = false;
+        });
+        return;
+      }
       final tag = (release['tag_name'] ?? '').toString();
-      final latest = tag.replaceFirst(RegExp(r'^(mobile-v|v)'), '');
+      final latest = tag.replaceFirst('mobile-v', '');
       final assets = release['assets'] is List ? release['assets'] as List : const [];
       String? apk;
       for (final item in assets.whereType<Map>()) {
