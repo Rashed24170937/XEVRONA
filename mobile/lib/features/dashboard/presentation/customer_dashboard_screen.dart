@@ -165,7 +165,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       builder: (_) => ProductDetailsScreen(
         product: product,
         isBangla: _bn,
-        onAddToCart: () => _addToCart(product),
+        onAddToCart: (quantity) => _addToCart(product, quantity: quantity),
       ),
     ));
   }
@@ -271,6 +271,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     final formKey = GlobalKey<FormState>();
     String area = 'OUTSIDE_DHAKA';
     bool accepted = false;
+    String paymentChoice = 'COD';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -303,10 +304,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   onChanged: (v) => setDialogState(() => accepted = v ?? false),
                   title: Text(tr('I accept the terms and conditions', 'আমি শর্তাবলি মেনে নিচ্ছি')),
                 ),
-                Align(alignment: Alignment.centerLeft, child: Text(
-                  tr('Payment: Cash on Delivery (availability confirmed by server)', 'পেমেন্ট: ক্যাশ অন ডেলিভারি (সার্ভার নিশ্চিত করবে)'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                )),
+                Align(alignment: Alignment.centerLeft, child: Text(tr('Select payment method', 'পেমেন্ট পদ্ধতি নির্বাচন করুন'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                RadioListTile<String>(contentPadding: EdgeInsets.zero, value: 'COD', groupValue: paymentChoice, onChanged: (v) => setDialogState(() => paymentChoice = v ?? 'COD'), title: Text(tr('Cash on Delivery', 'ক্যাশ অন ডেলিভারি')), subtitle: Text(tr('Pay when your order arrives', 'পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন'))),
+                RadioListTile<String>(contentPadding: EdgeInsets.zero, value: 'ONLINE', groupValue: paymentChoice, onChanged: (v) => setDialogState(() => paymentChoice = v ?? 'ONLINE'), title: Text(tr('Pay Online', 'অনলাইনে পেমেন্ট')), subtitle: Text(tr('bKash • Cards • Other methods (coming later)', 'বিকাশ • কার্ড • অন্যান্য (পরবর্তী ধাপে)'))),
+                if (paymentChoice == 'ONLINE') Container(width: double.infinity, padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFFFF4DF), borderRadius: BorderRadius.circular(10)), child: Text(tr('Online payment is not enabled yet. Choose Cash on Delivery for now.', 'অনলাইন পেমেন্ট এখনো চালু হয়নি। আপাতত ক্যাশ অন ডেলিভারি নির্বাচন করুন.'))),
               ])),
             ),
           ),
@@ -319,7 +320,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         ),
       ),
     );
-    if (confirmed == true) {
+    if (confirmed == true && paymentChoice == 'ONLINE') {
+      _message(tr('Online payment will be available in a later phase. No order was placed.', 'অনলাইন পেমেন্ট পরবর্তী ধাপে চালু হবে। কোনো অর্ডার করা হয়নি।'));
+    }
+    if (confirmed == true && paymentChoice == 'COD') {
       setState(() => _busy = true);
       try {
         final result = await widget.apiClient.post('/api/checkout', body: {
