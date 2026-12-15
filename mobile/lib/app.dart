@@ -37,6 +37,7 @@ class _XevronaAppState extends State<XevronaApp> {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: CustomerDashboardScreen(
         locale: _locale,
+        onLocaleChanged: _changeLocale,
         authRepository: _authRepository,
         apiClient: _apiClient,
         guestMode: true,
