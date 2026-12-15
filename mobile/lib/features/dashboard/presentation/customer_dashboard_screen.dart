@@ -207,7 +207,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     } on ApiException catch (e) {
       if (!mounted) { return; }
       if (e.statusCode == 401) {
-        await widget.apiClient.clearSession();
+        await widget.apiClient.clearCustomerSession();
         if (!mounted) { return; }
         setState(() {
           _profile = null;
