@@ -67,8 +67,9 @@ export async function updateProductInventory(fd: FormData) {
   const id = str(fd, 'id');
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) return;
-  const rawStock = Number(str(fd, 'stock'));
-  if (!Number.isInteger(rawStock) || rawStock < 0 || rawStock > 1_000_000_000) {
+  const rawStockText = str(fd, 'stock');
+  const rawStock = Number(rawStockText);
+  if (!rawStockText || !Number.isInteger(rawStock) || rawStock < 0 || rawStock > 1_000_000_000) {
     redirect(`/admin/products/${id}?error=${encodeURIComponent('Enter a valid stock quantity')}`);
   }
   await prisma.product.update({ where: { id }, data: { stock: rawStock } });

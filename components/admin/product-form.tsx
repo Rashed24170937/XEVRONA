@@ -30,7 +30,7 @@ export function ProductForm({ p = {}, categories, error, permissions }: { p?: P;
       setUploading(false);
     }
   }
-  const canChangeVisibility = permissions.canPublish || permissions.canArchive;
+  const canChangeVisibility = p.id ? (p.active ? permissions.canArchive : permissions.canPublish) : permissions.canPublish;
   return (
     <div className="stack">\n    <form action={saveProduct} className="panel form-grid">
       <input type="hidden" name="id" value={p.id || ''} />
