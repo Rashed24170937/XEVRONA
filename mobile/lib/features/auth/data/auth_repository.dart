@@ -5,6 +5,19 @@ class AuthRepository {
 
   final ApiClient _api;
 
+  Future<void> requestPasswordLogin({
+    required String email,
+    required String password,
+  }) async {
+    await _api.post(
+      '/api/customer/password-login',
+      body: <String, dynamic>{
+        'email': email.trim(),
+        'password': password,
+      },
+    );
+  }
+
   Future<void> requestEmailCode({
     required String email,
     String? name,
