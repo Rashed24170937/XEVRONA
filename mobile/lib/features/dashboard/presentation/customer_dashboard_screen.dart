@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/sign_in_screen.dart';
 import 'product_details_screen.dart';
+import '../../settings/presentation/app_update_screen.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
   const CustomerDashboardScreen({
@@ -733,6 +734,16 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         ListTile(leading: const Icon(Icons.notifications_outlined, color: AppTheme.navy), title: Text(tr('Notifications', 'নোটিফিকেশন')), subtitle: Text(tr('App notification preferences', 'অ্যাপ নোটিফিকেশন পছন্দ'))),
         const Divider(height: 1),
         ListTile(leading: const Icon(Icons.security_outlined, color: AppTheme.navy), title: Text(tr('Account & Security', 'অ্যাকাউন্ট ও নিরাপত্তা')), subtitle: Text(tr('Email OTP protected account', 'ইমেইল OTP দ্বারা সুরক্ষিত অ্যাকাউন্ট'))),
+        const Divider(height: 1),
+        ListTile(
+          leading: const Icon(Icons.system_update_alt, color: AppTheme.navy),
+          title: Text(tr('App updates', 'অ্যাপ আপডেট')),
+          subtitle: Text(tr('Check for the latest version', 'সর্বশেষ ভার্সন চেক করুন')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => AppUpdateScreen(isBangla: _bn),
+          )),
+        ),
         const Divider(height: 1),
         ListTile(leading: const Icon(Icons.info_outline, color: AppTheme.navy), title: Text(tr('About XEVRONA', 'XEVRONA সম্পর্কে')), subtitle: const Text('XEVRONA • ৳ BDT')),
       ])),
