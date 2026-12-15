@@ -151,7 +151,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         context: context,
         builder: (dialogContext) {
           final navigator = Navigator.of(dialogContext);
-          final messenger = ScaffoldMessenger.of(this.context);
+          final messenger = ScaffoldMessenger.of(context);
           var saving = false;
           String? error;
           return StatefulBuilder(
@@ -284,72 +284,65 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) {
-          final navigator = Navigator.of(dialogContext);
-          final messenger = ScaffoldMessenger.of(this.context);
           var saving = false;
+          var verified = false;
           String? error;
           return StatefulBuilder(
             builder: (context, setDialogState) => AlertDialog(
               title: Text(tr('Verify security change', 'নিরাপত্তা পরিবর্তন যাচাই')),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(tr('Enter the 6-digit code sent to your account email.', 'আপনার অ্যাকাউন্টের ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন।')),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: code,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    decoration: InputDecoration(labelText: tr('Verification code', 'যাচাই কোড')),
-                  ),
-                  if (error != null)
-                    Text(error!, style: const TextStyle(color: AppTheme.sale)),
-                ],
-              ),
+              content: verified
+                  ? Text(tr('Your security setting has been updated.', 'আপনার নিরাপত্তা সেটিংস আপডেট হয়েছে।'))
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(tr('Enter the 6-digit code sent to your account email.', 'আপনার অ্যাকাউন্টের ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন।')),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: code,
+                          keyboardType: TextInputType.number,
+                          maxLength: 6,
+                          decoration: InputDecoration(labelText: tr('Verification code', 'যাচাই কোড')),
+                        ),
+                        if (error != null)
+                          Text(error!, style: const TextStyle(color: AppTheme.sale)),
+                      ],
+                    ),
               actions: [
                 TextButton(
                   onPressed: saving ? null : () => Navigator.pop(dialogContext),
-                  child: Text(tr('Cancel', 'বাতিল')),
+                  child: Text(verified ? tr('Done', 'সম্পন্ন') : tr('Cancel', 'বাতিল')),
                 ),
-                FilledButton(
-                  onPressed: saving ? null : () async {
-                    final enteredCode = code.text.trim();
-                    if (enteredCode.length != 6 || int.tryParse(enteredCode) == null) {
-                      setDialogState(() => error = tr('Enter the 6-digit code.', '৬ সংখ্যার কোড দিন।'));
-                      return;
-                    }
-                    setDialogState(() { saving = true; error = null; });
-                    try {
-                      final result = await widget.apiClient.post(
-                        '/api/customer/2fa/verify',
-                        body: {'code': enteredCode, 'enabled': enabled},
-                      );
-                      if (!navigator.mounted || !mounted) return;
-                      setState(() => _twoFactorEnabled = result['enabled'] == true);
-                      widget.onTwoFactorChanged(_twoFactorEnabled);
-                      navigator.pop();
-                      if (messenger.mounted) {
-                        messenger.showSnackBar(
-                          SnackBar(content: Text(_twoFactorEnabled
-                              ? tr('Two-factor authentication enabled.', 'টু-ফ্যাক্টর নিরাপত্তা চালু হয়েছে।')
-                              : tr('Two-factor authentication disabled.', 'টু-ফ্যাক্টর নিরাপত্তা বন্ধ হয়েছে।'))),
-                        );
+                if (!verified)
+                  FilledButton(
+                    onPressed: saving ? null : () async {
+                      final enteredCode = code.text.trim();
+                      if (enteredCode.length != 6 || int.tryParse(enteredCode) == null) {
+                        setDialogState(() => error = tr('Enter the 6-digit code.', '৬ সংখ্যার কোড দিন।'));
+                        return;
                       }
-                    } on ApiException catch (e) {
-                      if (!navigator.mounted) return;
-                      setDialogState(() { saving = false; error = e.message; });
-                    } catch (_) {
-                      if (!navigator.mounted) return;
-                      setDialogState(() {
-                        saving = false;
-                        error = tr('Verification failed. Request a new code.', 'যাচাই ব্যর্থ হয়েছে। নতুন কোড নিন।');
-                      });
-                    }
-                  },
-                  child: saving
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(tr('Verify', 'যাচাই করুন')),
-                ),
+                      setDialogState(() { saving = true; error = null; });
+                      try {
+                        final result = await widget.apiClient.post(
+                          '/api/customer/2fa/verify',
+                          body: {'code': enteredCode, 'enabled': enabled},
+                        );
+                        if (!mounted) return;
+                        setState(() => _twoFactorEnabled = result['enabled'] == true);
+                        widget.onTwoFactorChanged(_twoFactorEnabled);
+                        setDialogState(() { saving = false; verified = true; });
+                      } on ApiException catch (e) {
+                        setDialogState(() { saving = false; error = e.message; });
+                      } catch (_) {
+                        setDialogState(() {
+                          saving = false;
+                          error = tr('Verification failed. Request a new code.', 'যাচাই ব্যর্থ হয়েছে। নতুন কোড নিন।');
+                        });
+                      }
+                    },
+                    child: saving
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : Text(tr('Verify', 'যাচাই করুন')),
+                  ),
               ],
             ),
           );
