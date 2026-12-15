@@ -58,6 +58,7 @@ export async function saveProduct(fd: FormData) {
     await audit(staff.email, 'New Product', data.name);
   }
   revalidatePath('/', 'layout');
+  if (!id && staff.role !== 'SUPER_ADMIN' && !staff.canReadProducts) redirect('/admin?success=product-created');
   redirect('/admin/products');
 }
 
