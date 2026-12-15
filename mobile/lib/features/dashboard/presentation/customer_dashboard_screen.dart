@@ -8,6 +8,7 @@ import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/sign_in_screen.dart';
 import 'product_details_screen.dart';
 import '../../settings/presentation/app_update_screen.dart';
+import 'address_book_screen.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
   const CustomerDashboardScreen({
@@ -293,26 +294,53 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     name.dispose(); phone.dispose(); address.dispose(); city.dispose(); postal.dispose(); country.dispose(); dob.dispose();
   }
 
-  Widget _field(TextEditingController controller, String label, {bool required = false, int maxLines = 1}) =>
+  Widget _field(TextEditingController controller, String label, {bool required = false, int maxLines = 1, ValueChanged<String>? onChanged}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: TextFormField(
           controller: controller,
           maxLines: maxLines,
+          onChanged: onChanged,
           decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
           validator: required ? (v) => (v == null || v.trim().isEmpty) ? tr('Required', 'আবশ্যক') : null : null,
         ),
       );
 
+  Future<void> _openAddressBook() async {
+    if (!await _ensureSignedIn() || !mounted) { return; }
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AddressBookScreen(
+        apiClient: widget.apiClient,
+        locale: widget.locale,
+      ),
+    ));
+  }
+
   Future<void> _checkout() async {
     if (_cart.isEmpty) { return; }
     if (!await _ensureSignedIn() || !mounted) { return; }
-    final name = TextEditingController(text: _profileValue('name'));
-    final phone = TextEditingController(text: _profileValue('phone'));
+    List<Map<String, dynamic>> savedAddresses = [];
+    try {
+      final addressResult = await widget.apiClient.get('/api/customer/addresses');
+      final rawAddresses = addressResult['addresses'];
+      if (rawAddresses is List) {
+        savedAddresses = rawAddresses.whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item)).toList();
+      }
+    } catch (_) {
+      // Manual checkout remains available if the address book cannot be loaded.
+    }
+    Map<String, dynamic>? selectedAddress;
+    for (final item in savedAddresses) {
+      if (item['isDefault'] == true) { selectedAddress = item; break; }
+    }
+    final name = TextEditingController(text: selectedAddress?['recipient']?.toString() ?? _profileValue('name'));
+    final phone = TextEditingController(text: selectedAddress?['phone']?.toString() ?? _profileValue('phone'));
     final email = TextEditingController(text: _profileValue('email'));
-    final address = TextEditingController(text: _profileValue('shippingAddress'));
-    final district = TextEditingController(text: _profileValue('shippingCity'));
+    final address = TextEditingController(text: selectedAddress?['address']?.toString() ?? _profileValue('shippingAddress'));
+    final district = TextEditingController(text: selectedAddress?['district']?.toString() ?? _profileValue('shippingCity'));
     final note = TextEditingController();
+    String? selectedAddressId = selectedAddress?['id']?.toString();
     final formKey = GlobalKey<FormState>();
     String area = 'OUTSIDE_DHAKA';
     bool accepted = false;
@@ -327,11 +355,42 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             child: Form(
               key: formKey,
               child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                _field(name, tr('Full name', 'পূর্ণ নাম'), required: true),
-                _field(phone, tr('Phone number', 'ফোন নম্বর'), required: true),
+                if (savedAddresses.isNotEmpty) ...[
+                  DropdownButtonFormField<String>(
+                    value: selectedAddressId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: tr('Saved delivery address', 'সংরক্ষিত ডেলিভারি ঠিকানা'), border: const OutlineInputBorder()),
+                    items: savedAddresses.map((item) => DropdownMenuItem<String>(
+                      value: item['id']?.toString(),
+                      child: Text('${item['label'] ?? tr('Address', 'ঠিকানা')} • ${item['district'] ?? ''}', overflow: TextOverflow.ellipsis),
+                    )).toList(),
+                    onChanged: (id) {
+                      final chosen = savedAddresses.where((item) => item['id']?.toString() == id).firstOrNull;
+                      setDialogState(() {
+                        selectedAddressId = id;
+                        selectedAddress = chosen;
+                        if (chosen != null) {
+                          name.text = chosen['recipient']?.toString() ?? '';
+                          phone.text = chosen['phone']?.toString() ?? '';
+                          address.text = chosen['address']?.toString() ?? '';
+                          district.text = chosen['district']?.toString() ?? '';
+                        }
+                      });
+                    },
+                  ),
+                  Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => AddressBookScreen(apiClient: widget.apiClient, locale: widget.locale),
+                    )),
+                    icon: const Icon(Icons.manage_accounts_outlined),
+                    label: Text(tr('Manage addresses', 'ঠিকানা পরিচালনা করুন')),
+                  )),
+                ],
+                _field(name, tr('Full name', 'পূর্ণ নাম'), required: true, onChanged: (_) => selectedAddressId = null),
+                _field(phone, tr('Phone number', 'ফোন নম্বর'), required: true, onChanged: (_) => selectedAddressId = null),
                 _field(email, tr('Email', 'ইমেইল'), required: true),
-                _field(address, tr('Full address', 'সম্পূর্ণ ঠিকানা'), required: true, maxLines: 2),
-                _field(district, tr('District', 'জেলা'), required: true),
+                _field(address, tr('Full address', 'সম্পূর্ণ ঠিকানা'), required: true, maxLines: 2, onChanged: (_) => selectedAddressId = null),
+                _field(district, tr('District', 'জেলা'), required: true, onChanged: (_) => selectedAddressId = null),
                 DropdownButtonFormField<String>(
                   initialValue: area,
                   decoration: InputDecoration(labelText: tr('Delivery area', 'ডেলিভারি এলাকা'), border: const OutlineInputBorder()),
@@ -388,6 +447,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           'name': name.text.trim(), 'phone': phone.text.trim(),
           'email': email.text.trim(), 'address': address.text.trim(),
           'district': district.text.trim(), 'area': area, 'note': note.text.trim(),
+          if (selectedAddressId != null && selectedAddressId!.isNotEmpty) 'addressId': selectedAddressId,
           'paymentMethod': 'COD',
         });
         if (!mounted) { return; }
@@ -827,6 +887,17 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   subtitle: Text(tr('Name and contact details', 'নাম ও যোগাযোগের তথ্য')),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _editProfile,
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFECEFF3),
+                    child: Icon(Icons.location_on_outlined, color: AppTheme.navy),
+                  ),
+                  title: Text(tr('Address Book', 'ঠিকানা বই')),
+                  subtitle: Text(tr('Add, edit and choose your default address', 'ঠিকানা যোগ, সম্পাদনা ও ডিফল্ট নির্বাচন')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _openAddressBook,
                 ),
               ],
             ),
