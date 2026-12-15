@@ -27,7 +27,7 @@ export async function addStaff(fd: FormData) {
   const permissions = Object.fromEntries(PRODUCT_PERMISSION_FIELDS.map((key) => [key, role === 'ADMIN' && fd.get(key) === 'on'])) as Record<(typeof PRODUCT_PERMISSION_FIELDS)[number], boolean>;
   const canManageProducts = Object.values(permissions).some(Boolean);
   const password = str(fd, 'password');
-  if (!/^\\S+@\\S+\\.\\S+$/.test(email) || password.length < 12 || password.length > 128) return;
+  if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 12 || password.length > 128) return;
   const passwordHash = await hashPassword(password);
   await prisma.staff.upsert({
     where: { email },
