@@ -69,9 +69,10 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
         });
         return;
       }
-      final tag = (release['tag_name'] ?? '').toString();
+      final selectedRelease = release;
+      final tag = (selectedRelease['tag_name'] ?? '').toString();
       final latest = tag.replaceFirst('mobile-v', '');
-      final assets = release['assets'] is List ? release['assets'] as List : const [];
+      final assets = selectedRelease['assets'] is List ? selectedRelease['assets'] as List : const [];
       String? apk;
       for (final item in assets.whereType<Map>()) {
         final name = (item['name'] ?? '').toString().toLowerCase();
@@ -79,7 +80,7 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
         if (name == 'xevrona-android.apk' && Uri.tryParse(url)?.host == 'github.com' && url.startsWith('https://')) { apk = url; break; }
       }
       if (!mounted) return;
-      setState(() { _currentVersion = current; _latestVersion = latest; _releaseNotes = (release['body'] ?? '').toString().trim(); _downloadUrl = apk; _checking = false; });
+      setState(() { _currentVersion = current; _latestVersion = latest; _releaseNotes = (selectedRelease['body'] ?? '').toString().trim(); _downloadUrl = apk; _checking = false; });
     } catch (_) {
       if (!mounted) return;
       setState(() { _error = tr('Could not check for updates. Check your internet connection and try again.', 'আপডেট চেক করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'); _checking = false; });
