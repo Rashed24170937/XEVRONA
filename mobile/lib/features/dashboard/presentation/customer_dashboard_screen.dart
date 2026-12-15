@@ -1114,6 +1114,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   xevronaId: _profileValue('xevronaId').isNotEmpty
                       ? _profileValue('xevronaId')
                       : _profileValue('customerNumber'),
+                  twoFactorEnabled: _profile?['twoFactorEnabled'] == true,
                 ),
               )),
             ),
