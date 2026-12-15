@@ -7,7 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/presentation/sign_in_screen.dart';
 import 'product_details_screen.dart';
-import '../../settings/presentation/app_update_screen.dart';
+import '../../settings/presentation/settings_screen.dart';
 import 'address_book_screen.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
@@ -16,6 +16,10 @@ class CustomerDashboardScreen extends StatefulWidget {
     required this.authRepository,
     required this.locale,
     required this.onLocaleChanged,
+    required this.isDarkMode,
+    required this.fontScale,
+    required this.onDarkModeChanged,
+    required this.onFontScaleChanged,
     this.guestMode = false,
     super.key,
   });
@@ -24,6 +28,10 @@ class CustomerDashboardScreen extends StatefulWidget {
   final AuthRepository authRepository;
   final Locale locale;
   final ValueChanged<Locale> onLocaleChanged;
+  final bool isDarkMode;
+  final double fontScale;
+  final ValueChanged<bool> onDarkModeChanged;
+  final ValueChanged<double> onFontScaleChanged;
   final bool guestMode;
 
   @override
@@ -970,53 +978,23 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           Card(
             margin: EdgeInsets.zero,
             color: Colors.white,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.language_outlined, color: AppTheme.navy),
-                  title: Text(tr('Language', 'ভাষা')),
-                  subtitle: Text(_bn ? 'বাংলা' : 'English'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => widget.onLocaleChanged(_bn ? const Locale('en') : const Locale('bn')),
+            child: ListTile(
+              leading: const Icon(Icons.settings_outlined, color: AppTheme.navy),
+              title: Text(tr('Settings', 'সেটিংস')),
+              subtitle: Text(tr('Notifications, appearance, help and app information', 'নোটিফিকেশন, ডিসপ্লে, সহায়তা ও অ্যাপের তথ্য')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => SettingsScreen(
+                  locale: widget.locale,
+                  isDarkMode: widget.isDarkMode,
+                  fontScale: widget.fontScale,
+                  onLocaleChanged: widget.onLocaleChanged,
+                  onDarkModeChanged: widget.onDarkModeChanged,
+                  onFontScaleChanged: widget.onFontScaleChanged,
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.currency_exchange_outlined, color: AppTheme.navy),
-                  title: Text(tr('Country / Currency', 'দেশ / মুদ্রা')),
-                  subtitle: const Text('Bangladesh • ৳ BDT'),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.notifications_outlined, color: AppTheme.navy),
-                  title: Text(tr('Notifications', 'নোটিফিকেশন')),
-                  subtitle: Text(tr('App notification preferences', 'অ্যাপ নোটিফিকেশন পছন্দ')),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.security_outlined, color: AppTheme.navy),
-                  title: Text(tr('Account & Security', 'অ্যাকাউন্ট ও নিরাপত্তা')),
-                  subtitle: Text(tr('Email OTP protected account', 'ইমেইল OTP দ্বারা সুরক্ষিত অ্যাকাউন্ট')),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.system_update_alt, color: AppTheme.navy),
-                  title: Text(tr('App updates', 'অ্যাপ আপডেট')),
-                  subtitle: Text(tr('Check for the latest version', 'সর্বশেষ ভার্সন চেক করুন')),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => AppUpdateScreen(isBangla: _bn),
-                  )),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.info_outline, color: AppTheme.navy),
-                  title: Text(tr('About XEVRONA', 'XEVRONA সম্পর্কে')),
-                  subtitle: const Text('XEVRONA • ৳ BDT'),
-                ),
-              ],
+              )),
             ),
-          ),
-          const SizedBox(height: 14),
+          ),          const SizedBox(height: 14),
           OutlinedButton.icon(
             onPressed: _busy ? null : _signOut,
             icon: const Icon(Icons.logout),
