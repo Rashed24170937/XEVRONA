@@ -367,7 +367,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     final title = [
       tr('Overview', 'সারসংক্ষেপ'), tr('Shop', 'কেনাকাটা'),
       tr('Cart', 'কার্ট'), tr('My Orders', 'আমার অর্ডার'),
-      tr('Profile', 'প্রোফাইল'),
+      tr('You', 'আমার'),
     ][_tab];
     return Scaffold(
       appBar: AppBar(
@@ -389,7 +389,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           NavigationDestination(icon: const Icon(Icons.storefront_outlined), label: tr('Shop', 'শপ')),
           NavigationDestination(icon: Badge(label: Text('$_cartCount'), isLabelVisible: _cartCount > 0, child: const Icon(Icons.shopping_cart_outlined)), label: tr('Cart', 'কার্ট')),
           NavigationDestination(icon: const Icon(Icons.receipt_long_outlined), label: tr('Orders', 'অর্ডার')),
-          NavigationDestination(icon: const Icon(Icons.person_outline), label: tr('Profile', 'প্রোফাইল')),
+          NavigationDestination(icon: const Icon(Icons.person_outline), label: tr('You', 'আমার')),
         ],
       ),
     );
@@ -649,9 +649,16 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     if (_loadingProfile) { return const Center(child: CircularProgressIndicator()); }
     if (_profileError != null) { return _errorTile(_profileError!, _loadProfile); }
     return ListView(padding: const EdgeInsets.all(18), children: [
-      Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: AppTheme.navy, borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(_profileValue('name'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 5), Text(_profileValue('email'), style: const TextStyle(color: Colors.white70)),
+      Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: AppTheme.navy, borderRadius: BorderRadius.circular(20)), child: Row(children: [
+        CircleAvatar(radius: 30, backgroundColor: Colors.white,
+          foregroundImage: _profileValue('image').isNotEmpty ? NetworkImage(_profileValue('image')) : null,
+          child: _profileValue('image').isEmpty ? const Icon(Icons.person, color: AppTheme.navy, size: 32) : null),
+        const SizedBox(width: 14),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_profileValue('name').isEmpty ? tr('XEVRONA customer', 'XEVRONA গ্রাহক') : _profileValue('name'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 5), Text(_profileValue('email'), style: const TextStyle(color: Colors.white70)),
+        ])),
+        IconButton(onPressed: _editProfile, color: Colors.white, icon: const Icon(Icons.edit_outlined)),
       ])),
       const SizedBox(height: 14),
       _infoRow(Icons.phone_outlined, tr('Phone', 'ফোন'), _profileValue('phone')),
@@ -663,6 +670,22 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       const SizedBox(height: 12),
       FilledButton.icon(onPressed: _editProfile, icon: const Icon(Icons.edit_outlined), label: Text(tr('Edit profile', 'প্রোফাইল সম্পাদনা'))),
       OutlinedButton.icon(onPressed: _loadProfile, icon: const Icon(Icons.refresh), label: Text(tr('Refresh', 'রিফ্রেশ'))),
+      const SizedBox(height: 18),
+      Text(tr('Settings', 'সেটিংস'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 8),
+      Card(child: Column(children: [
+        ListTile(leading: const Icon(Icons.language_outlined, color: AppTheme.navy), title: Text(tr('Language', 'ভাষা')), subtitle: Text(_bn ? 'বাংলা' : 'English')),
+        const Divider(height: 1),
+        ListTile(leading: const Icon(Icons.currency_exchange_outlined, color: AppTheme.navy), title: Text(tr('Country / Currency', 'দেশ / মুদ্রা')), subtitle: const Text('Bangladesh • ৳ BDT')),
+        const Divider(height: 1),
+        ListTile(leading: const Icon(Icons.notifications_outlined, color: AppTheme.navy), title: Text(tr('Notifications', 'নোটিফিকেশন')), subtitle: Text(tr('App notification preferences', 'অ্যাপ নোটিফিকেশন পছন্দ'))),
+        const Divider(height: 1),
+        ListTile(leading: const Icon(Icons.security_outlined, color: AppTheme.navy), title: Text(tr('Account & Security', 'অ্যাকাউন্ট ও নিরাপত্তা')), subtitle: Text(tr('Email OTP protected account', 'ইমেইল OTP দ্বারা সুরক্ষিত অ্যাকাউন্ট'))),
+        const Divider(height: 1),
+        ListTile(leading: const Icon(Icons.info_outline, color: AppTheme.navy), title: Text(tr('About XEVRONA', 'XEVRONA সম্পর্কে')), subtitle: const Text('XEVRONA • ৳ BDT')),
+      ])),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(onPressed: _busy ? null : _signOut, icon: const Icon(Icons.logout), label: Text(tr('Sign out', 'লগআউট'))),
     ]);
   }
 
