@@ -62,6 +62,34 @@ export async function saveProduct(fd: FormData) {
   redirect('/admin/products');
 }
 
+export async function updateProductInventory(fd: FormData) {
+  const staff = await requireProductPermission('canManageInventory');
+  const id = str(fd, 'id');
+  const product = await prisma.product.findUnique({ where: { id } });
+  if (!product) return;
+  const rawStock = Number(str(fd, 'stock'));
+  if (!Number.isInteger(rawStock) || rawStock < 0 || rawStock > 1_000_000_000) {
+    redirect(`/admin/products/${id}?error=${encodeURIComponent('Enter a valid stock quantity')}`);
+  }
+  await prisma.product.update({ where: { id }, data: { stock: rawStock } });
+  await audit(staff.email, 'Inventory updated', `${product.name}: ${product.stock} → ${rawStock}`);
+  revalidatePath('/', 'layout');
+  revalidatePath(`/admin/products/${id}`);
+}
+
+export async function updateProductVisibility(fd: FormData) {
+  const id = str(fd, 'id');
+  const active = fd.get('active') === 'on';
+  const staff = await requireProductPermission(active ? 'canPublishProducts' : 'canArchiveProducts');
+  const product = await prisma.product.findUnique({ where: { id } });
+  if (!product) return;
+  if (product.active === active) return;
+  await prisma.product.update({ where: { id }, data: { active } });
+  await audit(staff.email, active ? 'Product published' : 'Product archived', product.name);
+  revalidatePath('/', 'layout');
+  revalidatePath(`/admin/products/${id}`);
+}
+
 export async function deleteProduct(fd: FormData) {
   const id = str(fd, 'id');
   const p = await prisma.product.findUnique({ where: { id }, include: { _count: { select: { items: true } } } });

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { saveProduct } from '@/app/actions/admin';
+import { saveProduct, updateProductInventory, updateProductVisibility } from '@/app/actions/admin';
 
 type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; stock?: number; availabilityLabel?: string; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[] };
 type Permissions = { canEdit: boolean; canManageInventory: boolean; canPublish: boolean; canArchive: boolean; canUploadImages: boolean };
@@ -30,9 +30,9 @@ export function ProductForm({ p = {}, categories, error, permissions }: { p?: P;
       setUploading(false);
     }
   }
-  const canChangeVisibility = p.id ? (p.active ? permissions.canArchive : permissions.canPublish) : permissions.canPublish;
+  const canChangeVisibility = permissions.canPublish || permissions.canArchive;
   return (
-    <form action={saveProduct} className="panel form-grid">
+    <div className="stack">\n    <form action={saveProduct} className="panel form-grid">
       <input type="hidden" name="id" value={p.id || ''} />
       {error && <p className="form-error full">{error}</p>}
       {uploadError && <p className="form-error full">{uploadError}</p>}
@@ -47,7 +47,7 @@ export function ProductForm({ p = {}, categories, error, permissions }: { p?: P;
         </label>
         <label><span className="lbl">Badge (e.g. New, Offer)</span><input className="field" name="badge" defaultValue={p.badge || ''} maxLength={20} /></label>
         <div className="checks">
-          <label><input type="checkbox" name="active" defaultChecked={p.active ?? false} disabled={!canChangeVisibility} /> Show on site / Publish</label>
+          {!p.id && <label><input type="checkbox" name="active" defaultChecked={false} disabled={!permissions.canPublish} /> Show on site / Publish</label>}
           <label><input type="checkbox" name="featured" defaultChecked={p.featured} /> Featured on homepage</label>
         </div>
         <div className="full">
@@ -67,5 +67,24 @@ export function ProductForm({ p = {}, categories, error, permissions }: { p?: P;
       </div>
       {!permissions.canEdit && <p className="muted full">You have view-only access to this product.</p>}
     </form>
+    {p.id && !permissions.canEdit && permissions.canManageInventory && (
+      <form action={updateProductInventory} className="panel stack">
+        <input type="hidden" name="id" value={p.id} />
+        <label><span className="lbl">Stock quantity</span><input className="field" name="stock" type="number" min={0} max={1000000000} step={1} defaultValue={p.stock ?? 0} required /></label>
+        <button className="button button-dark">Update inventory</button>
+      </form>
+    )}
+    {p.id && canChangeVisibility && (
+      <form action={updateProductVisibility} className="panel stack">
+        <input type="hidden" name="id" value={p.id} />
+        <p><b>Product visibility:</b> {p.active ? 'Published' : 'Archived / hidden'}</p>
+        {p.active ? (
+          permissions.canArchive && <button className="button button-outline" name="active" value="">Archive product</button>
+        ) : (
+          permissions.canPublish && <button className="button button-dark" name="active" value="on">Publish product</button>
+        )}
+      </form>
+    )}
+  </div>
   );
 }
