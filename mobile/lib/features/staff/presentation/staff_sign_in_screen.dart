@@ -51,7 +51,7 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
         password: _password.text,
         portal: _portal,
       );
-      if (!mounted) return;
+      if (!mounted) { return; }
       setState(() { _codeSent = true; _code.clear(); });
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
