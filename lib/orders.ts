@@ -41,19 +41,31 @@ export async function createOrder(input: CheckoutInput) {
     throw new OrderError('Enter the number you sent money from and the Transaction ID');
   }
 
-  // If the same product appears twice, merge them
-  const wanted = new Map<string, number>();
-  for (const i of input.items) wanted.set(i.id, (wanted.get(i.id) || 0) + i.qty);
+  // Merge duplicate product + variant combinations.
+  const wanted = new Map<string, { id: string; variantId?: string; qty: number }>();
+  for (const item of input.items) {
+    const key = `${item.id}:${item.variantId || ''}`;
+    const current = wanted.get(key);
+    wanted.set(key, { id: item.id, variantId: item.variantId, qty: (current?.qty || 0) + item.qty });
+  }
 
-  const products = await prisma.product.findMany({ where: { id: { in: [...wanted.keys()] }, active: true } });
-  const lines = [...wanted.entries()].map(([id, qty]) => {
-    const p = products.find((x) => x.id === id);
+  const productIds = [...new Set([...wanted.values()].map((item) => item.id))];
+  const products = await prisma.product.findMany({
+    where: { id: { in: productIds }, active: true },
+    include: { variants: true },
+  });
+  const lines = [...wanted.values()].map(({ id, variantId, qty }) => {
+    const p = products.find((product) => product.id === id);
     if (!p) throw new OrderError('A product in your cart is no longer available. Please refresh your cart.');
-    if (p.stock < qty) throw new OrderError(`"${p.name}" has only ${p.stock} in stock`);
-    return { p, qty };
+    const variant = variantId ? p.variants.find((item) => item.id === variantId) : null;
+    if (variantId && !variant) throw new OrderError(`A selected option for "${p.name}" is no longer available. Please refresh your cart.`);
+    const availableStock = variant ? variant.stock : p.stock;
+    if (availableStock < qty) throw new OrderError(`"${p.name}" has only ${availableStock} in stock for the selected option`);
+    const variantLabel = variant ? [variant.color, variant.size].filter(Boolean).join(' / ') : null;
+    return { p, variant, variantLabel, price: variant?.price ?? p.price, qty };
   });
 
-  const subtotal = lines.reduce((sum, l) => sum + l.p.price * l.qty, 0);
+  const subtotal = lines.reduce((sum, line) => sum + line.price * line.qty, 0);
   const freeOver = Number(s.freeShipOver) || 0;
   const shipping =
     freeOver > 0 && subtotal >= freeOver
@@ -62,9 +74,13 @@ export async function createOrder(input: CheckoutInput) {
   const total = subtotal + shipping;
 
   const order = await prisma.$transaction(async (tx) => {
-    for (const { p, qty } of lines) {
-      const r = await tx.product.updateMany({ where: { id: p.id, stock: { gte: qty } }, data: { stock: { decrement: qty } } });
-      if (r.count === 0) throw new OrderError(`"${p.name}" is out of stock`);
+    for (const { p, variant, qty } of lines) {
+      const productStock = await tx.product.updateMany({ where: { id: p.id, stock: { gte: qty } }, data: { stock: { decrement: qty } } });
+      if (productStock.count === 0) throw new OrderError(`"${p.name}" is out of stock`);
+      if (variant) {
+        const variantStock = await tx.productVariant.updateMany({ where: { id: variant.id, stock: { gte: qty } }, data: { stock: { decrement: qty } } });
+        if (variantStock.count === 0) throw new OrderError(`"${p.name}" option is out of stock`);
+      }
     }
     return tx.order.create({
       data: {
@@ -84,11 +100,13 @@ export async function createOrder(input: CheckoutInput) {
         trxId: isManual ? input.trxId : null,
         senderNumber: isManual ? input.senderNumber : null,
         items: {
-          create: lines.map(({ p, qty }) => ({
+          create: lines.map(({ p, variant, variantLabel, price, qty }) => ({
             productId: p.id,
+            variantId: variant?.id,
+            variantLabel,
             name: p.name,
-            image: p.images[0] || null,
-            price: p.price,
+            image: variant?.image || p.images[0] || null,
+            price,
             qty,
           })),
         },
@@ -135,13 +153,20 @@ export async function setOrderStatus(orderId: string, next: OrderStatus) {
     if (!o || o.status === next) return;
 
     if (!isDead(o.status) && isDead(next)) {
-      for (const i of o.items) if (i.productId) await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.qty } } });
+      for (const i of o.items) {
+        if (i.productId) await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.qty } } });
+        if (i.variantId) await tx.productVariant.update({ where: { id: i.variantId }, data: { stock: { increment: i.qty } } });
+      }
     }
     if (isDead(o.status) && !isDead(next)) {
       for (const i of o.items) {
         if (!i.productId) continue;
         const restored = await tx.product.updateMany({ where: { id: i.productId, stock: { gte: i.qty } }, data: { stock: { decrement: i.qty } } });
         if (restored.count !== 1) throw new OrderError(`Not enough stock to reactivate order item: ${i.name}`);
+        if (i.variantId) {
+          const variantRestored = await tx.productVariant.updateMany({ where: { id: i.variantId, stock: { gte: i.qty } }, data: { stock: { decrement: i.qty } } });
+          if (variantRestored.count !== 1) throw new OrderError(`Not enough variant stock to reactivate order item: ${i.name}`);
+        }
       }
     }
     const data: { status: OrderStatus; paymentStatus?: 'PAID' } = { status: next };
