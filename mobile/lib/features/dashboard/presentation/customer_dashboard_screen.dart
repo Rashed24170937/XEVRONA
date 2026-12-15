@@ -49,8 +49,6 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   String tr(String en, String bn) => _bn ? bn : en;
   String _profileValue(String key) => (_profile?[key] ?? '').toString().trim();
   int get _cartCount => _cart.values.fold(0, (a, b) => a + b);
-  List<Map<String, dynamic>> get _cartProducts =>
-      _cart.keys.map((key) => _knownProducts[key.split('::').first]).whereType<Map<String, dynamic>>().toList();
   int _cartUnitPrice(String key, Map<String, dynamic> product) {
     final variantId = _cartVariantIds[key];
     final raw = product['variants'];
@@ -688,7 +686,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         children: [
           ...items.whereType<Map>().map((i) => ListTile(dense: true, contentPadding: EdgeInsets.zero,
-            title: Text(i['name']?.toString() ?? ''), subtitle: Text('× ${i['qty']}'), trailing: Text('৳${_number(i['price']) * _number(i['qty'])}'))),
+            title: Text(i['name']?.toString() ?? ''), subtitle: Text('${(i['variantLabel'] ?? '').toString().isEmpty ? '' : '${i['variantLabel']} • ' }× ${i['qty']}'), trailing: Text('৳${_number(i['price']) * _number(i['qty'])}'))),
           Align(alignment: Alignment.centerLeft, child: Text('${tr('Payment', 'পেমেন্ট')}: ${o['paymentMethod'] ?? ''} • ${o['paymentStatus'] ?? ''}')),
           if ((o['trackingCode'] ?? '').toString().isNotEmpty)
             Align(alignment: Alignment.centerLeft, child: Text('${tr('Tracking', 'ট্র্যাকিং')}: ${o['courier'] ?? ''} ${o['trackingCode']}')),
