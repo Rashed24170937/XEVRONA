@@ -21,6 +21,23 @@ void main() {
       expect(selectDefaultCheckoutAddress(addresses), isNull);
     });
 
+    test('finds the address selected from the checkout dropdown', () {
+      final addresses = [
+        {'id': 'home', 'label': 'Home'},
+        {'id': 'work', 'label': 'Work'},
+      ];
+
+      expect(findCheckoutAddressById(addresses, 'work')?['label'], 'Work');
+    });
+
+    test('returns null for a missing or empty selected address id', () {
+      final addresses = [{'id': 'home'}];
+
+      expect(findCheckoutAddressById(addresses, 'missing'), isNull);
+      expect(findCheckoutAddressById(addresses, null), isNull);
+      expect(findCheckoutAddressById(addresses, ''), isNull);
+    });
+
     test('maps the selected default address into checkout fields', () {
       final fields = checkoutFieldsFromAddress({
         'recipient': 'Amina Rahman',
