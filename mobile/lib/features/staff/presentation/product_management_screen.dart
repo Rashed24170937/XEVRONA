@@ -41,7 +41,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       final result = await widget.apiClient.get('/api/staff/mobile/products');
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _products = result['products'] is List
             ? (result['products'] as List).whereType<Map>().map((v) => Map<String, dynamic>.from(v)).toList()
@@ -52,10 +54,14 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         _loading = false;
       });
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _error = e.message; _loading = false; });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _error = tr('Could not load products.', 'পণ্য লোড করা যায়নি।'); _loading = false; });
     }
   }
@@ -152,7 +158,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                     ),
                     validator: (v) {
                       final list = (v ?? '').split('\n').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
-                      if (list.length > 8) return tr('Maximum 8 images.', 'সর্বোচ্চ ৮টি ছবি।');
+                      if (list.length > 8) {
+                        return tr('Maximum 8 images.', 'সর্বোচ্চ ৮টি ছবি।');
+                      }
                       if (list.any((s) => !(s.startsWith('/') || s.startsWith('https://') || s.startsWith('http://')))) {
                         return tr('Use valid image URLs.', 'সঠিক ছবির URL ব্যবহার করুন।');
                       }
@@ -255,7 +263,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   }
 
   Future<void> _inventory(Map<String, dynamic> product) async {
-    if (!can('canManageInventory')) return;
+    if (!can('canManageInventory')) {
+      return;
+    }
     final controller = TextEditingController(text: product['stock']?.toString() ?? '0');
     final value = await showDialog<int>(
       context: context,
@@ -271,7 +281,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           FilledButton(
             onPressed: () {
               final n = int.tryParse(controller.text.trim());
-              if (n != null && n >= 0) Navigator.pop(dialogContext, n);
+              if (n != null && n >= 0) {
+                Navigator.pop(dialogContext, n);
+              }
             },
             child: Text(tr('Save', 'সংরক্ষণ')),
           ),
@@ -279,7 +291,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
       ),
     );
     controller.dispose();
-    if (value == null) return;
+    if (value == null) {
+      return;
+    }
     try {
       await widget.apiClient.patch('/api/staff/mobile/products', body: {
         'id': product['id'], 'action': 'inventory', 'stock': value,
