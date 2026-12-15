@@ -1,68 +1,55 @@
-# XEVRONA Mobile App — Implementation Audit
+# XEVRONA Mobile App — Current Implementation Audit
 
 **Audit date:** 2026-12-16  
 **Repository:** `Rashed24170937/XEVRONA`  
 **Working branch:** `feat/mobile-app-foundation`  
-**Production branch:** `main` (not modified by this mobile implementation)
+**Production branch:** `main` (not modified)
 
-## Executive status
+## Verified CI status
 
-The Flutter customer app and the shared-backend integration have progressed beyond the initial scaffold. Admin and Super Admin sign-in and a role-aware staff dashboard are now included in the same Flutter app. The branch has Android/iOS build configuration and a CI pipeline.
+Latest successful workflow: [XEVRONA Mobile CI #218](https://github.com/Rashed24170937/XEVRONA/actions/runs/49672050056), commit `7ffab13e1b37f2fc39ce6142c1d74d8004ea4c5f`.
 
-This is **not a final release approval**. Production API connectivity, physical-device testing, complete staff workflows, and the signed release APK remain outstanding.
+All three jobs passed:
+- Backend API check: Prisma schema validation, TypeScript check, backend tests.
+- Flutter checks: Dart formatting, Flutter analyze, Flutter tests, Android debug APK build and artifact upload.
+- iOS check: unsigned iOS build.
 
-## Implemented
+Debug artifact: `app-debug.apk` (CI validation only; not a signed release APK).
 
-- Customer storefront: catalog, search, category filtering, New Arrivals, product details, variants, BDT pricing, stock display.
-- Cart: secure local persistence, quantity limits, direct quantity editing, stock-aware restore.
-- Address Book: GPS permission flow, reverse geocoding, multiple saved addresses, editing, deletion, and default selection.
-- Checkout: default-address preselection and Cash on Delivery only. Online payment remains disabled.
-- Customer account: email/password + OTP sign-in, second-factor flow, profile, order history, password update, 2FA settings, account logs, preferences.
-- Staff portal in the same app: Admin and Super Admin email/password + OTP login, separate `xv_staff` session handling, role-aware dashboard, product management, and order management.
-- Staff backend APIs: authenticated staff profile and dashboard data; permission-checked product list/create/update/archive/delete/inventory operations; staff order listing and order-status/payment/tracking updates.
-- API client: secure cookie storage, independent customer/staff session clearing, staff logout, and authenticated DELETE requests.
-- Android and iOS native project folders and branded app display name.
+## Implemented in the app branch
 
-## Fixes made during this audit
+- Customer storefront: product catalogue, search, categories, New Arrivals (30-day rule), product details, variants, BDT prices and stock display.
+- Persistent cart, quantity editing and quantity/stock limits.
+- Address Book: GPS/reverse-geocoding flow, multiple addresses, editing, deletion and default selection.
+- Checkout: COD only; online payment remains disabled.
+- Customer authentication: email/password + email OTP, second-factor flow, profile, order history, password/2FA settings and account preferences.
+- Staff access in the same app: Admin and Super Admin sign-in with a separate staff session.
+- Staff dashboard and server-provided permission flags.
+- Staff product UI and APIs: list, create, edit, publish/archive, inventory and delete/archive behavior with server-side granular permission checks.
+- Staff order UI and APIs: search/filter, status update, courier, tracking code and internal notes.
+- Shared backend checks and Android/iOS CI build workflows.
 
-1. Second-factor sign-in previously requested a normal OTP again, which could invalidate the second-factor code. The app now uses the code already sent by the verification API.
-2. Guest checkout code existed but was unreachable because checkout forced sign-in. That guard was removed; saved-address loading remains optional for guests.
-3. The checkout UI showed an online-payment option even though online payment was disabled. The app now presents COD only.
-4. Cart quantity can now be edited directly by tapping the displayed quantity, with 1–100 and stock validation.
-5. Customer session expiry/logout now preserves a separately authenticated staff session; staff logout preserves the customer session.
-6. Staff product permissions shown to the app now reflect the actual server permission flags, not the legacy `canManageProducts` field.
+## Important limitations — not release complete
 
-## CI verification
+1. **Production API deployment is not verified.** The mobile API routes added in this feature branch are not confirmed deployed to `https://xevrona.shop`. A green CI run validates code/build/tests, not production connectivity.
+2. **Physical-device testing is outstanding.** Android permissions, GPS, OTP email delivery, session persistence, cart restore, COD order placement, staff permissions and deep navigation have not been verified on a real device.
+3. **iOS validation is limited to an unsigned CI build.** No physical iPhone test, signing, TestFlight or App Store distribution has been verified.
+4. **Release signing is not verified.** The release workflow requires Android keystore and signing values in GitHub Actions Secrets. No signed release build has been run.
+5. **Not implemented in the mobile UI:** native Google/Facebook OAuth callback, phone-number OTP/change, push-notification delivery, profile-photo upload UI, and direct product image upload. Staff product form currently accepts image URLs/paths.
+6. **Seller features are excluded.** Existing backend schema has no Seller role/domain model; no Seller panel should be represented as implemented.
+7. **Staff orders API currently returns the latest 100 orders per request.** A complete paginated staff order history has not been verified.
+8. **Staff product listing returns a bounded first page.** Loading additional pages for large catalogues needs verification/implementation.
+9. **Customer guest checkout, account recovery and email-change flows need end-to-end production-like tests**, even where the UI/API code exists.
 
-Latest fully successful CI run: [GitHub Actions run #200](https://github.com/Rashed24170937/XEVRONA/actions/runs/49668586288). The latest branch commit also fixes clearing an optional product category and expands CI path coverage; its full run is [#202](https://github.com/Rashed24170937/XEVRONA/actions/runs/49669505768) and is still running.
+## Data, payment and branch boundaries
 
-At the time of this audit:
-- Dart format: PASS
-- Flutter analyze: PASS
-- Flutter unit/widget tests: PASS
-- Prisma schema validation: PASS
-- Full TypeScript check: PASS
-- Backend tests: PASS
-- Android debug APK build: in progress
-- iOS no-code-sign build: queued
+- App and website are designed to use the existing API and same PostgreSQL/Prisma database; no second mobile database is introduced.
+- COD is the only payment method exposed by the mobile app. Online payment remains disabled.
+- No production secrets are embedded in the Flutter app.
+- Website `main` and production deployment were not modified by this mobile work.
+- All mobile implementation changes remain on `feat/mobile-app-foundation`.
+- CI debug APK is not the final release APK. No new final release tag or signed APK has been created.
 
-An earlier run completed Android debug APK and iOS no-code-sign builds successfully, but it predates the latest staff portal and staff API additions. The current branch must complete a fresh full run before build verification is marked complete.
+## Release decision
 
-## Outstanding work
-
-- Staff product-management UI is not yet connected to the new staff product API.
-- Staff order-management UI and order status/tracking updates are not yet wired into the app.
-- Customer phone-number OTP/login and verified phone change, email-change UI, Google/Facebook OAuth, profile-photo upload UI (server endpoint exists), push notifications, and visual search are not implemented in the mobile UI.
-- Seller functionality is excluded because the existing backend has no Seller role or Seller data model.
-- New API routes in this branch have not been deployed to `xevrona.shop`; production API connectivity has therefore not been verified.
-- No physical Android/iOS device testing has been performed in this CI audit. The iOS CI job is an unsigned build only; no App Store signing or distribution has been configured.
-- No signed production APK, release tag, or public app release has been created. The release workflow requires the Android keystore and four signing values in GitHub Actions Secrets; those secrets have not been verified or used.
-
-## Data, payment, and branch boundaries
-
-- The mobile app reuses the existing website API and PostgreSQL/Prisma data. It does not create a second database.
-- COD remains the only checkout payment method in the mobile UI.
-- No live payment credentials or production secrets are embedded in the app.
-- Website production branch `main` remains untouched.
-- All mobile implementation work stays on `feat/mobile-app-foundation`.
-- Debug APK artifacts are CI validation artifacts only, not final release packages.
+**NOT RELEASE READY.** CI build validation is green, but production API deployment/connection, real-device testing, staff pagination, and release signing remain open. Do not publish a final APK until these gates are completed.
