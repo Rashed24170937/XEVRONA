@@ -9,6 +9,18 @@ Map<String, dynamic>? selectDefaultCheckoutAddress(
   return null;
 }
 
+/// Finds a saved address selected in the checkout dropdown.
+Map<String, dynamic>? findCheckoutAddressById(
+  Iterable<Map<String, dynamic>> addresses,
+  String? addressId,
+) {
+  if (addressId == null || addressId.isEmpty) return null;
+  for (final address in addresses) {
+    if (address['id']?.toString() == addressId) return address;
+  }
+  return null;
+}
+
 /// Maps a selected saved address to the customer-facing checkout fields.
 Map<String, String> checkoutFieldsFromAddress(Map<String, dynamic> address) => {
       'name': address['recipient']?.toString() ?? '',
