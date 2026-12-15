@@ -341,9 +341,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   void _openNewArrivals() {
+    _searchController.clear();
     setState(() {
       _tab = 1;
       _selectedCategorySlug = null;
+      _activeNewOnly = true;
     });
     _loadProducts(newOnly: true);
   }
@@ -973,11 +975,27 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     ])),
     Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 6), child: Row(children: [
       Expanded(child: TextField(controller: _searchController, textInputAction: TextInputAction.search,
-        onSubmitted: (v) => _loadProducts(query: v),
+        onSubmitted: (v) {
+          setState(() => _activeNewOnly = false);
+          _loadProducts(query: v);
+        },
         decoration: InputDecoration(hintText: tr('Search products', 'পণ্য খুঁজুন'), prefixIcon: const Icon(Icons.search), border: const OutlineInputBorder(), isDense: true))),
       const SizedBox(width: 8),
-      IconButton.filled(onPressed: () => _loadProducts(query: _searchController.text), icon: const Icon(Icons.search)),
+      IconButton.filled(onPressed: () {
+        setState(() => _activeNewOnly = false);
+        _loadProducts(query: _searchController.text);
+      }, icon: const Icon(Icons.search)),
     ])),
+    Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          _activeNewOnly ? tr('New Arrivals · Last 30 days', 'নতুন পণ্য · গত ৩০ দিন') : tr('All Products', 'সব পণ্য'),
+          style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.navy, fontSize: 16),
+        ),
+      ),
+    ),
     Expanded(child: _loadingProducts ? const Center(child: CircularProgressIndicator()) :
       _productError != null ? _errorTile(_productError!, () => _loadProducts(query: _searchController.text)) :
       _products.isEmpty ? Center(child: Text(tr('No products found.', 'কোনো পণ্য পাওয়া যায়নি।'))) :
