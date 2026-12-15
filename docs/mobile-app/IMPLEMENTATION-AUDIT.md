@@ -34,7 +34,7 @@ This is **not a final release approval**. Production API connectivity, physical-
 
 ## CI verification
 
-Latest verified code checks are tracked in [GitHub Actions run #200](https://github.com/Rashed24170937/XEVRONA/actions/runs/49668586288); a newer commit adds safe handling for clearing an optional product category and requires its own full run.
+Latest fully successful CI run: [GitHub Actions run #200](https://github.com/Rashed24170937/XEVRONA/actions/runs/49668586288). The latest branch commit also fixes clearing an optional product category and expands CI path coverage; its full run is [#202](https://github.com/Rashed24170937/XEVRONA/actions/runs/49669505768) and is still running.
 
 At the time of this audit:
 - Dart format: PASS
