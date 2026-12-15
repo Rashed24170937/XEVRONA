@@ -101,7 +101,7 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
                     style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 18),
                 FilledButton(
-                  onPressed: () => Navigator.of(context).pop(true),
+                  onPressed: () => Navigator.of(context).pop(_portal),
                   child: Text(tr('Open dashboard', 'ড্যাশবোর্ড খুলুন')),
                 ),
               ],
