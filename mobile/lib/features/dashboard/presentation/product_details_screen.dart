@@ -12,7 +12,7 @@ class ProductDetailsScreen extends StatefulWidget {
 
   final Map<String, dynamic> product;
   final bool isBangla;
-  final ValueChanged<int> onAddToCart;
+  final void Function(int quantity, String? variantId, int unitPrice) onAddToCart;
 
   @override
   State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
@@ -57,13 +57,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   }
 
   int get price => number(selectedVariant?['price'] ?? widget.product['price']);
+  String? get selectedVariantId => selectedVariant?['id']?.toString();
   int get stock => number(selectedVariant?['stock'] ?? widget.product['stock']);
 
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
     final name = product['name']?.toString() ?? '';
-    final selectedImage = images.isEmpty ? '' : images[_imageIndex.clamp(0, images.length - 1)];
+    final variantImage = selectedVariant?['image']?.toString() ?? '';
+    final selectedImage = variantImage.isNotEmpty ? variantImage : (images.isEmpty ? '' : images[_imageIndex.clamp(0, images.length - 1)]);
     return Scaffold(
       appBar: AppBar(title: const Text('XEVRONA')),
       body: SafeArea(
@@ -145,7 +147,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: FilledButton.icon(
-            onPressed: stock > 0 ? () { widget.onAddToCart(_quantity); Navigator.pop(context); } : null,
+            onPressed: stock > 0 ? () { widget.onAddToCart(_quantity, selectedVariantId, price); Navigator.pop(context); } : null,
             icon: const Icon(Icons.shopping_cart_outlined),
             label: Text(tr('Add to cart • ৳$price', 'কার্টে যোগ করুন • ৳$price')),
           ),
