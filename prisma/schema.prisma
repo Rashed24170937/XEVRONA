@@ -90,6 +90,7 @@ model Customer {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   addresses  CustomerAddress[]
+  accountLogs CustomerAccountLog[]
 }
 
 model CustomerAddress {
@@ -238,4 +239,17 @@ model OrderTrackRateLimit {
   attempts    Int      @default(0)
 
   @@index([windowStart])
+}
+
+
+model CustomerAccountLog {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  event      String
+  detail     String?
+  phone      String?
+  createdAt  DateTime @default(now())
+
+  @@index([customerId, createdAt])
 }
