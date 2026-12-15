@@ -60,7 +60,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     try {
       await widget.apiClient.logoutStaff(portal: widget.portal);
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(tr('Could not sign out. Try again.', 'লগআউট করা যায়নি। আবার চেষ্টা করুন।'))),
