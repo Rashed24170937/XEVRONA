@@ -295,22 +295,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }),
       _divider(),
       _tile(tr('Terms of Service', 'সেবার শর্তাবলি'), Icons.gavel_outlined, () {
-        _showPolicyUnavailable(tr('Terms of Service', 'সেবার শর্তাবলি'));
+        _openPolicy('https://xevrona.shop/pages/terms');
       }),
       _divider(),
       _tile(tr('Privacy Policy', 'গোপনীয়তা নীতি'), Icons.privacy_tip_outlined, () {
-        _showPolicyUnavailable(tr('Privacy Policy', 'গোপনীয়তা নীতি'));
+        _openPolicy('https://xevrona.shop/pages/privacy');
       }),
     ]);
   }
 
-  void _showPolicyUnavailable(String title) {
-    _push(title, [
-      Text(tr(
-        'The official policy page has not yet been connected to this app. This screen will link to the published XEVRONA policy once its canonical website URL is verified.',
-        'অফিশিয়াল নীতিমালা পৃষ্ঠা এখনো এই অ্যাপে যুক্ত হয়নি। XEVRONA ওয়েবসাইটের সঠিক প্রকাশিত URL যাচাই হলে এখানে যুক্ত করা হবে।',
-      )),
-    ]);
+  Future<void> _openPolicy(String url) async {
+    final uri = Uri.parse(url);
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Could not open the policy page.', 'নীতিমালা পৃষ্ঠা খোলা যায়নি।'))),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr('Could not open the policy page.', 'নীতিমালা পৃষ্ঠা খোলা যায়নি।'))),
+        );
+      }
+    }
   }
 
   @override
