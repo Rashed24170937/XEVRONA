@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const checkoutSchema = z.object({
   acceptedTerms: z.literal(true, { error: 'Please accept the Terms & Conditions before placing your order.' }),
-  items: z.array(z.object({ id: z.string(), qty: z.number().int().min(1).max(100) })).min(1).max(30),
+  items: z.array(z.object({ id: z.string(), variantId: z.string().optional(), qty: z.number().int().min(1).max(100) })).min(1).max(30),
   addressId: z.string().optional(),
   name: z.string().trim().min(2, 'Enter your name').max(80),
   phone: z.string().trim(),
