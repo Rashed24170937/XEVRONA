@@ -1,8 +1,8 @@
 name: XEVRONA Mobile CI
 
 concurrency:
-  group: xevrona-mobile-ci-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: xevrona-mobile-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 on:
   push:
