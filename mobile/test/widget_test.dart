@@ -8,7 +8,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Overview'), findsOneWidget);
-    expect(find.text('Flash deals'), findsOneWidget);
+    expect(find.text('New Arrivals'), findsOneWidget);
 
     // ListView lazily builds children only when they enter the viewport.
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
