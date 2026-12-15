@@ -38,6 +38,9 @@ export async function GET(request: Request) {
   const q = (url.searchParams.get('q') || '').trim().slice(0, 100);
   const status = url.searchParams.get('status') || '';
   const validStatus = orderStatus.safeParse(status);
+  const requestedPage = Number.parseInt(url.searchParams.get('page') || '1', 10);
+  const page = Number.isFinite(requestedPage) ? Math.max(1, Math.min(requestedPage, 10000)) : 1;
+  const pageSize = 50;
   try {
     const orders = await prisma.order.findMany({
       where: {
@@ -75,9 +78,10 @@ export async function GET(request: Request) {
         },
       },
       orderBy: { createdAt: 'desc' },
-      take: 100,
+      skip: (page - 1) * pageSize,
+      take: pageSize + 1,
     });
-    return NextResponse.json({ orders }, {
+    return NextResponse.json({ orders: orders.slice(0, pageSize), page, hasMore: orders.length > pageSize }, {
       headers: { 'Cache-Control': 'private, no-store, max-age=0' },
     });
   } catch (error) {
