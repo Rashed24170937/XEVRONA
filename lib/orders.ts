@@ -3,6 +3,7 @@ import { checkoutSchema, type CheckoutInput } from './checkout-schema';
 export { checkoutSchema } from './checkout-schema';
 import type { OrderStatus } from '@prisma/client';
 import { prisma } from './prisma';
+import { getCustomer } from './customer-auth';
 import { getSettings } from './settings';
 import { normalizePhone, taka, METHOD_LABEL, siteUrl } from './format';
 import { escapeHtml, mailLayout, sendMail } from './mail';
@@ -28,7 +29,11 @@ export async function createOrder(input: CheckoutInput) {
   };
   if (!enabled[input.paymentMethod]) throw new OrderError('This payment method is not available right now');
 
-  const phone = normalizePhone(input.phone);
+  const customer = await getCustomer();
+  const savedAddress = input.addressId && customer ? await prisma.customerAddress.findFirst({ where: { id: input.addressId, customerId: customer.id } }) : null;
+  if (input.addressId && !savedAddress) throw new OrderError('Please select a valid saved delivery address.');
+  const delivery = savedAddress ? { name: savedAddress.recipient, phone: savedAddress.phone, address: savedAddress.address, district: savedAddress.district } : input;
+  const phone = normalizePhone(delivery.phone);
   if (!phone) throw new OrderError('Enter a valid mobile number (e.g. 01712345678)');
 
   const isManual = input.paymentMethod === 'BKASH' || input.paymentMethod === 'NAGAD';
@@ -65,11 +70,11 @@ export async function createOrder(input: CheckoutInput) {
       data: {
         number: orderNumber(),
         accessToken: crypto.randomBytes(32).toString('hex'),
-        name: input.name,
+        name: delivery.name,
         phone,
         email: input.email || null,
-        address: input.address,
-        district: input.district,
+        address: delivery.address,
+        district: delivery.district,
         area: input.area,
         note: input.note || null,
         subtotal,
