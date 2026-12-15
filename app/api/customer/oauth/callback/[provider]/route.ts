@@ -49,6 +49,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
     }
     const where = provider === 'google' ? { googleId: providerId } : { facebookId: providerId };
     let customer = await prisma.customer.findFirst({ where });
+    let accountCreated = false;
     if (!customer) {
       const existing = await prisma.customer.findUnique({ where: { email } });
       if (existing) {
@@ -57,6 +58,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
         customer = await prisma.customer.update({ where: { id: existing.id }, data: { ...(provider === 'google' ? { googleId: providerId } : { facebookId: providerId }), image: image || existing.image } });
       } else {
         customer = await prisma.customer.create({ data: { email, name, image, ...(provider === 'google' ? { googleId: providerId } : { facebookId: providerId }) } });
+        accountCreated = true;
       }
     }
     if (customer.twoFactorEnabled) {
@@ -82,8 +84,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
     await prisma.customerAccountLog.create({
       data: {
         customerId: customer.id,
-        event: 'SIGN_IN',
-        detail: provider === 'google' ? 'Google sign-in' : 'Facebook sign-in',
+        event: accountCreated ? 'ACCOUNT_CREATED' : 'SIGN_IN',
+        detail: accountCreated
+          ? 'Customer account created and activated with verified OAuth'
+          : provider === 'google' ? 'Google sign-in' : 'Facebook sign-in',
         phone: customer.phone,
       },
     });
