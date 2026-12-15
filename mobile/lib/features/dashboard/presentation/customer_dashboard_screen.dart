@@ -10,6 +10,7 @@ class CustomerDashboardScreen extends StatefulWidget {
     required this.apiClient,
     required this.authRepository,
     required this.locale,
+    required this.onLocaleChanged,
     this.guestMode = false,
     super.key,
   });
@@ -17,6 +18,7 @@ class CustomerDashboardScreen extends StatefulWidget {
   final ApiClient apiClient;
   final AuthRepository authRepository;
   final Locale locale;
+  final ValueChanged<Locale> onLocaleChanged;
   final bool guestMode;
 
   @override
@@ -540,17 +542,6 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   );
 
 
-  Widget _shortcut(IconData icon, String label, VoidCallback onTap, {String? subtitle}) => Card(
-    child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14), child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, color: AppTheme.navy, size: 27), const SizedBox(height: 8),
-        Text(label, style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w700)),
-        if (subtitle != null) Text(subtitle, style: const TextStyle(color: AppTheme.navySoft)),
-      ]),
-    )),
-  );
-
   Widget _shop() => Column(children: [
     Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 6), child: Row(children: [
       Expanded(child: TextField(controller: _searchController, textInputAction: TextInputAction.search,
@@ -674,7 +665,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       Text(tr('Settings', 'সেটিংস'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
       const SizedBox(height: 8),
       Card(child: Column(children: [
-        ListTile(leading: const Icon(Icons.language_outlined, color: AppTheme.navy), title: Text(tr('Language', 'ভাষা')), subtitle: Text(_bn ? 'বাংলা' : 'English')),
+        ListTile(leading: const Icon(Icons.language_outlined, color: AppTheme.navy), title: Text(tr('Language', 'ভাষা')), subtitle: Text(_bn ? 'বাংলা' : 'English'), trailing: const Icon(Icons.chevron_right), onTap: () => widget.onLocaleChanged(_bn ? const Locale('en') : const Locale('bn'))),
         const Divider(height: 1),
         ListTile(leading: const Icon(Icons.currency_exchange_outlined, color: AppTheme.navy), title: Text(tr('Country / Currency', 'দেশ / মুদ্রা')), subtitle: const Text('Bangladesh • ৳ BDT')),
         const Divider(height: 1),
