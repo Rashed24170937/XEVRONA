@@ -190,12 +190,13 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                 }
                 setDialogState(() => _saving = true);
                 final imageList = images.text.split('\n').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+                final categoryId = _selectedCategory ?? selectedCategory;
                 final body = <String, dynamic>{
                   'name': name.text.trim(),
                   'price': int.parse(price.text.trim()),
                   'description': description.text.trim(),
                   'images': imageList,
-                  'categoryId': _selectedCategory ?? selectedCategory ?? '',
+                  'categoryId': categoryId?.isNotEmpty == true ? categoryId : null,
                   if (can('canManageInventory')) 'stock': int.parse(stock.text.trim()),
                   if (can('canPublishProducts')) 'active': publish,
                 };
