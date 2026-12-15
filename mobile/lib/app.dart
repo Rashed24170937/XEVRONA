@@ -34,7 +34,7 @@ class _XevronaAppState extends State<XevronaApp> {
     if (!mounted) return;
     setState(() {
       _darkMode = dark == 'true';
-      _fontScale = double.tryParse(scale ?? '')?.clamp(0.9, 1.2) ?? 1.0;
+      _fontScale = double.tryParse(scale ?? '')?.clamp(0.9, 1.2).toDouble() ?? 1.0;
     });
   }
 
