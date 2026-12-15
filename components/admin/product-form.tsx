@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { saveProduct, updateProductInventory, updateProductVisibility } from '@/app/actions/admin';
 
-type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; stock?: number; availabilityLabel?: string; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[] };
+type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; stock?: number; availabilityLabel?: string; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[]; variants?: { color: string; size: string | null; price: number; stock: number; image: string | null }[] };
 type Permissions = { canEdit: boolean; canManageInventory: boolean; canPublish: boolean; canArchive: boolean; canUploadImages: boolean };
 
 export function ProductForm({ p = {}, categories, error, permissions }: { p?: P; categories: { id: string; name: string }[]; error?: string; permissions: Permissions }) {
@@ -60,6 +60,10 @@ export function ProductForm({ p = {}, categories, error, permissions }: { p?: P;
           <textarea id="product-image-urls" className="field" name="images" rows={3} value={images.join('\n')} disabled={!permissions.canUploadImages} onChange={(e) => setImages(e.target.value.split('\n').map((s) => s.trim()).filter(Boolean))} placeholder="https://…/photo.jpg" />
         </div>
         <label className="full"><span className="lbl">Description</span><textarea className="field" name="description" rows={6} defaultValue={p.description || ''} /></label>
+        <label className="full"><span className="lbl">Colour / Size Variants (optional)</span>
+          <textarea className="field" name="variants" rows={6} defaultValue={(p.variants || []).map((v) => [v.color, v.size || '', v.price, v.stock, v.image || ''].join(' | ')).join('\n')} placeholder={'Black | S | 1250 | 20 | https://…/black-s.jpg\nBlack | M | 1250 | 15 | https://…/black-m.jpg\nKhaki | One Size | 1390 | 10 | https://…/khaki.jpg'} />
+          <small className="muted">One variant per line: Colour | Size | Price (৳) | Stock | Image URL (optional). Each colour/size combination can have its own price and stock. Leave blank if this product has no variants.</small>
+        </label>
       </fieldset>
       <div className="full row-end">
         <Link href="/admin/products" className="button button-outline">Back</Link>
