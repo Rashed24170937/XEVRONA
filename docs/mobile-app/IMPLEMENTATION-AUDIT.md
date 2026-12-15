@@ -18,9 +18,9 @@ This is **not a final release approval**. Production API connectivity, physical-
 - Address Book: GPS permission flow, reverse geocoding, multiple saved addresses, editing, deletion, and default selection.
 - Checkout: default-address preselection and Cash on Delivery only. Online payment remains disabled.
 - Customer account: email/password + OTP sign-in, second-factor flow, profile, order history, password update, 2FA settings, account logs, preferences.
-- Staff portal in the same app: Admin and Super Admin email/password + OTP login, separate `xv_staff` session handling, and a role-aware dashboard.
-- Staff backend APIs: authenticated staff profile, dashboard data, and permission-checked product list/create/update/archive/delete/inventory operations.
-- API client: secure cookie storage, independent customer/staff session clearing, and staff logout.
+- Staff portal in the same app: Admin and Super Admin email/password + OTP login, separate `xv_staff` session handling, role-aware dashboard, product management, and order management.
+- Staff backend APIs: authenticated staff profile and dashboard data; permission-checked product list/create/update/archive/delete/inventory operations; staff order listing and order-status/payment/tracking updates.
+- API client: secure cookie storage, independent customer/staff session clearing, staff logout, and authenticated DELETE requests.
 - Android and iOS native project folders and branded app display name.
 
 ## Fixes made during this audit
@@ -34,7 +34,7 @@ This is **not a final release approval**. Production API connectivity, physical-
 
 ## CI verification
 
-Latest observed run: [GitHub Actions run #187](https://github.com/Rashed24170937/XEVRONA/actions/runs/49666084302).
+Latest verified code checks are tracked in [GitHub Actions run #200](https://github.com/Rashed24170937/XEVRONA/actions/runs/49668586288); a newer commit adds safe handling for clearing an optional product category and requires its own full run.
 
 At the time of this audit:
 - Dart format: PASS
