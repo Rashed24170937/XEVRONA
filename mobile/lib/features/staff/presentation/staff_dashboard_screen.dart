@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
+import 'product_management_screen.dart';
 
 class StaffDashboardScreen extends StatefulWidget {
   const StaffDashboardScreen({
@@ -177,6 +178,25 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                             ),
                         ]),
                       )),
+                      if (permissions['canReadProducts'] == true) ...[
+                        const SizedBox(height: 12),
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.inventory_2_outlined, color: AppTheme.navy),
+                            title: Text(tr('Product management', 'পণ্য ব্যবস্থাপনা'),
+                                style: const TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: Text(tr('View, add, edit and manage inventory', 'পণ্য দেখা, যোগ, সম্পাদনা ও স্টক ব্যবস্থাপনা')),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => ProductManagementScreen(
+                                apiClient: widget.apiClient,
+                                locale: widget.locale,
+                                permissions: permissions,
+                              ),
+                            )),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       Text(tr('Recent orders', 'সাম্প্রতিক অর্ডার'),
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
