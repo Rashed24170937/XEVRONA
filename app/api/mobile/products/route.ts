@@ -7,6 +7,9 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const q = (url.searchParams.get('q') || '').trim().slice(0, 100);
   const category = (url.searchParams.get('category') || '').trim().slice(0, 80);
+  const requestedPage = Number.parseInt(url.searchParams.get('page') || '1', 10);
+  const page = Number.isFinite(requestedPage) ? Math.max(1, Math.min(requestedPage, 10000)) : 1;
+  const pageSize = 100;
 
   try {
     const products = await prisma.product.findMany({
@@ -22,11 +25,12 @@ export async function GET(req: Request) {
         category: { select: { name: true, slug: true } },
         variants: { select: { id: true, color: true, size: true, price: true, stock: true, image: true }, orderBy: [{ color: 'asc' }, { size: 'asc' }] },
       },
-      orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
-      take: 100,
+      orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     });
 
-    return NextResponse.json({ products, currency: 'BDT' }, {
+    return NextResponse.json({ products, currency: 'BDT', page, pageSize, hasMore: products.length === pageSize }, {
       headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' },
     });
   } catch (error) {
