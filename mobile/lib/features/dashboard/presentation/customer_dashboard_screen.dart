@@ -357,7 +357,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
                 if (savedAddresses.isNotEmpty) ...[
                   DropdownButtonFormField<String>(
-                    value: selectedAddressId,
+                    initialValue: selectedAddressId,
                     isExpanded: true,
                     decoration: InputDecoration(labelText: tr('Saved delivery address', 'সংরক্ষিত ডেলিভারি ঠিকানা'), border: const OutlineInputBorder()),
                     items: savedAddresses.map((item) => DropdownMenuItem<String>(
@@ -471,6 +471,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   Future<bool> _ensureSignedIn() async {
     if (!_isGuest) { return true; }
+    if (!mounted) { return false; }
     final signedIn = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(builder: (_) => SignInScreen(repository: widget.authRepository)),
     );
