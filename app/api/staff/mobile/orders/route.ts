@@ -17,12 +17,10 @@ const orderStatus = z.enum([
   'CANCELLED',
   'RETURNED',
 ]);
-const paymentStatus = z.enum(['UNPAID', 'PAID', 'FAILED', 'REFUNDED']);
 
 const updateSchema = z.object({
   id: z.string().trim().min(1).max(128),
   status: orderStatus.optional(),
-  paymentStatus: paymentStatus.optional(),
   courier: z.string().trim().max(80).optional(),
   trackingCode: z.string().trim().max(120).optional(),
   adminNote: z.string().trim().max(2000).optional(),
@@ -99,7 +97,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: 'Check the order details and try again.' }, { status: 400 });
   }
 
-  const { id, status, paymentStatus: requestedPayment, courier, trackingCode, adminNote } = parsed.data;
+  const { id, status, courier, trackingCode, adminNote } = parsed.data;
   const existing = await prisma.order.findUnique({ where: { id } });
   if (!existing) {
     return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
@@ -109,13 +107,10 @@ export async function PATCH(request: Request) {
     if (status) {
       await setOrderStatus(id, status);
     }
-    const paymentStatus = status === 'DELIVERED' && existing.paymentMethod === 'COD'
-      ? 'PAID'
-      : requestedPayment;
     const updated = await prisma.order.update({
       where: { id },
       data: {
-        ...(paymentStatus ? { paymentStatus } : {}),
+        ...(status === 'DELIVERED' && existing.paymentMethod === 'COD' ? { paymentStatus: 'PAID' } : {}),
         ...(courier !== undefined ? { courier: courier || null } : {}),
         ...(trackingCode !== undefined ? { trackingCode: trackingCode || null } : {}),
         ...(adminNote !== undefined ? { adminNote: adminNote || null } : {}),
