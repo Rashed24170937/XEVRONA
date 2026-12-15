@@ -991,6 +991,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   onLocaleChanged: widget.onLocaleChanged,
                   onDarkModeChanged: widget.onDarkModeChanged,
                   onFontScaleChanged: widget.onFontScaleChanged,
+                  phone: _profileValue('phone'),
+                  xevronaId: _profileValue('xevronaId').isNotEmpty
+                      ? _profileValue('xevronaId')
+                      : _profileValue('customerNumber'),
                 ),
               )),
             ),
