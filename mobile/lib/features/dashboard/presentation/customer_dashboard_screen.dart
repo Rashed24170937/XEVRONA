@@ -245,7 +245,6 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     }
     if (_profile == null) { return; }
     final name = TextEditingController(text: _profileValue('name'));
-    final phone = TextEditingController(text: _profileValue('phone'));
     final address = TextEditingController(text: _profileValue('shippingAddress'));
     final city = TextEditingController(text: _profileValue('shippingCity'));
     final postal = TextEditingController(text: _profileValue('shippingPostalCode'));
@@ -263,7 +262,6 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 _field(name, tr('Full name', 'পূর্ণ নাম'), required: true),
-                _field(phone, tr('Phone number', 'ফোন নম্বর')),
                 _field(address, tr('Delivery address', 'ডেলিভারি ঠিকানা'), maxLines: 2),
                 _field(city, tr('City', 'শহর')),
                 _field(postal, tr('Postal code', 'পোস্টাল কোড')),
@@ -286,7 +284,6 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       try {
         await widget.apiClient.patch('/api/customer/profile', body: {
           'name': name.text.trim(),
-          'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
           'shippingAddress': address.text.trim().isEmpty ? null : address.text.trim(),
           'shippingCity': city.text.trim().isEmpty ? null : city.text.trim(),
           'shippingPostalCode': postal.text.trim().isEmpty ? null : postal.text.trim(),
@@ -302,7 +299,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         if (mounted) { setState(() => _busy = false); }
       }
     }
-    name.dispose(); phone.dispose(); address.dispose(); city.dispose(); postal.dispose(); country.dispose(); dob.dispose();
+    name.dispose(); address.dispose(); city.dispose(); postal.dispose(); country.dispose(); dob.dispose();
   }
 
   Widget _field(TextEditingController controller, String label, {bool required = false, int maxLines = 1, ValueChanged<String>? onChanged}) =>
@@ -987,6 +984,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => SettingsScreen(
                   locale: widget.locale,
+                  apiClient: widget.apiClient,
                   isDarkMode: widget.isDarkMode,
                   fontScale: widget.fontScale,
                   onLocaleChanged: widget.onLocaleChanged,
