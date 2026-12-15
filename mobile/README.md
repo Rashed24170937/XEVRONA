@@ -49,14 +49,14 @@ Only a public API origin belongs in this setting. Never embed database URLs, AUT
 - Persistent cart with quantity limits and direct quantity editing.
 - Address Book with GPS autofill, reverse geocoding, add/edit/delete, and default-address selection.
 - Checkout uses the selected default address when available and currently places Cash on Delivery orders only.
-- Customer email OTP/password sign-in, second-factor verification, customer profile, order history, and account settings.
+- Customer email OTP/password sign-in, second-factor verification, verified email-change flow, customer profile, order history, and account settings.
 - Admin and Super Admin email/password + OTP sign-in in the same app, with a separate staff session and a permission-aware dashboard.
 - Staff dashboard, permission-checked product management, and order management (status, COD payment state, courier, tracking code and internal notes) are available in the app.
 
 ### Not yet complete
 
 - Staff product and order management are implemented in the mobile UI and call authenticated staff APIs. Product actions are checked against server-side granular permissions.
-- Customer phone-number sign-in/change, email-change UI, Google/Facebook OAuth, profile-photo upload, push notifications, and visual search are not implemented in the mobile UI. Product image upload from the mobile app is also not yet implemented; current product API accepts existing image URLs/paths only.
+- Customer phone-number sign-in/change, native Google/Facebook OAuth handoff, profile-photo upload UI, push notifications, and visual search are not implemented in the mobile UI. Phone OTP requires an SMS provider integration and credentials; OAuth requires a native app callback/deep-link flow before it can safely create the app session. Product image upload from the mobile app is also not yet implemented; current product API accepts existing image URLs/paths only.
 - Seller features are not exposed because the current backend has no Seller role or Seller domain model.
 - Online payment is intentionally disabled; COD is the only payment method shown in the app.
 - The app's API routes added in this feature branch are not live on `xevrona.shop` until this branch's backend changes are deployed. Do not treat a CI build as proof of production API connectivity.
