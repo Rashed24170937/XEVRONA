@@ -337,13 +337,83 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _openFaq() {
-    _push('FAQ', [
-      ExpansionTile(title: Text(tr('How do I place an order?', 'কীভাবে অর্ডার করব?')),
-        children: [Padding(padding: const EdgeInsets.all(16), child: Text(tr('Choose a product, add it to your cart, select a delivery address and place your order.', 'পণ্য কার্টে যোগ করে ডেলিভারি ঠিকানা নির্বাচন করে অর্ডার দিন।')))]),
-      ExpansionTile(title: Text(tr('How can I manage addresses?', 'ঠিকানা কীভাবে পরিচালনা করব?')),
-        children: [Padding(padding: const EdgeInsets.all(16), child: Text(tr('Open your profile and choose Address Book.', 'প্রোফাইল থেকে Address Book খুলুন।')))]),
-      ExpansionTile(title: Text(tr('How do I check updates?', 'আপডেট কীভাবে দেখব?')),
-        children: [Padding(padding: const EdgeInsets.all(16), child: Text(tr('Open Settings → About → Check for Updates.', 'Settings → About → Check for Updates খুলুন।')))]),
+    final items = <({String en, String bn, String answerEn, String answerBn})>[
+      (
+        en: 'How do I place an order?',
+        bn: 'কীভাবে অর্ডার করব?',
+        answerEn: 'Choose a product, select any available variant, add it to your cart, choose a delivery address and place your order.',
+        answerBn: 'পণ্য নির্বাচন করুন, প্রয়োজন হলে ভ্যারিয়েন্ট বাছাই করুন, কার্টে যোগ করুন, ডেলিভারি ঠিকানা নির্বাচন করে অর্ডার দিন।',
+      ),
+      (
+        en: 'How can I pay for my order?',
+        bn: 'অর্ডারের মূল্য কীভাবে দেব?',
+        answerEn: 'Cash on Delivery is available when offered at checkout. Other online payment methods will appear only when enabled for your account and region.',
+        answerBn: 'Checkout-এ Cash on Delivery দেখালে সেটি ব্যবহার করতে পারবেন। অনলাইন পেমেন্ট চালু হলে আপনার অ্যাকাউন্ট ও অঞ্চলের জন্য উপলভ্য পদ্ধতি দেখানো হবে।',
+      ),
+      (
+        en: 'How do I manage delivery addresses?',
+        bn: 'ডেলিভারি ঠিকানা কীভাবে পরিচালনা করব?',
+        answerEn: 'Open your profile and choose Address Book. You can add, edit or remove saved addresses and select a default address for checkout.',
+        answerBn: 'প্রোফাইল থেকে Address Book খুলুন। সেখানে ঠিকানা যোগ, সম্পাদনা বা মুছে ফেলতে পারবেন এবং Checkout-এর জন্য Default address নির্বাচন করতে পারবেন।',
+      ),
+      (
+        en: 'Where can I track my orders?',
+        bn: 'অর্ডারের অবস্থা কোথায় দেখব?',
+        answerEn: 'Open your profile and go to Orders to review the orders associated with your account.',
+        answerBn: 'প্রোফাইল থেকে Orders খুললে আপনার অ্যাকাউন্টের অর্ডারগুলো দেখতে পারবেন।',
+      ),
+      (
+        en: 'What is my XEVRONA ID?',
+        bn: 'আমার XEVRONA ID কী?',
+        answerEn: 'Your XEVRONA ID is a unique customer identity assigned by the platform when your account is created.',
+        answerBn: 'XEVRONA ID হলো আপনার ইউনিক কাস্টমার পরিচয়, যা অ্যাকাউন্ট তৈরি হলে প্ল্যাটফর্ম থেকে বরাদ্দ করা হয়।',
+      ),
+      (
+        en: 'Where can I review account activity?',
+        bn: 'অ্যাকাউন্টের কার্যকলাপ কোথায় দেখব?',
+        answerEn: 'Open Settings → Account & Security → Account Logs to review available sign-in and account activity records.',
+        answerBn: 'Settings → Account & Security → Account Logs থেকে লগইন ও অ্যাকাউন্ট কার্যকলাপের রেকর্ড দেখতে পারবেন।',
+      ),
+      (
+        en: 'How do I change the app language or appearance?',
+        bn: 'অ্যাপের ভাষা বা চেহারা কীভাবে বদলাব?',
+        answerEn: 'Open Settings to change English/Bengali, Dark Mode and Font Size. Your display preferences are saved on this device.',
+        answerBn: 'Settings থেকে English/Bengali, Dark Mode এবং Font Size পরিবর্তন করুন। আপনার ডিসপ্লে পছন্দ এই ডিভাইসে সংরক্ষিত থাকে।',
+      ),
+      (
+        en: 'How do I check for app updates?',
+        bn: 'অ্যাপের আপডেট কীভাবে দেখব?',
+        answerEn: 'Open Settings → About → Check for Updates. Available public Android releases can be downloaded from XEVRONA GitHub Releases.',
+        answerBn: 'Settings → About → Check for Updates খুলুন। প্রকাশিত Android আপডেট XEVRONA GitHub Releases থেকে ডাউনলোড করা যাবে।',
+      ),
+      (
+        en: 'Can I delete my account from the app?',
+        bn: 'অ্যাপ থেকে কি অ্যাকাউন্ট মুছতে পারব?',
+        answerEn: 'Account deletion is not enabled yet. It will require identity re-verification and a review of order-record retention requirements.',
+        answerBn: 'অ্যাকাউন্ট মুছে ফেলার সুবিধা এখনো চালু হয়নি। চালু করতে পরিচয় পুনরায় যাচাই এবং অর্ডার রেকর্ড সংরক্ষণের নিয়ম পর্যালোচনা প্রয়োজন।',
+      ),
+      (
+        en: 'How can I contact XEVRONA?',
+        bn: 'XEVRONA-এর সাথে যোগাযোগ করব কীভাবে?',
+        answerEn: 'Use Settings → Feedback to open your email app and send feedback to the support address.',
+        answerBn: 'Settings → Feedback থেকে ইমেইল অ্যাপ খুলে Support ঠিকানায় মতামত পাঠাতে পারবেন।',
+      ),
+    ];
+
+    _push(tr('FAQ', 'সাধারণ জিজ্ঞাসা'), [
+      for (final item in items)
+        ExpansionTile(
+          title: Text(tr(item.en, item.bn)),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(tr(item.answerEn, item.answerBn)),
+              ),
+            ),
+          ],
+        ),
     ]);
   }
 
