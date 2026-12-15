@@ -25,6 +25,26 @@ void main() {
         )).thenAnswer((_) async {});
   });
 
+  test('requests password sign-in and the required email verification code', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/customer/password-login');
+      expect(jsonDecode(request.body), {
+        'email': 'buyer@example.com',
+        'password': 'sample-passphrase',
+      });
+      return http.Response('{"ok":true,"email":"buyer@example.com"}', 200);
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    await AuthRepository(api).requestPasswordLogin(
+      email: ' buyer@example.com ',
+      password: 'sample-passphrase',
+    );
+
+    api.close();
+  });
+
   test('requests an email OTP using the website API contract', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
