@@ -15,7 +15,9 @@ Map<String, dynamic>? selectDefaultCheckoutAddress(
   Iterable<Map<String, dynamic>> addresses,
 ) {
   for (final address in addresses) {
-    if (address['isDefault'] == true) {\n      return address;\n    }
+    if (address['isDefault'] == true) {
+      return address;
+    }
   }
   return null;
 }
@@ -25,9 +27,13 @@ Map<String, dynamic>? findCheckoutAddressById(
   Iterable<Map<String, dynamic>> addresses,
   String? addressId,
 ) {
-  if (addressId == null || addressId.isEmpty) {\n    return null;\n  }
+  if (addressId == null || addressId.isEmpty) {
+    return null;
+  }
   for (final address in addresses) {
-    if (address['id']?.toString() == addressId) {\n      return address;\n    }
+    if (address['id']?.toString() == addressId) {
+      return address;
+    }
   }
   return null;
 }
