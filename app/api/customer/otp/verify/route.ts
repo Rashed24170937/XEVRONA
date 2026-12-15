@@ -91,5 +91,13 @@ export async function POST(req: Request) {
 
   jar.delete('xv_customer_2fa');
   await createCustomerSession(customer.id);
+  await prisma.customerAccountLog.create({
+    data: {
+      customerId: customer.id,
+      event: 'SIGN_IN',
+      detail: 'Email OTP sign-in',
+      phone: customer.phone,
+    },
+  });
   return NextResponse.json({ ok: true, redirect: '/' });
 }
