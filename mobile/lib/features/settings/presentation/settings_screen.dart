@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import 'app_update_screen.dart';
 
@@ -13,6 +14,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onLocaleChanged,
     required this.onDarkModeChanged,
     required this.onFontScaleChanged,
+    required this.apiClient,
     this.phone = '',
     this.xevronaId = '',
     super.key,
@@ -24,6 +26,7 @@ class SettingsScreen extends StatefulWidget {
   final ValueChanged<Locale> onLocaleChanged;
   final ValueChanged<bool> onDarkModeChanged;
   final ValueChanged<double> onFontScaleChanged;
+  final ApiClient apiClient;
   final String phone;
   final String xevronaId;
 
@@ -132,27 +135,79 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       const SizedBox(height: 12),
       Text(tr(
-        'New customer IDs are intended to be assigned automatically when an account is activated, starting from 271200. The secure server-side ID service is not connected yet, so no ID is generated or displayed as confirmed here.',
-        'নতুন কাস্টমার অ্যাকাউন্ট অ্যাক্টিভ হলে 271200 থেকে ধারাবাহিকভাবে আইডি তৈরি হবে। সার্ভার-সাইড নিরাপদ আইডি ব্যবস্থা এখনো যুক্ত হয়নি, তাই এখানে কোনো আইডি তৈরি বা নিশ্চিত দেখানো হচ্ছে না।',
+        'Your customer ID is assigned securely by XEVRONA when your account is created. New IDs start from 271200.',
+        'আপনার অ্যাকাউন্ট তৈরি হলে XEVRONA সার্ভার নিরাপদভাবে কাস্টমার আইডি বরাদ্দ করে। নতুন আইডি 271200 থেকে শুরু।',
       )),
     ]);
   }
 
   void _openAccountLogs() {
-    _push(tr('Account Logs', 'অ্যাকাউন্ট লগ'), [
-      ListTile(
-        leading: const Icon(Icons.phone_outlined),
-        title: Text(tr('Linked phone', 'সংযুক্ত ফোন')),
-        subtitle: Text(widget.phone.isEmpty ? tr('Not available', 'তথ্য নেই') : widget.phone),
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: Text(tr('Account Logs', 'অ্যাকাউন্ট লগ'))),
+        body: FutureBuilder<Map<String, dynamic>>(
+          future: widget.apiClient.get('/api/customer/account-logs'),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(tr('Could not load account activity. Please try again.',
+                    'অ্যাকাউন্ট কার্যকলাপ লোড করা যায়নি। আবার চেষ্টা করুন।')),
+                ),
+              );
+            }
+            final data = snapshot.data ?? <String, dynamic>{};
+            final phone = (data['phone'] ?? '').toString();
+            final raw = data['logs'];
+            final logs = raw is List
+                ? raw.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+                : <Map<String, dynamic>>[];
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.phone_outlined),
+                  title: Text(tr('Linked phone', 'সংযুক্ত ফোন')),
+                  subtitle: Text(phone.isEmpty ? tr('Not linked', 'যুক্ত নেই') : phone),
+                ),
+                const Divider(),
+                if (logs.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(tr('No account activity has been recorded yet.',
+                      'এখনো কোনো অ্যাকাউন্ট কার্যকলাপ রেকর্ড হয়নি।')),
+                  )
+                else
+                  ...logs.map((log) {
+                    final event = (log['event'] ?? '').toString();
+                    final detail = (log['detail'] ?? event).toString();
+                    final loggedPhone = (log['phone'] ?? '').toString();
+                    final created = DateTime.tryParse((log['createdAt'] ?? '').toString())?.toLocal();
+                    final when = created == null ? '' :
+                      '\${created.year.toString().padLeft(4, '0')}-\${created.month.toString().padLeft(2, '0')}-\${created.day.toString().padLeft(2, '0')} \${created.hour.toString().padLeft(2, '0')}:\${created.minute.toString().padLeft(2, '0')}';
+                    return ListTile(
+                      leading: Icon(event == 'SIGN_IN' ? Icons.login : Icons.manage_accounts_outlined),
+                      title: Text(detail),
+                      subtitle: Text([
+                        if (when.isNotEmpty) when,
+                        if (loggedPhone.isNotEmpty) '\${tr('Phone', 'ফোন')}: $loggedPhone',
+                      ].join(' • ')),
+                    );
+                  }),
+                const SizedBox(height: 12),
+                Text(tr('For your security, passwords and OTP codes are never stored in account logs.',
+                  'আপনার নিরাপত্তার জন্য পাসওয়ার্ড ও OTP অ্যাকাউন্ট লগে সংরক্ষণ করা হয় না।')),
+              ],
+            );
+          },
+        ),
       ),
-      const SizedBox(height: 8),
-      Text(tr(
-        'Verified sign-in history and account-change logs will appear here after the account audit-log service is connected. Passwords and OTP codes will never be shown in logs.',
-        'অ্যাকাউন্ট অডিট-লগ ব্যবস্থা যুক্ত হলে যাচাইকৃত লগইন ও অ্যাকাউন্ট পরিবর্তনের ইতিহাস এখানে দেখা যাবে। পাসওয়ার্ড ও OTP কখনো লগে দেখানো হবে না।',
-      )),
-    ]);
+    ));
   }
-
   void _openDeleteAccount() {
     _push(tr('Delete Account', 'অ্যাকাউন্ট মুছুন'), [
       const Icon(Icons.warning_amber_rounded, size: 46, color: Colors.deepOrange),
