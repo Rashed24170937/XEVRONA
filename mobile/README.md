@@ -51,12 +51,12 @@ Only a public API origin belongs in this setting. Never embed database URLs, AUT
 - Checkout uses the selected default address when available and currently places Cash on Delivery orders only.
 - Customer email OTP/password sign-in, second-factor verification, customer profile, order history, and account settings.
 - Admin and Super Admin email/password + OTP sign-in in the same app, with a separate staff session and a permission-aware dashboard.
-- Staff profile and dashboard APIs, plus a permission-checked staff product API, are present in this branch.
+- Staff dashboard, permission-checked product management, and order management (status, COD payment state, courier, tracking code and internal notes) are available in the app.
 
 ### Not yet complete
 
-- The mobile staff product-management screens and staff order-management screens are not wired to the new staff APIs yet.
-- Customer phone-number sign-in/change, email-change UI, Google/Facebook OAuth, profile-photo upload, push notifications, and visual search are not implemented in the mobile UI.
+- Staff product and order management are implemented in the mobile UI and call authenticated staff APIs. Product actions are checked against server-side granular permissions.
+- Customer phone-number sign-in/change, email-change UI, Google/Facebook OAuth, profile-photo upload, push notifications, and visual search are not implemented in the mobile UI. Product image upload from the mobile app is also not yet implemented; current product API accepts existing image URLs/paths only.
 - Seller features are not exposed because the current backend has no Seller role or Seller domain model.
 - Online payment is intentionally disabled; COD is the only payment method shown in the app.
 - The app's API routes added in this feature branch are not live on `xevrona.shop` until this branch's backend changes are deployed. Do not treat a CI build as proof of production API connectivity.
