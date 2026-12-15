@@ -150,6 +150,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) {
+          final navigator = Navigator.of(dialogContext);
+          final messenger = ScaffoldMessenger.of(this.context);
           var saving = false;
           String? error;
           return StatefulBuilder(
@@ -205,15 +207,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setDialogState(() => error = tr('Passwords do not match.', 'পাসওয়ার্ড মিলছে না।'));
                       return;
                     }
-                    final messenger = ScaffoldMessenger.of(this.context);
                     setDialogState(() { saving = true; error = null; });
                     try {
                       await widget.apiClient.post('/api/customer/password', body: {
                         'current': current.text,
                         'next': next.text,
                       });
-                      if (!mounted || !dialogContext.mounted) return;
-                      Navigator.pop(dialogContext);
+                      if (!navigator.mounted || !mounted) return;
+                      navigator.pop();
                       if (messenger.mounted) {
                         messenger.showSnackBar(
                           SnackBar(content: Text(tr('Password updated successfully.', 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।'))),
@@ -283,6 +284,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) {
+          final navigator = Navigator.of(dialogContext);
+          final messenger = ScaffoldMessenger.of(this.context);
           var saving = false;
           String? error;
           return StatefulBuilder(
@@ -315,8 +318,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setDialogState(() => error = tr('Enter the 6-digit code.', '৬ সংখ্যার কোড দিন।'));
                       return;
                     }
-                    final messenger = ScaffoldMessenger.of(this.context);
-                    final navigator = Navigator.of(dialogContext);
                     setDialogState(() { saving = true; error = null; });
                     try {
                       final result = await widget.apiClient.post(
