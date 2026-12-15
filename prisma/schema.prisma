@@ -88,13 +88,13 @@ model CustomerAddress {
   id          String   @id @default(cuid())
   customerId  String
   customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  label       String   @default('Home')
+  label       String   @default("Home")
   recipient   String
   phone       String
   address     String
   district    String
   postalCode  String?
-  country     String   @default('Bangladesh')
+  country     String   @default("Bangladesh")
   latitude    Float?
   longitude   Float?
   isDefault   Boolean  @default(false)
