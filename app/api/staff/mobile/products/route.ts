@@ -29,7 +29,7 @@ const productSchema = z.object({
   featured: z.boolean().optional(),
   active: z.boolean().optional(),
   categoryId: z.string().trim().min(1).nullable().optional(),
-  images: z.array(imageSchema).max(8).default([]),
+  images: z.array(imageSchema).max(8).optional(),
   variants: z.array(variantSchema).max(100).optional(),
 });
 
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
           featured: input.featured ?? false,
           active: input.active === true,
           categoryId: input.categoryId || null,
-          images: input.images,
+          images: input.images ?? [],
         },
       });
       if (input.variants?.length) {
@@ -188,16 +188,16 @@ export async function PATCH(request: Request) {
         where: { id },
         data: {
           name: input.name,
-          description: input.description || null,
+          description: input.description === undefined ? existing.description : input.description || null,
           price: input.price,
-          comparePrice: input.comparePrice ?? null,
+          comparePrice: input.comparePrice === undefined ? existing.comparePrice : input.comparePrice,
           stock: canInventory ? input.stock ?? existing.stock : existing.stock,
-          availabilityLabel: input.availabilityLabel || 'Available',
-          badge: input.badge || null,
+          availabilityLabel: input.availabilityLabel ?? existing.availabilityLabel,
+          badge: input.badge === undefined ? existing.badge : input.badge || null,
           featured: input.featured ?? existing.featured,
           active: input.active ?? existing.active,
           categoryId: input.categoryId === undefined ? existing.categoryId : input.categoryId,
-          images: input.images,
+          images: input.images ?? existing.images,
         },
       });
       if (input.variants !== undefined) {
