@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
@@ -21,6 +23,7 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
   List<Map<String, dynamic>> _addresses = [];
   bool _loading = true;
   bool _saving = false;
+  bool _gettingLocation = false;
   String? _error;
 
   bool get _bn => widget.locale.languageCode == 'bn';
@@ -57,6 +60,67 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
 
+  Future<void> _useCurrentLocation({
+    required TextEditingController address,
+    required TextEditingController district,
+    required TextEditingController country,
+    required void Function(void Function()) updateDialog,
+  }) async {
+    if (_gettingLocation) return;
+    updateDialog(() => _gettingLocation = true);
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        throw Exception(tr('Turn on Location Services and try again.', 'লোকেশন সার্ভিস চালু করে আবার চেষ্টা করুন।'));
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied) {
+        throw Exception(tr('Location permission was denied. Allow location access in your phone settings.', 'লোকেশন অনুমতি দেওয়া হয়নি। ফোনের Settings থেকে অনুমতি দিন।'));
+      }
+      if (permission == LocationPermission.deniedForever) {
+        throw Exception(tr('Location permission is blocked. Enable it in your phone settings.', 'লোকেশন অনুমতি ব্লক করা আছে। ফোনের Settings থেকে চালু করুন।'));
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 25),
+        ),
+      );
+      final placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
+      if (placemarks.isEmpty) {
+        throw Exception(tr('Could not find a street address for this location.', 'এই লোকেশনের ঠিকানা পাওয়া যায়নি।'));
+      }
+      final place = placemarks.first;
+      final addressParts = <String?>[
+        place.street,
+        place.subLocality,
+        place.locality,
+      ].where((part) => part != null && part.trim().isNotEmpty).map((part) => part!.trim()).toSet().toList();
+      final districtValue = (place.subAdministrativeArea?.trim().isNotEmpty == true
+          ? place.subAdministrativeArea
+          : place.administrativeArea) ?? '';
+      if (addressParts.isEmpty && districtValue.trim().isEmpty) {
+        throw Exception(tr('The location was found, but its address details are unavailable.', 'লোকেশন পাওয়া গেছে, কিন্তু ঠিকানার তথ্য পাওয়া যায়নি।'));
+      }
+      updateDialog(() {
+        if (addressParts.isNotEmpty) address.text = addressParts.join(', ');
+        if (districtValue.trim().isNotEmpty) district.text = districtValue.trim();
+        if ((place.country ?? '').trim().isNotEmpty) country.text = place.country!.trim();
+      });
+      if (mounted) _message(tr('Current location added. Review and complete the address before saving.', 'বর্তমান লোকেশন যোগ হয়েছে। সংরক্ষণের আগে ঠিকানা দেখে প্রয়োজনীয় তথ্য পূরণ করুন।'));
+    } catch (error) {
+      if (mounted) {
+        final message = error.toString().replaceFirst('Exception: ', '');
+        _message(message);
+      }
+    } finally {
+      updateDialog(() => _gettingLocation = false);
+    }
+  }
+
   Future<void> _editAddress([Map<String, dynamic>? existing]) async {
     if (_addresses.length >= 20 && existing == null) {
       _message(tr('You can save up to 20 addresses.', 'সর্বোচ্চ ২০টি ঠিকানা সংরক্ষণ করা যাবে।'));
@@ -83,6 +147,24 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
               key: formKey,
               child: SingleChildScrollView(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _gettingLocation ? null : () => _useCurrentLocation(
+                        address: address,
+                        district: district,
+                        country: country,
+                        updateDialog: setDialogState,
+                      ),
+                      icon: _gettingLocation
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.my_location),
+                      label: Text(_gettingLocation
+                          ? tr('Finding your location…', 'লোকেশন খোঁজা হচ্ছে…')
+                          : tr('Use current location', 'বর্তমান লোকেশন ব্যবহার করুন')),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   _field(label, tr('Address label (Home / Work)', 'ঠিকানার নাম (বাসা / অফিস)')),
                   _field(recipient, tr('Recipient name', 'প্রাপকের নাম')),
                   _field(phone, tr('Phone number', 'ফোন নম্বর'), keyboard: TextInputType.phone),
