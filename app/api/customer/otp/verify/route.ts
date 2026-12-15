@@ -49,6 +49,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Code expired. Request a new one.' }, { status: 401 });
   }
 
+  const existingCustomer = await prisma.customer.findUnique({
+    where: { email },
+    select: { id: true },
+  });
   const customer = await prisma.customer.upsert({
     where: { email },
     create: { email, name: parsed.data.name || email.split('@')[0] },
@@ -94,8 +98,8 @@ export async function POST(req: Request) {
   await prisma.customerAccountLog.create({
     data: {
       customerId: customer.id,
-      event: 'SIGN_IN',
-      detail: 'Email OTP sign-in',
+      event: existingCustomer ? 'SIGN_IN' : 'ACCOUNT_CREATED',
+      detail: existingCustomer ? 'Email OTP sign-in' : 'Customer account created and activated by email OTP',
       phone: customer.phone,
     },
   });
