@@ -50,11 +50,29 @@ export async function saveProduct(fd: FormData) {
   if (data.name.length < 2) redirect(`${back}?error=${encodeURIComponent('Enter a product name')}`);
   if (data.price < 1) redirect(`${back}?error=${encodeURIComponent('Price must be greater than 0')}`);
 
+  const variantLines = fd.has('variants') ? str(fd, 'variants').split('\n').map((line) => line.trim()).filter(Boolean) : undefined;
+  const variants = variantLines?.map((line) => {
+    const [colorRaw, sizeRaw, priceRaw, stockRaw, imageRaw] = line.split('|').map((part) => part.trim());
+    const price = Number(priceRaw);
+    const stock = Number(stockRaw);
+    const image = imageRaw || null;
+    if (!colorRaw || colorRaw.length > 40 || !Number.isInteger(price) || price < 1 || !Number.isInteger(stock) || stock < 0 || (image && !/^(https?:\\/\\/|\\/)/.test(image))) {
+      redirect(back + '?error=' + encodeURIComponent('Invalid variant. Use Colour | Size | Price | Stock | Image URL'));
+    }
+    return { color: colorRaw, size: sizeRaw || null, price, stock, image };
+  });
   if (id && existing) {
-    await prisma.product.update({ where: { id }, data });
+    await prisma.$transaction(async (tx) => {
+      await tx.product.update({ where: { id }, data });
+      if (variants) {
+        await tx.productVariant.deleteMany({ where: { productId: id } });
+        if (variants.length) await tx.productVariant.createMany({ data: variants.map((variant) => ({ ...variant, productId: id })) });
+      }
+    });
     await audit(staff.email, 'Product updated', data.name);
   } else {
-    await prisma.product.create({ data: { ...data, slug: `${slugify(data.name)}-${shortId()}` } });
+    const created = await prisma.product.create({ data: { ...data, slug: slugify(data.name) + '-' + shortId() } });
+    if (variants?.length) await prisma.productVariant.createMany({ data: variants.map((variant) => ({ ...variant, productId: created.id })) });
     await audit(staff.email, 'New Product', data.name);
   }
   revalidatePath('/', 'layout');
