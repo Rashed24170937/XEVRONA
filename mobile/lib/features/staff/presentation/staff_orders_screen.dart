@@ -27,12 +27,6 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
     'CANCELLED': 'Cancelled',
     'RETURNED': 'Returned',
   };
-  static const _payments = <String, String>{
-    'UNPAID': 'Unpaid',
-    'PAID': 'Paid',
-    'FAILED': 'Failed',
-    'REFUNDED': 'Refunded',
-  };
 
   final _search = TextEditingController();
   List<Map<String, dynamic>> _orders = [];
@@ -106,7 +100,6 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
 
   Future<void> _editOrder(Map<String, dynamic> order) async {
     String status = order['status']?.toString() ?? 'PENDING';
-    String payment = order['paymentStatus']?.toString() ?? 'UNPAID';
     final courier = TextEditingController(text: order['courier']?.toString() ?? '');
     final tracking = TextEditingController(text: order['trackingCode']?.toString() ?? '');
     final note = TextEditingController(text: order['adminNote']?.toString() ?? '');
@@ -148,16 +141,7 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
                   onChanged: (v) => setDialogState(() => status = v ?? status),
                 ),
                 const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: payment,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: tr('Payment status', 'পেমেন্ট অবস্থা')),
-                  items: _payments.entries.map((e) => DropdownMenuItem(
-                    value: e.key,
-                    child: Text(_bn ? const {'UNPAID':'বাকি','PAID':'পরিশোধিত','FAILED':'ব্যর্থ','REFUNDED':'ফেরত'}[e.key]! : e.value),
-                  )).toList(),
-                  onChanged: (v) => setDialogState(() => payment = v ?? payment),
-                ),
+                Text('${tr('Payment status', 'পেমেন্ট অবস্থা')}: ${order['paymentStatus'] ?? 'UNPAID'}'),
                 const SizedBox(height: 10),
                 TextField(controller: courier, decoration: InputDecoration(labelText: tr('Courier', 'কুরিয়ার'))),
                 TextField(controller: tracking, decoration: InputDecoration(labelText: tr('Tracking code', 'ট্র্যাকিং কোড'))),
@@ -180,7 +164,6 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
                   await widget.apiClient.patch('/api/staff/mobile/orders', body: {
                     'id': order['id'],
                     'status': status,
-                    'paymentStatus': payment,
                     'courier': courier.text.trim(),
                     'trackingCode': tracking.text.trim(),
                     'adminNote': note.text.trim(),
