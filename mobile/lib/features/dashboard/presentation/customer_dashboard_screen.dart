@@ -425,6 +425,79 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       _persistCart();
     }
   }
+
+  Future<void> _editCartQuantity(String key) async {
+    final current = _cart[key];
+    if (current == null) return;
+    final product = _knownProducts[key.split('::').first] ?? {};
+    final variantId = _cartVariantIds[key];
+    final raw = product['variants'];
+    Map? variant;
+    if (variantId != null && raw is List) {
+      for (final item in raw.whereType<Map>()) {
+        if (item['id']?.toString() == variantId) variant = item;
+      }
+    }
+    final stock = variant == null
+        ? _number(product['stock'])
+        : _number(variant['stock']);
+    final controller = TextEditingController(text: current.toString());
+    String? error;
+    final quantity = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(tr('Edit quantity', 'পরিমাণ পরিবর্তন')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: controller,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                maxLength: 3,
+                decoration: InputDecoration(
+                  labelText: tr('Quantity (1–100)', 'পরিমাণ (১–১০০)'),
+                  errorText: error,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(tr('Cancel', 'বাতিল')),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = int.tryParse(controller.text.trim());
+                if (value == null || value < 1 || value > 100) {
+                  setDialogState(() => error = tr(
+                    'Enter a quantity from 1 to 100.',
+                    '১ থেকে ১০০-এর মধ্যে পরিমাণ লিখুন।',
+                  ));
+                  return;
+                }
+                if (value > stock) {
+                  setDialogState(() => error = tr(
+                    'Only $stock units are available.',
+                    'মাত্র $stockটি স্টকে আছে।',
+                  ));
+                  return;
+                }
+                Navigator.pop(dialogContext, value);
+              },
+              child: Text(tr('Save', 'সংরক্ষণ')),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+    if (quantity == null || !mounted) return;
+    setState(() => _cart[key] = quantity);
+    _persistCart();
+  }
   Future<void> _editProfile() async {
     if (!await _ensureSignedIn() || !mounted) { return; }
     if (_profile == null) {
@@ -1089,7 +1162,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 )
               : Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(onPressed: () => _changeQty(key, -1), icon: const Icon(Icons.remove_circle_outline)),
-                  Text('$qty', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => _editCartQuantity(key),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      child: Text('$qty', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ),
                   IconButton(onPressed: () => _changeQty(key, 1), icon: const Icon(Icons.add_circle_outline)),
                 ]),
         ));
