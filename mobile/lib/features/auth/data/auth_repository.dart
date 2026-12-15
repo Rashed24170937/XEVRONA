@@ -45,4 +45,37 @@ class AuthRepository {
       },
     );
   }
+  Future<void> requestStaffLogin({
+    required String email,
+    required String password,
+    required String portal,
+  }) async {
+    final path = portal == 'super'
+        ? '/api/auth/super-login'
+        : '/api/auth/request';
+    await _api.post(
+      path,
+      body: <String, dynamic>{
+        'email': email.trim(),
+        'password': password,
+        if (portal == 'admin') 'portal': 'admin',
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> verifyStaffCode({
+    required String email,
+    required String code,
+    required String portal,
+  }) {
+    return _api.post(
+      '/api/auth/verify',
+      body: <String, dynamic>{
+        'email': email.trim(),
+        'code': code.trim(),
+        'portal': portal,
+      },
+    );
+  }
+
 }
