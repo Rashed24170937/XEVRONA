@@ -23,7 +23,7 @@ class ApiClient {
         _storage = storage ?? const FlutterSecureStorage();
 
   static const _cookieKey = 'xevrona_customer_cookies';
-  static const _sessionCookies = {'xv_customer', 'xv_customer_2fa'};
+  static const _sessionCookies = {'xv_customer', 'xv_customer_2fa', 'xv_staff'};
   final http.Client _client;
   final FlutterSecureStorage _storage;
 
@@ -68,7 +68,7 @@ class ApiClient {
     final streamed = await _client.send(request);
     final response = await http.Response.fromStream(streamed);
     await _saveCookies(response.headers['set-cookie']);
-    await clearSession();
+    await clearCustomerSession();
     if (response.statusCode >= 500) {
       throw ApiException('Could not sign out. Please try again.',
           statusCode: response.statusCode);
@@ -156,7 +156,50 @@ class ApiClient {
     }
   }
 
+  Future<void> clearCustomerSession() =>
+      _removeCookies({'xv_customer', 'xv_customer_2fa'});
+
+  Future<void> clearStaffSession() => _removeCookies({'xv_staff'});
+
   Future<void> clearSession() => _storage.delete(key: _cookieKey);
+
+  Future<void> _removeCookies(Set<String> names) async {
+    final stored = await _storage.read(key: _cookieKey);
+    if (stored == null || stored.isEmpty) return;
+    final remaining = <String, String>{};
+    for (final part in stored.split(';')) {
+      final index = part.indexOf('=');
+      if (index <= 0) continue;
+      final name = part.substring(0, index).trim();
+      if (!names.contains(name) && _sessionCookies.contains(name)) {
+        remaining[name] = part.substring(index + 1).trim();
+      }
+    }
+    if (remaining.isEmpty) {
+      await _storage.delete(key: _cookieKey);
+    } else {
+      await _storage.write(
+        key: _cookieKey,
+        value: remaining.entries.map((entry) => '${entry.key}=${entry.value}').join('; '),
+      );
+    }
+  }
+
+  Future<void> logoutStaff({required String portal}) async {
+    final request = http.Request('POST', _uri('/api/auth/logout'))
+      ..followRedirects = false
+      ..headers.addAll(await _headers())
+      ..headers['Content-Type'] = 'application/x-www-form-urlencoded'
+      ..body = 'portal=${Uri.encodeQueryComponent(portal)}';
+    final streamed = await _client.send(request);
+    final response = await http.Response.fromStream(streamed);
+    await _saveCookies(response.headers['set-cookie']);
+    await clearStaffSession();
+    if (response.statusCode >= 500) {
+      throw ApiException('Could not sign out. Please try again.',
+          statusCode: response.statusCode);
+    }
+  }
 
   void close() => _client.close();
 }
