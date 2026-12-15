@@ -79,6 +79,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
       return res;
     }
     await createCustomerSession(customer.id);
+    await prisma.customerAccountLog.create({
+      data: {
+        customerId: customer.id,
+        event: 'SIGN_IN',
+        detail: provider === 'google' ? 'Google sign-in' : 'Facebook sign-in',
+        phone: customer.phone,
+      },
+    });
     const res = NextResponse.redirect(appUrl('/account'));
     res.cookies.delete(`xv_oauth_${provider}`);
     return res;
