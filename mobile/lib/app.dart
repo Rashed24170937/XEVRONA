@@ -29,16 +29,25 @@ class _XevronaAppState extends State<XevronaApp> {
   }
 
   Future<void> _restoreDisplaySettings() async {
-    final dark = await _settingsStorage.read(key: 'settings_dark_mode');
-    final scale = await _settingsStorage.read(key: 'settings_font_scale');
+    final results = await Future.wait([
+      _settingsStorage.read(key: 'settings_dark_mode'),
+      _settingsStorage.read(key: 'settings_font_scale'),
+      _settingsStorage.read(key: 'settings_locale'),
+    ]);
     if (!mounted) return;
+    final savedLocale = results[2];
     setState(() {
-      _darkMode = dark == 'true';
-      _fontScale = double.tryParse(scale ?? '')?.clamp(0.9, 1.2).toDouble() ?? 1.0;
+      _darkMode = results[0] == 'true';
+      _fontScale = double.tryParse(results[1] ?? '')?.clamp(0.9, 1.2).toDouble() ?? 1.0;
+      _locale = savedLocale == 'bn' ? const Locale('bn') : const Locale('en');
     });
   }
 
-  void _changeLocale(Locale locale) => setState(() => _locale = locale);
+  Future<void> _changeLocale(Locale locale) async {
+    final normalized = locale.languageCode == 'bn' ? const Locale('bn') : const Locale('en');
+    setState(() => _locale = normalized);
+    await _settingsStorage.write(key: 'settings_locale', value: normalized.languageCode);
+  }
 
   Future<void> _changeDarkMode(bool value) async {
     setState(() => _darkMode = value);
@@ -46,8 +55,9 @@ class _XevronaAppState extends State<XevronaApp> {
   }
 
   Future<void> _changeFontScale(double value) async {
-    setState(() => _fontScale = value);
-    await _settingsStorage.write(key: 'settings_font_scale', value: value.toString());
+    final normalized = value.clamp(0.9, 1.2).toDouble();
+    setState(() => _fontScale = normalized);
+    await _settingsStorage.write(key: 'settings_font_scale', value: normalized.toString());
   }
 
   @override
