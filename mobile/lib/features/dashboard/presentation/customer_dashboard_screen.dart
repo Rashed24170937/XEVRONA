@@ -81,7 +81,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    if (!_isGuest) { _loadProfile(); }
+    // Restore a previously authenticated customer session before falling back to guest mode.
+    _loadProfile();
     _loadProducts();
   }
 
@@ -96,10 +97,26 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     try {
       final result = await widget.apiClient.get('/api/customer/profile');
       if (!mounted) { return; }
-      setState(() { _profile = result; _loadingProfile = false; });
+      setState(() {
+        _profile = result;
+        _isGuest = false;
+        _profileError = null;
+        _loadingProfile = false;
+      });
       if ((_profileValue('email')).isNotEmpty) { _loadOrders(); }
     } on ApiException catch (e) {
       if (!mounted) { return; }
+      if (e.statusCode == 401) {
+        await widget.apiClient.clearSession();
+        if (!mounted) { return; }
+        setState(() {
+          _profile = null;
+          _isGuest = true;
+          _profileError = null;
+          _loadingProfile = false;
+        });
+        return;
+      }
       setState(() { _profileError = e.message; _loadingProfile = false; });
     } catch (_) {
       if (!mounted) { return; }
