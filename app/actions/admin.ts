@@ -56,7 +56,7 @@ export async function saveProduct(fd: FormData) {
     const price = Number(priceRaw);
     const stock = Number(stockRaw);
     const image = imageRaw || null;
-    if (!colorRaw || colorRaw.length > 40 || !Number.isInteger(price) || price < 1 || !Number.isInteger(stock) || stock < 0 || (image && !/^(https?:\\/\\/|\\/)/.test(image))) {
+    if (!colorRaw || colorRaw.length > 40 || !Number.isInteger(price) || price < 1 || !Number.isInteger(stock) || stock < 0 || (image && !(image.startsWith('https://') || image.startsWith('http://') || image.startsWith('/')))) {
       redirect(back + '?error=' + encodeURIComponent('Invalid variant. Use Colour | Size | Price | Stock | Image URL'));
     }
     return { color: colorRaw, size: sizeRaw || null, price, stock, image };
