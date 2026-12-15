@@ -115,12 +115,22 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     }
     if (!mounted || savedLines.isEmpty) return;
 
+    // Search additional catalog pages for products saved in the cart before removing
+    // anything. Stop after a bounded number of pages if the catalog is very large.
+    for (var attempt = 0; attempt < 20 && _productsHasMore; attempt++) {
+      final hasMissingProducts = savedLines.any(
+        (line) => !_knownProducts.containsKey(line.productId),
+      );
+      if (!hasMissingProducts) break;
+      await _loadProducts(append: true);
+      if (!mounted || _productError != null) break;
+    }
+
     final restored = <StoredCartLine>[];
     for (final line in savedLines) {
       final product = _knownProducts[line.productId];
       if (product == null) {
-        // Keep items that may be on later pages or while the catalog is offline.
-        if (_productsHasMore || _productError != null) restored.add(line);
+        if (_productError != null) restored.add(line);
         continue;
       }
 
@@ -937,7 +947,19 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       const SizedBox(height: 12), Text(tr('Your cart is empty.', 'আপনার কার্ট খালি।')),
       const SizedBox(height: 12), FilledButton(onPressed: () => setState(() => _tab = 1), child: Text(tr('Browse products', 'পণ্য দেখুন'))),
     ])); }
+    final hasUnavailableProducts = _cart.keys.any(
+      (key) => !_knownProducts.containsKey(key.split('::').first),
+    );
     return ListView(padding: const EdgeInsets.all(16), children: [
+      if (hasUnavailableProducts)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            tr('Some saved cart items are not loaded. Connect to the internet and load the missing products, or remove them before checkout.',
+                'কার্টের কিছু পণ্যের তথ্য পাওয়া যায়নি। ইন্টারনেট সংযোগ দিয়ে পণ্য লোড করুন অথবা চেকআউটের আগে সেগুলো সরিয়ে দিন।'),
+            style: const TextStyle(color: AppTheme.sale),
+          ),
+        ),
       ..._cart.entries.map((entry) {
         final key = entry.key;
         final p = _knownProducts[key.split('::').first] ?? {};
@@ -950,21 +972,36 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           for (final item in raw.whereType<Map>()) { if (item['id']?.toString() == variantId) variant = item; }
         }
         final option = variant == null ? '' : [variant['color'], variant['size']].where((v) => v != null && v.toString().isNotEmpty).join(' / ');
+        final unavailable = p.isEmpty;
         return Card(child: ListTile(
-          title: Text(p['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('${option.isEmpty ? '' : '$option • ' }৳$unitPrice × $qty = ৳${unitPrice * qty}'),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            IconButton(onPressed: () => _changeQty(key, -1), icon: const Icon(Icons.remove_circle_outline)),
-            Text('$qty', style: const TextStyle(fontWeight: FontWeight.w800)),
-            IconButton(onPressed: () => _changeQty(key, 1), icon: const Icon(Icons.add_circle_outline)),
-          ]),
+          title: Text(
+            unavailable ? tr('Product details unavailable', 'পণ্যের তথ্য পাওয়া যায়নি') : p['name']?.toString() ?? '',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text(unavailable
+              ? tr('Remove this item or load the product details before checkout.', 'চেকআউটের আগে পণ্যটি সরান অথবা বিস্তারিত লোড করুন।')
+              : '${option.isEmpty ? '' : '$option • ' }৳$unitPrice × $qty = ৳${unitPrice * qty}'),
+          trailing: unavailable
+              ? IconButton(
+                  onPressed: () => _changeQty(key, -qty),
+                  icon: const Icon(Icons.delete_outline, color: AppTheme.sale),
+                )
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(onPressed: () => _changeQty(key, -1), icon: const Icon(Icons.remove_circle_outline)),
+                  Text('$qty', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  IconButton(onPressed: () => _changeQty(key, 1), icon: const Icon(Icons.add_circle_outline)),
+                ]),
         ));
       }),
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [
         Expanded(child: Text(tr('Subtotal (delivery calculated at checkout)', 'সাবটোটাল (চেকআউটে ডেলিভারি হিসাব হবে)'))),
         Text('৳$_cartTotal BDT', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.navy)),
       ]))),
-      FilledButton.icon(onPressed: _busy ? null : _checkout, icon: const Icon(Icons.lock_outline), label: Text(tr('Proceed to checkout', 'চেকআউট করুন'))),
+      FilledButton.icon(
+        onPressed: _busy || hasUnavailableProducts ? null : _checkout,
+        icon: const Icon(Icons.lock_outline),
+        label: Text(tr('Proceed to checkout', 'চেকআউট করুন')),
+      ),
     ]);
   }
 
