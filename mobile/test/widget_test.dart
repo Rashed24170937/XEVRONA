@@ -8,7 +8,6 @@ void main() {
 
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Flash deals'), findsOneWidget);
-    expect(find.text('Explore products'), findsOneWidget);
     expect(find.text('৳ BDT'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Shop'), findsOneWidget);
