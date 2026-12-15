@@ -64,8 +64,8 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
       }
       if (release == null) {
         if (!mounted) {
-        return;
-      }
+          return;
+        }
         setState(() {
           _currentVersion = current;
           _error = tr(
@@ -86,10 +86,14 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
         final url = (item['browser_download_url'] ?? '').toString();
         if (name == 'xevrona-android.apk' && Uri.tryParse(url)?.host == 'github.com' && url.startsWith('https://')) { apk = url; break; }
       }
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _currentVersion = current; _latestVersion = latest; _releaseNotes = (selectedRelease['body'] ?? '').toString().trim(); _downloadUrl = apk; _checking = false; });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() { _error = tr('Could not check for updates. Check your internet connection and try again.', 'আপডেট চেক করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'); _checking = false; });
     }
   }
