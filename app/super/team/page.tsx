@@ -17,13 +17,15 @@ const PRODUCT_PERMISSIONS = [
   { key: 'canManageInventory', label: 'Manage inventory' },
 ] as const;
 
-export default async function Team() {
+export default async function Team({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const me = await requireStaff('super');
+  const sp = await searchParams;
   const team = await prisma.staff.findMany({ orderBy: { createdAt: 'asc' } });
   return (
     <AdminShell staff={me} portal="super" title="Admin Team">
       <div className="grid-2 uneven">
         <Panel title="Team Members">
+          {sp.error === "member-exists" && <p className="form-error">This email already belongs to a team member. Existing account details were not changed.</p>}
           <div className="table-wrap"><table className="tbl">
             <thead><tr><th>Name</th><th>Role</th><th>Product Permissions</th><th>Last Login</th><th></th></tr></thead>
             <tbody>{team.map((s) => (
