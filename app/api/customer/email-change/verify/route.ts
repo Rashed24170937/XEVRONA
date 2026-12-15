@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 
 const schema = z.object({
   email: z.string().email().max(254),
-  code: z.string().regex(/^\\d{6}$/),
+  code: z.string().regex(/^\d{6}$/),
 });
 
 export async function POST(req: Request) {
@@ -19,6 +19,7 @@ export async function POST(req: Request) {
   }
 
   const email = normalizeEmail(parsed.data.email);
+  const otpKey = `email-change:${customer.id}:${email}`;
   if (email === customer.email.toLowerCase()) {
     return NextResponse.json({ error: 'This is already your current email.' }, { status: 400 });
   }
@@ -27,19 +28,19 @@ export async function POST(req: Request) {
   }
 
   const otp = await prisma.customerOtpCode.findFirst({
-    where: { email, used: false, expiresAt: { gt: new Date() } },
+    where: { email: otpKey, used: false, expiresAt: { gt: new Date() } },
     orderBy: { createdAt: 'desc' },
   });
   if (!otp || otp.attempts >= 5) {
     return NextResponse.json({ error: 'Code is invalid or expired.' }, { status: 401 });
   }
 
-  const supplied = Buffer.from(customerCodeHash(email, parsed.data.code));
+  const supplied = Buffer.from(customerCodeHash(otpKey, parsed.data.code));
   const stored = Buffer.from(otp.codeHash);
   const valid = supplied.length === stored.length && crypto.timingSafeEqual(supplied, stored);
   if (!valid) {
     await prisma.customerOtpCode.updateMany({
-      where: { id: otp.id, used: false, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
+      where: { id: otp.id, email: otpKey, used: false, expiresAt: { gt: new Date() }, attempts: { lt: 5 } },
       data: { attempts: { increment: 1 } },
     });
     return NextResponse.json({ error: 'Code is invalid or expired.' }, { status: 401 });
