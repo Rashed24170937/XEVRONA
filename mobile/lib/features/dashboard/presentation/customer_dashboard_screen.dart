@@ -1430,6 +1430,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 builder: (_) => SettingsScreen(
                   locale: widget.locale,
                   apiClient: widget.apiClient,
+                  onEmailChanged: (email) {
+                    if (mounted) setState(() => _profile = {...?_profile, 'email': email});
+                  },
                   onTwoFactorChanged: (enabled) {
                     if (!mounted) { return; }
                     setState(() {
