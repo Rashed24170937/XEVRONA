@@ -286,7 +286,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         content: Text(tr('Products with order history will be archived instead.', 'অর্ডার ইতিহাস থাকা পণ্য মুছে না গিয়ে আর্কাইভ হবে।')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel', 'বাতিল'))),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(tr('Continue', 'চালিয়ে যান')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(tr('Continue', 'চালিয়ে যান'))),
         ],
       ),
     );
