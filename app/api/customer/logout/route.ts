@@ -1,9 +1,21 @@
 import { NextResponse } from 'next/server';
-import { clearCustomerSession } from '@/lib/customer-auth';
+import { prisma } from '@/lib/prisma';
+import { clearCustomerSession, getCustomer } from '@/lib/customer-auth';
 
 const PUBLIC_SITE_ORIGIN = 'https://xevrona.shop';
 
 export async function POST() {
+  const customer = await getCustomer();
+  if (customer) {
+    await prisma.customerAccountLog.create({
+      data: {
+        customerId: customer.id,
+        event: 'SIGN_OUT',
+        detail: 'Signed out',
+        phone: customer.phone,
+      },
+    });
+  }
   await clearCustomerSession();
 
   // Do not derive the redirect origin from req.url: behind Render's proxy
