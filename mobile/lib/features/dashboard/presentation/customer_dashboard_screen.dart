@@ -650,7 +650,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         if (variantId != null && raw is List) {
           for (final item in raw.whereType<Map>()) { if (item['id']?.toString() == variantId) variant = item; }
         }
-        final option = variant == null ? '' : [variant!['color'], variant!['size']].where((v) => v != null && v.toString().isNotEmpty).join(' / ');
+        final option = variant == null ? '' : [variant['color'], variant!['size']].where((v) => v != null && v.toString().isNotEmpty).join(' / ');
         return Card(child: ListTile(
           title: Text(p['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('${option.isEmpty ? '' : '$option • ' }৳$unitPrice × $qty = ৳${unitPrice * qty}'),
