@@ -2,16 +2,64 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getCustomer } from '@/lib/customer-auth';
-const schema=z.object({
- name:z.string().trim().min(1).max(80), phone:z.string().trim().max(30).nullable().optional(),
- gender:z.enum(['Female','Male','Prefer not to say']).nullable().optional(), dateOfBirth:z.string().nullable().optional(),
- shippingAddress:z.string().trim().max(500).nullable().optional(), shippingCity:z.string().trim().max(100).nullable().optional(),
- shippingPostalCode:z.string().trim().max(20).nullable().optional(), shippingCountry:z.string().trim().max(100).nullable().optional()
+
+const schema = z.object({
+  name: z.string().trim().min(1).max(80),
+  phone: z.string().trim().max(30).nullable().optional(),
+  gender: z.enum(['Female', 'Male', 'Prefer not to say']).nullable().optional(),
+  dateOfBirth: z.string().nullable().optional(),
+  shippingAddress: z.string().trim().max(500).nullable().optional(),
+  shippingCity: z.string().trim().max(100).nullable().optional(),
+  shippingPostalCode: z.string().trim().max(20).nullable().optional(),
+  shippingCountry: z.string().trim().max(100).nullable().optional(),
 });
-export async function GET(){const c=await getCustomer();if(!c)return NextResponse.json({error:'Unauthorized'},{status:401});return NextResponse.json({image:c.image});}
-export async function PATCH(req:Request){
- const c=await getCustomer();if(!c)return NextResponse.json({error:'Unauthorized'},{status:401});
- const p=schema.safeParse(await req.json().catch(()=>null));if(!p.success)return NextResponse.json({error:'Please check your profile details.'},{status:400});
- const d=p.data;await prisma.customer.update({where:{id:c.id},data:{name:d.name,phone:d.phone||null,gender:d.gender||null,dateOfBirth:d.dateOfBirth?new Date(d.dateOfBirth):null,shippingAddress:d.shippingAddress||null,shippingCity:d.shippingCity||null,shippingPostalCode:d.shippingPostalCode||null,shippingCountry:d.shippingCountry||null}});
- return NextResponse.json({ok:true});
+
+export async function GET() {
+  const customer = await getCustomer();
+  if (!customer) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const profile = await prisma.customer.findUnique({
+    where: { id: customer.id },
+    select: {
+      id: true, email: true, name: true, image: true, phone: true, gender: true,
+      dateOfBirth: true, shippingAddress: true, shippingCity: true,
+      shippingPostalCode: true, shippingCountry: true, twoFactorEnabled: true,
+    },
+  });
+  if (!profile) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  return NextResponse.json({
+    ...profile,
+    dateOfBirth: profile.dateOfBirth?.toISOString() ?? null,
+  });
+}
+
+export async function PATCH(req: Request) {
+  const customer = await getCustomer();
+  if (!customer) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const parsed = schema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Please check your profile details.' }, { status: 400 });
+  }
+
+  const data = parsed.data;
+  const dateOfBirth = data.dateOfBirth ? new Date(data.dateOfBirth) : null;
+  if (dateOfBirth && Number.isNaN(dateOfBirth.getTime())) {
+    return NextResponse.json({ error: 'Enter a valid date of birth.' }, { status: 400 });
+  }
+
+  await prisma.customer.update({
+    where: { id: customer.id },
+    data: {
+      name: data.name,
+      phone: data.phone || null,
+      gender: data.gender || null,
+      dateOfBirth,
+      shippingAddress: data.shippingAddress || null,
+      shippingCity: data.shippingCity || null,
+      shippingPostalCode: data.shippingPostalCode || null,
+      shippingCountry: data.shippingCountry || null,
+    },
+  });
+  return NextResponse.json({ ok: true });
 }
