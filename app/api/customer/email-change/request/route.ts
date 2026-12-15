@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 });
 
   const email = normalizeEmail(parsed.data.email);
+  const otpKey = `email-change:${customer.id}:${email}`;
   if (email === customer.email.toLowerCase()) {
     return NextResponse.json({ error: 'This is already your current email.' }, { status: 400 });
   }
@@ -23,18 +24,18 @@ export async function POST(req: Request) {
   }
 
   const recent = await prisma.customerOtpCode.count({
-    where: { email, createdAt: { gt: new Date(Date.now() - 10 * 60 * 1000) } },
+    where: { email: otpKey, createdAt: { gt: new Date(Date.now() - 10 * 60 * 1000) } },
   });
   if (recent >= 3) {
     return NextResponse.json({ error: 'Too many codes requested. Try again in 10 minutes.' }, { status: 429 });
   }
 
   const code = String(crypto.randomInt(100000, 1000000));
-  await prisma.customerOtpCode.updateMany({ where: { email, used: false }, data: { used: true } });
+  await prisma.customerOtpCode.updateMany({ where: { email: otpKey, used: false }, data: { used: true } });
   await prisma.customerOtpCode.create({
     data: {
-      email,
-      codeHash: customerCodeHash(email, code),
+      email: otpKey,
+      codeHash: customerCodeHash(otpKey, code),
       expiresAt: new Date(Date.now() + 10 * 60 * 1000),
     },
   });
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     await prisma.customerOtpCode.updateMany({
-      where: { email, codeHash: customerCodeHash(email, code), used: false },
+      where: { email: otpKey, codeHash: customerCodeHash(otpKey, code), used: false },
       data: { used: true },
     });
     console.error('Customer email-change OTP failed', error);
