@@ -75,7 +75,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     final raw = product['variants'];
     if (variantId != null && raw is List) {
       for (final item in raw.whereType<Map>()) {
-        if (item['id']?.toString() == variantId) return _number(item['price']);
+        if (item['id']?.toString() == variantId) { return _number(item['price']); }
       }
     }
     return _number(product['price']);
@@ -130,7 +130,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     for (final line in savedLines) {
       final product = _knownProducts[line.productId];
       if (product == null) {
-        if (_productError != null) restored.add(line);
+        if (_productError != null) { restored.add(line); }
         continue;
       }
 
@@ -270,7 +270,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _products = append ? [..._products, ...uniqueBatch] : uniqueBatch;
         for (final product in uniqueBatch) {
           final id = product['id']?.toString();
-          if (id != null && id.isNotEmpty) _knownProducts[id] = product;
+          if (id != null && id.isNotEmpty) { _knownProducts[id] = product; }
         }
         _productsHasMore = result['hasMore'] is bool
             ? result['hasMore'] as bool
@@ -492,7 +492,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           FilledButton(
             onPressed: () async {
               final opened = await launchUrl(orderUri, mode: LaunchMode.externalApplication);
-              if (dialogContext.mounted) Navigator.pop(dialogContext);
+              if (dialogContext.mounted) { Navigator.pop(dialogContext); }
               if (!opened && mounted) {
                 _message(tr('Could not open the order page. Use the order number on the Track Order page.', 'অর্ডার পেজ খোলা যায়নি। Track Order পেজে অর্ডার নম্বর ব্যবহার করুন।'));
               }
@@ -834,7 +834,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       if (raw is Map) {
         final slug = raw['slug']?.toString().trim() ?? '';
         final name = raw['name']?.toString().trim() ?? '';
-        if (slug.isNotEmpty && name.isNotEmpty) bySlug[slug] = name;
+        if (slug.isNotEmpty && name.isNotEmpty) { bySlug[slug] = name; }
       }
     }
     final entries = bySlug.entries.toList()
@@ -916,7 +916,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         padding: const EdgeInsets.all(12),
         itemCount: _products.length + (_productsHasMore ? 1 : 0),
         itemBuilder: (_, i) {
-          if (i < _products.length) return _productTile(_products[i]);
+          if (i < _products.length) { return _productTile(_products[i]); }
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Center(
