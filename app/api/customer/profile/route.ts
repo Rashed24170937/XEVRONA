@@ -43,23 +43,43 @@ export async function PATCH(req: Request) {
   }
 
   const data = parsed.data;
+  const current = await prisma.customer.findUnique({
+    where: { id: customer.id },
+    select: { phone: true },
+  });
+  if (!current) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (data.phone !== undefined && (data.phone || null) !== current.phone) {
+    return NextResponse.json(
+      { error: 'Use the verified linked-phone process to change your phone number.' },
+      { status: 400 },
+    );
+  }
   const dateOfBirth = data.dateOfBirth ? new Date(data.dateOfBirth) : null;
   if (dateOfBirth && Number.isNaN(dateOfBirth.getTime())) {
     return NextResponse.json({ error: 'Enter a valid date of birth.' }, { status: 400 });
   }
 
-  await prisma.customer.update({
-    where: { id: customer.id },
-    data: {
-      name: data.name,
-      phone: data.phone || null,
-      gender: data.gender || null,
-      dateOfBirth,
-      shippingAddress: data.shippingAddress || null,
-      shippingCity: data.shippingCity || null,
-      shippingPostalCode: data.shippingPostalCode || null,
-      shippingCountry: data.shippingCountry || null,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.customer.update({
+      where: { id: customer.id },
+      data: {
+        name: data.name,
+        gender: data.gender || null,
+        dateOfBirth,
+        shippingAddress: data.shippingAddress || null,
+        shippingCity: data.shippingCity || null,
+        shippingPostalCode: data.shippingPostalCode || null,
+        shippingCountry: data.shippingCountry || null,
+      },
+    });
+    await tx.customerAccountLog.create({
+      data: {
+        customerId: customer.id,
+        event: 'PROFILE_UPDATED',
+        detail: 'Profile details updated',
+        phone: current.phone,
+      },
+    });
   });
   return NextResponse.json({ ok: true });
 }
