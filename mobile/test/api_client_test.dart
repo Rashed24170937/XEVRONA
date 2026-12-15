@@ -156,6 +156,44 @@ void main() {
     api.close();
   });
 
+  test('persists the staff session cookie without exposing it to the customer store', () async {
+    final client = MockClient((request) async => http.Response(
+      '{"ok":true}',
+      200,
+      headers: {
+        'set-cookie': 'xv_staff=staff-session; Path=/; HttpOnly; Secure; SameSite=Lax',
+      },
+    ));
+    final api = ApiClient(client: client, storage: storage);
+
+    await api.post('/api/auth/verify', body: {
+      'email': 'staff@xevrona.shop',
+      'code': '123456',
+      'portal': 'admin',
+    });
+
+    verify(() => storage.write(
+      key: 'xevrona_customer_cookies',
+      value: 'xv_staff=staff-session',
+    )).called(1);
+    api.close();
+  });
+
+  test('clears customer cookies while preserving a separate staff session', () async {
+    when(() => storage.read(key: 'xevrona_customer_cookies')).thenAnswer(
+      (_) async => 'xv_customer=customer-session; xv_customer_2fa=challenge; xv_staff=staff-session',
+    );
+    final api = ApiClient(client: MockClient((_) async => http.Response('{}', 200)), storage: storage);
+
+    await api.clearCustomerSession();
+
+    verify(() => storage.write(
+      key: 'xevrona_customer_cookies',
+      value: 'xv_staff=staff-session',
+    )).called(1);
+    api.close();
+  });
+
   test('returns the server error message and HTTP status', () async {
     final client = MockClient((request) async =>
         http.Response('{"error":"Please sign in again."}', 401));
