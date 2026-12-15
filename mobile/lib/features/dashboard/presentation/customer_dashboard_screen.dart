@@ -341,6 +341,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     } catch (_) {
       // Manual checkout remains available if the address book cannot be loaded.
     }
+    if (!mounted) { return; }
     Map<String, dynamic>? selectedAddress;
     for (final item in savedAddresses) {
       if (item['isDefault'] == true) { selectedAddress = item; break; }
