@@ -331,11 +331,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     List<Map<String, dynamic>> savedAddresses = [];
     try {
       final addressResult = await widget.apiClient.get('/api/customer/addresses');
-      final rawAddresses = addressResult['addresses'];
-      if (rawAddresses is List) {
-        savedAddresses = rawAddresses.whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item)).toList();
-      }
+      savedAddresses = normalizeCheckoutAddresses(addressResult['addresses']);
     } catch (_) {
       // Manual checkout remains available if the address book cannot be loaded.
     }
@@ -396,10 +392,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                     if (!context.mounted) return;
                     try {
                       final refreshedResult = await widget.apiClient.get('/api/customer/addresses');
-                      final rawRefreshed = refreshedResult['addresses'];
-                      final refreshed = rawRefreshed is List
-                          ? rawRefreshed.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
-                          : <Map<String, dynamic>>[];
+                      final refreshed = normalizeCheckoutAddresses(refreshedResult['addresses']);
                       final defaultAddress = selectDefaultCheckoutAddress(refreshed);
                       setDialogState(() {
                         savedAddresses = refreshed;
