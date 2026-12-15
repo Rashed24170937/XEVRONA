@@ -295,7 +295,7 @@ class _InformationScreen extends StatelessWidget {
   });
   final String title;
   final bool isBangla;
-  final List<Widget> children;
+  final List<Object> children;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -312,7 +312,7 @@ class _InformationScreen extends StatelessWidget {
             ),
           );
         }
-        return child;
+        return child is Widget ? child : const SizedBox.shrink();
       }).toList(),
     ),
   );
