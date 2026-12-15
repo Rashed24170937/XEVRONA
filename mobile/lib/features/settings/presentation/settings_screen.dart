@@ -247,6 +247,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _verifyTwoFactorCode({
+    required String enteredCode,
+    required bool enabled,
+    required ValueNotifier<bool> saving,
+    required ValueNotifier<bool> verified,
+    required ValueNotifier<String?> error,
+  }) async {
+    if (enteredCode.length != 6 || int.tryParse(enteredCode) == null) {
+      error.value = tr('Enter the 6-digit code.', '৬ সংখ্যার কোড দিন।');
+      return;
+    }
+    saving.value = true;
+    error.value = null;
+    try {
+      final result = await widget.apiClient.post(
+        '/api/customer/2fa/verify',
+        body: {'code': enteredCode, 'enabled': enabled},
+      );
+      if (!mounted) { return; }
+      setState(() => _twoFactorEnabled = result['enabled'] == true);
+      widget.onTwoFactorChanged(_twoFactorEnabled);
+      verified.value = true;
+    } on ApiException catch (e) {
+      error.value = e.message;
+    } catch (_) {
+      error.value = tr('Verification failed. Request a new code.', 'যাচাই ব্যর্থ হয়েছে। নতুন কোড নিন।');
+    } finally {
+      saving.value = false;
+    }
+  }
+
   Future<void> _openTwoFactor() async {
     final enabled = !_twoFactorEnabled;
     try {
@@ -333,32 +364,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   return ValueListenableBuilder<bool>(
                     valueListenable: saving,
                     builder: (context, isSaving, _) => FilledButton(
-                      onPressed: isSaving ? null : () async {
-                        final enteredCode = code.text.trim();
-                        if (enteredCode.length != 6 || int.tryParse(enteredCode) == null) {
-                          error.value = tr('Enter the 6-digit code.', '৬ সংখ্যার কোড দিন।');
-                          return;
-                        }
-                        saving.value = true;
-                        error.value = null;
-                        try {
-                          final result = await widget.apiClient.post(
-                            '/api/customer/2fa/verify',
-                            body: {'code': enteredCode, 'enabled': enabled},
-                          );
-                          if (!mounted) { return; }
-                          setState(() => _twoFactorEnabled = result['enabled'] == true);
-                          widget.onTwoFactorChanged(_twoFactorEnabled);
-                          verified.value = true;
-                        } on ApiException catch (e) {
-                          error.value = e.message;
-                        } catch (_) {
-                          error.value = tr('Verification failed. Request a new code.', 'যাচাই ব্যর্থ হয়েছে। নতুন কোড নিন।');
-                        } finally {
-                          saving.value = false;
-                        }
-                      },
-                      child: isSaving
+                      onPressed: isSaving
+                      ? null
+                      : () => _verifyTwoFactorCode(
+                            enteredCode: code.text.trim(),
+                            enabled: enabled,
+                            saving: saving,
+                            verified: verified,
+                            error: error,
+                          ),
+                  child: isSaving
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                           : Text(tr('Verify', 'যাচাই করুন')),
                     ),
