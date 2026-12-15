@@ -52,11 +52,11 @@ An earlier run completed Android debug APK and iOS no-code-sign builds successfu
 
 - Staff product-management UI is not yet connected to the new staff product API.
 - Staff order-management UI and order status/tracking updates are not yet wired into the app.
-- Customer phone-number login/change, email-change UI, Google/Facebook OAuth, profile-photo upload, push notifications, and visual search are not implemented in the mobile UI.
+- Customer phone-number OTP/login and verified phone change, email-change UI, Google/Facebook OAuth, profile-photo upload UI (server endpoint exists), push notifications, and visual search are not implemented in the mobile UI.
 - Seller functionality is excluded because the existing backend has no Seller role or Seller data model.
 - New API routes in this branch have not been deployed to `xevrona.shop`; production API connectivity has therefore not been verified.
-- No physical Android/iOS device testing has been performed in this CI audit.
-- No signed production APK, release tag, or public app release has been created.
+- No physical Android/iOS device testing has been performed in this CI audit. The iOS CI job is an unsigned build only; no App Store signing or distribution has been configured.
+- No signed production APK, release tag, or public app release has been created. The release workflow requires the Android keystore and four signing values in GitHub Actions Secrets; those secrets have not been verified or used.
 
 ## Data, payment, and branch boundaries
 
