@@ -20,6 +20,7 @@ export async function GET(req: Request) {
         comparePrice: true, stock: true, availabilityLabel: true, images: true,
         badge: true, featured: true,
         category: { select: { name: true, slug: true } },
+        variants: { select: { id: true, color: true, size: true, price: true, stock: true, image: true }, orderBy: [{ color: 'asc' }, { size: 'asc' }] },
       },
       orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
       take: 100,
