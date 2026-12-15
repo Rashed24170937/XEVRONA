@@ -21,7 +21,7 @@ export async function GET() {
   const profile = await prisma.customer.findUnique({
     where: { id: customer.id },
     select: {
-      id: true, email: true, name: true, image: true, phone: true, gender: true,
+      id: true, xevronaId: true, email: true, name: true, image: true, phone: true, gender: true,
       dateOfBirth: true, shippingAddress: true, shippingCity: true,
       shippingPostalCode: true, shippingCountry: true, twoFactorEnabled: true,
     },
