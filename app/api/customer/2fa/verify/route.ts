@@ -58,5 +58,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Code expired. Request another.' }, { status: 401 });
   }
 
+  await prisma.customerAccountLog.create({
+    data: {
+      customerId: customer.id,
+      event: 'SECURITY_SETTING_CHANGED',
+      detail: parsed.data.enabled ? 'Two-factor authentication enabled' : 'Two-factor authentication disabled',
+      phone: customer.phone,
+    },
+  });
+
   return NextResponse.json({ ok: true, enabled: parsed.data.enabled });
 }
