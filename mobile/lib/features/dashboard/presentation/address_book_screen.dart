@@ -64,6 +64,7 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
     required TextEditingController address,
     required TextEditingController district,
     required TextEditingController country,
+    required void Function(double latitude, double longitude) onCoordinates,
     required void Function(void Function()) updateDialog,
   }) async {
     if (_gettingLocation) {
@@ -91,6 +92,7 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
           timeLimit: Duration(seconds: 25),
         ),
       );
+      onCoordinates(position.latitude, position.longitude);
       final placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
       if (placemarks.isEmpty) {
         throw Exception(tr('Could not find a street address for this location.', 'এই লোকেশনের ঠিকানা পাওয়া যায়নি।'));
@@ -143,6 +145,8 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
     final district = TextEditingController(text: existing?['district']?.toString() ?? '');
     final postal = TextEditingController(text: existing?['postalCode']?.toString() ?? '');
     final country = TextEditingController(text: existing?['country']?.toString() ?? 'Bangladesh');
+    double? latitude = (existing?['latitude'] as num?)?.toDouble();
+    double? longitude = (existing?['longitude'] as num?)?.toDouble();
     final formKey = GlobalKey<FormState>();
     bool makeDefault = existing?['isDefault'] == true || _addresses.isEmpty;
 
@@ -167,6 +171,10 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
                         address: address,
                         district: district,
                         country: country,
+                        onCoordinates: (lat, lon) => setDialogState(() {
+                          latitude = lat;
+                          longitude = lon;
+                        }),
                         updateDialog: (callback) {
                           if (context.mounted) {
                             setDialogState(callback);
@@ -219,6 +227,8 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
         'district': district.text.trim(),
         'postalCode': postal.text.trim().isEmpty ? null : postal.text.trim(),
         'country': country.text.trim(),
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
         'isDefault': makeDefault,
       };
       try {
