@@ -15,6 +15,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onDarkModeChanged,
     required this.onFontScaleChanged,
     required this.apiClient,
+    required this.onTwoFactorChanged,
     this.phone = '',
     this.xevronaId = '',
     this.twoFactorEnabled = false,
@@ -28,6 +29,7 @@ class SettingsScreen extends StatefulWidget {
   final ValueChanged<bool> onDarkModeChanged;
   final ValueChanged<double> onFontScaleChanged;
   final ApiClient apiClient;
+  final ValueChanged<bool> onTwoFactorChanged;
   final String phone;
   final String xevronaId;
   final bool twoFactorEnabled;
@@ -254,6 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (request['enabled'] == enabled) {
         if (!mounted) return;
         setState(() => _twoFactorEnabled = enabled);
+        widget.onTwoFactorChanged(enabled);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(enabled
               ? tr('Two-factor authentication is enabled.', 'টু-ফ্যাক্টর নিরাপত্তা চালু হয়েছে।')
@@ -321,6 +324,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       );
                       if (!mounted || !dialogContext.mounted) return;
                       setState(() => _twoFactorEnabled = result['enabled'] == true);
+                      widget.onTwoFactorChanged(_twoFactorEnabled);
                       Navigator.pop(dialogContext);
                       if (messenger.mounted) {
                         messenger.showSnackBar(
