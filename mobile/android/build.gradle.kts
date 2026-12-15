@@ -16,13 +16,9 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 
     plugins.withId("com.android.library") {
-        extensions.configure<
-            com.android.build.api.variant.LibraryAndroidComponentsExtension<
-                com.android.build.api.dsl.LibraryExtension,
-                *,
-                *
-            >
-        >("androidComponents") {
+        extensions.configure<com.android.build.api.variant.LibraryAndroidComponentsExtension>(
+            "androidComponents"
+        ) {
             finalizeDsl { libraryExtension ->
                 libraryExtension.compileSdk = 36
             }
