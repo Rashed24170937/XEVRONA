@@ -365,7 +365,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             child: Form(
               key: formKey,
               child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (savedAddresses.isNotEmpty) ...[
+                if (savedAddresses.isNotEmpty)
                   DropdownButtonFormField<String>(
                     initialValue: selectedAddressId,
                     isExpanded: true,
@@ -388,14 +388,37 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                       });
                     },
                   ),
-                  Align(alignment: Alignment.centerLeft, child: TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+                  onPressed: () async {
+                    await Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => AddressBookScreen(apiClient: widget.apiClient, locale: widget.locale),
-                    )),
-                    icon: const Icon(Icons.manage_accounts_outlined),
-                    label: Text(tr('Manage addresses', 'ঠিকানা পরিচালনা করুন')),
-                  )),
-                ],
+                    ));
+                    if (!context.mounted) return;
+                    try {
+                      final refreshedResult = await widget.apiClient.get('/api/customer/addresses');
+                      final rawRefreshed = refreshedResult['addresses'];
+                      final refreshed = rawRefreshed is List
+                          ? rawRefreshed.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+                          : <Map<String, dynamic>>[];
+                      final defaultAddress = selectDefaultCheckoutAddress(refreshed);
+                      setDialogState(() {
+                        savedAddresses = refreshed;
+                        selectedAddress = defaultAddress;
+                        selectedAddressId = defaultAddress?['id']?.toString();
+                        if (defaultAddress != null) {
+                          name.text = defaultAddress['recipient']?.toString() ?? '';
+                          phone.text = defaultAddress['phone']?.toString() ?? '';
+                          address.text = defaultAddress['address']?.toString() ?? '';
+                          district.text = defaultAddress['district']?.toString() ?? '';
+                        }
+                      });
+                    } catch (_) {
+                      _message(tr('Could not refresh saved addresses. Please try again.', 'সংরক্ষিত ঠিকানা আপডেট করা যায়নি। আবার চেষ্টা করুন।'));
+                    }
+                  },
+                  icon: const Icon(Icons.manage_accounts_outlined),
+                  label: Text(tr('Manage addresses', 'ঠিকানা পরিচালনা করুন')),
+                )),
                 _field(name, tr('Full name', 'পূর্ণ নাম'), required: true, onChanged: (_) => selectedAddressId = null),
                 _field(phone, tr('Phone number', 'ফোন নম্বর'), required: true, onChanged: (_) => selectedAddressId = null),
                 _field(email, tr('Email', 'ইমেইল'), required: true),
