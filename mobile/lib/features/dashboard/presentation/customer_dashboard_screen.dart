@@ -53,6 +53,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   final _searchController = TextEditingController();
   bool _loadingProfile = true;
   bool _loadingProducts = true;
+  bool _loadingMoreProducts = false;
+  bool _productsHasMore = false;
+  int _productPage = 1;
+  String _activeProductQuery = '';
   bool _loadingOrders = false;
   bool _busy = false;
   late bool _isGuest = widget.guestMode;
@@ -195,61 +199,75 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     }
   }
 
-  Future<void> _loadProducts({String query = '', String? category}) async {
-    setState(() { _loadingProducts = true; _productError = null; });
-    try {
-      final loaded = <Map<String, dynamic>>[];
-      final seenIds = <String>{};
-      var page = 1;
-      const pageSize = 100;
-      const maxPages = 10000;
-      while (page <= maxPages) {
-        final params = <String>[
-          'page=$page',
-          if (query.trim().isNotEmpty)
-            'q=${Uri.encodeQueryComponent(query.trim())}',
-          if ((category ?? _selectedCategorySlug) != null && (category ?? _selectedCategorySlug)!.isNotEmpty)
-            'category=${Uri.encodeQueryComponent(category ?? _selectedCategorySlug!)}',
-        ].join('&');
-        final result = await widget.apiClient.get('/api/mobile/products?$params');
-        final raw = result['products'];
-        final batch = raw is List
-            ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
-            : <Map<String, dynamic>>[];
-        var added = 0;
-        for (final product in batch) {
-          final id = product['id']?.toString() ?? '';
-          if (id.isEmpty || seenIds.add(id)) {
-            loaded.add(product);
-            added++;
-          }
-        }
-        final hasMore = result['hasMore'];
-        if (batch.isEmpty ||
-            added == 0 ||
-            batch.length < pageSize ||
-            (hasMore is bool && !hasMore)) {
-          break;
-        }
-        page++;
+  Future<void> _loadProducts({
+    String query = '',
+    String? category,
+    bool append = false,
+  }) async {
+    final effectiveQuery = append ? _activeProductQuery : query.trim();
+    final effectiveCategory = category ?? _selectedCategorySlug;
+    final page = append ? _productPage : 1;
+    if (append && (!_productsHasMore || _loadingMoreProducts)) return;
+
+    setState(() {
+      _loadingProducts = !append;
+      _loadingMoreProducts = append;
+      _productError = null;
+      if (!append) {
+        _productsHasMore = false;
+        _productPage = 1;
+        _activeProductQuery = effectiveQuery;
       }
-      if (!mounted) { return; }
+    });
+
+    try {
+      final params = <String>[
+        'page=$page',
+        if (effectiveQuery.isNotEmpty)
+          'q=${Uri.encodeQueryComponent(effectiveQuery)}',
+        if (effectiveCategory != null && effectiveCategory.isNotEmpty)
+          'category=${Uri.encodeQueryComponent(effectiveCategory)}',
+      ].join('&');
+      final result = await widget.apiClient.get('/api/mobile/products?$params');
+      final raw = result['products'];
+      final batch = raw is List
+          ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
+          : <Map<String, dynamic>>[];
+      final existingIds = append
+          ? _products.map((p) => p['id']?.toString()).whereType<String>().toSet()
+          : <String>{};
+      final uniqueBatch = batch.where((product) {
+        final id = product['id']?.toString() ?? '';
+        return id.isEmpty || existingIds.add(id);
+      }).toList();
+
+      if (!mounted) return;
       setState(() {
-        _products = loaded;
-        for (final product in loaded) {
+        _products = append ? [..._products, ...uniqueBatch] : uniqueBatch;
+        for (final product in uniqueBatch) {
           final id = product['id']?.toString();
-          if (id != null && id.isNotEmpty) { _knownProducts[id] = product; }
+          if (id != null && id.isNotEmpty) _knownProducts[id] = product;
         }
+        _productsHasMore = result['hasMore'] is bool
+            ? result['hasMore'] as bool
+            : batch.length >= 100;
+        _productPage = page + 1;
         _loadingProducts = false;
+        _loadingMoreProducts = false;
       });
     } on ApiException catch (e) {
-      if (!mounted) { return; }
-      setState(() { _productError = e.message; _loadingProducts = false; });
+      if (!mounted) return;
+      setState(() {
+        _productError = e.message;
+        _loadingProducts = false;
+        _loadingMoreProducts = false;
+      });
     } catch (_) {
-      if (!mounted) { return; }
+      if (!mounted) return;
       setState(() {
         _productError = tr('Could not load products.', 'পণ্য লোড করা যায়নি।');
         _loadingProducts = false;
+        _loadingMoreProducts = false;
       });
     }
   }
