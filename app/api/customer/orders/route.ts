@@ -19,7 +19,7 @@ export async function GET() {
         id: true, number: true, name: true, phone: true, address: true, district: true,
         subtotal: true, shipping: true, total: true, status: true, paymentMethod: true,
         paymentStatus: true, courier: true, trackingCode: true, createdAt: true,
-        items: { select: { id: true, name: true, image: true, price: true, qty: true } },
+        items: { select: { id: true, name: true, image: true, variantLabel: true, price: true, qty: true } },
       },
       orderBy: { createdAt: 'desc' },
       take: 50,
