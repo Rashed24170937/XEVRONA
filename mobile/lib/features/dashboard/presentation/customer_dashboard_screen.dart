@@ -106,13 +106,22 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Future<void> _restoreCart() async {
-    final savedLines = await _cartRepository.load();
+    List<StoredCartLine> savedLines;
+    try {
+      savedLines = await _cartRepository.load();
+    } catch (_) {
+      return;
+    }
     if (!mounted || savedLines.isEmpty) return;
 
     final restored = <StoredCartLine>[];
     for (final line in savedLines) {
       final product = _knownProducts[line.productId];
-      if (product == null) continue;
+      if (product == null) {
+        // Keep items that may be on later pages or while the catalog is offline.
+        if (_productsHasMore || _productError != null) restored.add(line);
+        continue;
+      }
 
       Map? variant;
       if (line.variantId != null) {
@@ -150,7 +159,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       }
     });
     if (restored.length != savedLines.length) {
-      await _cartRepository.save(restored);
+      try {
+        await _cartRepository.save(restored);
+      } catch (_) {
+        // Keep the in-memory cart usable if secure storage is temporarily unavailable.
+      }
     }
   }
 
@@ -160,7 +173,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       variantId: _cartVariantIds[entry.key],
       quantity: entry.value,
     ));
-    unawaited(_cartRepository.save(lines));
+    unawaited(_cartRepository.save(lines).catchError((_) {}));
   }
 
   Future<void> _loadProfile() async {
@@ -305,6 +318,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     }
     final stock = variant == null ? _number(product['stock']) : _number(variant['stock']);
     final key = '$id::${variantId ?? ''}';
+    if (!_cart.containsKey(key) && _cart.length >= 30) {
+      _message(tr('Your cart can contain up to 30 different items.', 'কার্টে সর্বোচ্চ ৩০টি ভিন্ন পণ্য রাখা যাবে।'));
+      return;
+    }
     final next = (_cart[key] ?? 0) + quantity;
     if (stock < 1 || next > stock || next > 100) {
       _message(tr('Selected option does not have enough stock.', 'নির্বাচিত ভ্যারিয়েন্টে পর্যাপ্ত স্টক নেই।'));
