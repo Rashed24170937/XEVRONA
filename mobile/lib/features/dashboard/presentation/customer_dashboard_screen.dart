@@ -104,9 +104,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     setState(() { _loadingProducts = true; _productError = null; });
     try {
       final loaded = <Map<String, dynamic>>[];
+      final seenIds = <String>{};
       var page = 1;
       const pageSize = 100;
-      while (true) {
+      const maxPages = 10000;
+      while (page <= maxPages) {
         final params = <String>[
           'page=$page',
           if (query.trim().isNotEmpty)
@@ -117,8 +119,21 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         final batch = raw is List
             ? raw.whereType<Map>().map((p) => Map<String, dynamic>.from(p)).toList()
             : <Map<String, dynamic>>[];
-        loaded.addAll(batch);
-        if (batch.length < pageSize) { break; }
+        var added = 0;
+        for (final product in batch) {
+          final id = product['id']?.toString() ?? '';
+          if (id.isEmpty || seenIds.add(id)) {
+            loaded.add(product);
+            added++;
+          }
+        }
+        final hasMore = result['hasMore'];
+        if (batch.isEmpty ||
+            added == 0 ||
+            batch.length < pageSize ||
+            (hasMore is bool && !hasMore)) {
+          break;
+        }
         page++;
       }
       if (!mounted) { return; }
