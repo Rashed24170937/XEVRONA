@@ -113,7 +113,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     } catch (_) {
       return;
     }
-    if (!mounted || savedLines.isEmpty) return;
+    if (!mounted || savedLines.isEmpty) { return; }
 
     // Search additional catalog pages for products saved in the cart before removing
     // anything. Stop after a bounded number of pages if the catalog is very large.
@@ -162,7 +162,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       ));
     }
 
-    if (!mounted) return;
+    if (!mounted) { return; }
     setState(() {
       for (final line in restored) {
         _cart[line.key] = line.quantity;
@@ -265,7 +265,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         return id.isEmpty || existingIds.add(id);
       }).toList();
 
-      if (!mounted) return;
+      if (!mounted) { return; }
       setState(() {
         _products = append ? [..._products, ...uniqueBatch] : uniqueBatch;
         for (final product in uniqueBatch) {
@@ -280,14 +280,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _loadingMoreProducts = false;
       });
     } on ApiException catch (e) {
-      if (!mounted) return;
+      if (!mounted) { return; }
       setState(() {
         _productError = e.message;
         _loadingProducts = false;
         _loadingMoreProducts = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) { return; }
       setState(() {
         _productError = tr('Could not load products.', 'পণ্য লোড করা যায়নি।');
         _loadingProducts = false;
@@ -321,7 +321,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   void _addToCart(Map<String, dynamic> product, {int quantity = 1, String? variantId}) {
     final id = product['id']?.toString() ?? '';
-    if (id.isEmpty) return;
+    if (id.isEmpty) { return; }
     final raw = product['variants'];
     Map? variant;
     if (variantId != null && raw is List) {
@@ -568,7 +568,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                     await Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => AddressBookScreen(apiClient: widget.apiClient, locale: widget.locale),
                     ));
-                    if (!context.mounted) return;
+                    if (!context.mounted) { return; }
                     try {
                       final refreshedResult = await widget.apiClient.get('/api/customer/addresses');
                       final refreshed = normalizeCheckoutAddresses(refreshedResult['addresses']);
@@ -1230,7 +1230,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                   locale: widget.locale,
                   apiClient: widget.apiClient,
                   onTwoFactorChanged: (enabled) {
-                    if (!mounted) return;
+                    if (!mounted) { return; }
                     setState(() {
                       _profile = {...?_profile, 'twoFactorEnabled': enabled};
                     });
