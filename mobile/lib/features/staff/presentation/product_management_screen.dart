@@ -77,6 +77,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         : product?['categoryId']?.toString();
     final formKey = GlobalKey<FormState>();
     bool publish = product?['active'] == true;
+    _formError = null;
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -90,6 +91,10 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
               key: formKey,
               child: SingleChildScrollView(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  if (_formError != null) ...[
+                    Text(_formError!, style: const TextStyle(color: AppTheme.sale)),
+                    const SizedBox(height: 8),
+                  ],
                   TextFormField(
                     controller: name,
                     maxLength: 200,
@@ -172,7 +177,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
             ),
             FilledButton(
               onPressed: _saving ? null : () async {
-                if (!formKey.currentState!.validate()) return;
+                if (!formKey.currentState!.validate()) {
+                  return;
+                }
                 setDialogState(() => _saving = true);
                 final imageList = images.text.split('\n').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
                 final body = <String, dynamic>{
@@ -193,13 +200,17 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                       'product': body,
                     });
                   }
-                  if (dialogContext.mounted) Navigator.pop(dialogContext, true);
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext, true);
+                  }
                 } on ApiException catch (e) {
                   setDialogState(() => _formError = e.message);
                 } catch (_) {
                   setDialogState(() => _formError = tr('Could not save product.', 'পণ্য সংরক্ষণ করা যায়নি।'));
                 } finally {
-                  if (dialogContext.mounted) setDialogState(() => _saving = false);
+                  if (dialogContext.mounted) {
+                    setDialogState(() => _saving = false);
+                  }
                 }
               },
               child: _saving
@@ -216,7 +227,6 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     description.dispose();
     images.dispose();
     _selectedCategory = null;
-    _formError = null;
     if (saved == true && mounted) {
       _message(tr('Product saved.', 'পণ্য সংরক্ষণ হয়েছে।'));
       await _load();
@@ -229,7 +239,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   Future<void> _visibility(Map<String, dynamic> product) async {
     final active = product['active'] == true;
     final permission = active ? 'canArchiveProducts' : 'canPublishProducts';
-    if (!can(permission)) return;
+    if (!can(permission)) {
+      return;
+    }
     try {
       await widget.apiClient.patch('/api/staff/mobile/products', body: {
         'id': product['id'],
@@ -290,7 +302,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true) {
+      return;
+    }
     try {
       await widget.apiClient.delete('/api/staff/mobile/products?id=${Uri.encodeQueryComponent(product['id'].toString())}');
       await _load();
@@ -340,7 +354,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                                   ),
                                 ]),
                                 Text('৳${number(p['price'])} BDT • ${category ?? ''}'),
-                                Text(tr('Stock: ', 'স্টক: ') + '${number(p['stock'])}'),
+                                Text('${tr('Stock: ', 'স্টক: ')}${number(p['stock'])}'),
                                 Wrap(spacing: 4, children: [
                                   if (can('canEditProducts'))
                                     TextButton.icon(onPressed: () => _editProduct(p), icon: const Icon(Icons.edit_outlined), label: Text(tr('Edit', 'সম্পাদনা'))),
