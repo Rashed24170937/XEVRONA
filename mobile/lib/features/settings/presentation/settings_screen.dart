@@ -219,7 +219,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ]);
   }
 
-  void _openNotifications() {
+  Future<void> _openNotifications() async {
+    // Ensure saved preferences have loaded before the page builds its switches.
+    if (_loading) await _loadPreferences();
+    if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => StatefulBuilder(
         builder: (pageContext, setPageState) => Scaffold(
