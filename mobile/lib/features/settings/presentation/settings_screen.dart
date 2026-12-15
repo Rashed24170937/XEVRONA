@@ -335,10 +335,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         );
                       }
                     } on ApiException catch (e) {
-                      if (!dialogContext.mounted) return;
+                      if (!navigator.mounted) return;
                       setDialogState(() { saving = false; error = e.message; });
                     } catch (_) {
-                      if (!dialogContext.mounted) return;
+                      if (!navigator.mounted) return;
                       setDialogState(() {
                         saving = false;
                         error = tr('Verification failed. Request a new code.', 'যাচাই ব্যর্থ হয়েছে। নতুন কোড নিন।');
