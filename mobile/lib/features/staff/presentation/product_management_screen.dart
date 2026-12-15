@@ -23,6 +23,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   List<Map<String, dynamic>> _products = [];
   List<Map<String, dynamic>> _categories = [];
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = false;
+  int _page = 1;
   bool _saving = false;
   String? _error;
 
@@ -37,32 +40,49 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     _load();
   }
 
-  Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
-    try {
-      final result = await widget.apiClient.get('/api/staff/mobile/products');
-      if (!mounted) {
-        return;
-      }
+  Future<void> _load({bool loadMore = false}) async {
+    if (loadMore) {
+      if (_loadingMore || !_hasMore) return;
+      setState(() => _loadingMore = true);
+    } else {
       setState(() {
-        _products = result['products'] is List
-            ? (result['products'] as List).whereType<Map>().map((v) => Map<String, dynamic>.from(v)).toList()
-            : [];
+        _loading = true;
+        _error = null;
+        _page = 1;
+        _hasMore = false;
+      });
+    }
+    final requestedPage = loadMore ? _page + 1 : 1;
+    try {
+      final result = await widget.apiClient.get('/api/staff/mobile/products?page=$requestedPage');
+      if (!mounted) return;
+      final incoming = result['products'] is List
+          ? (result['products'] as List).whereType<Map>().map((v) => Map<String, dynamic>.from(v)).toList()
+          : <Map<String, dynamic>>[];
+      setState(() {
+        _products = loadMore ? [..._products, ...incoming] : incoming;
         _categories = result['categories'] is List
             ? (result['categories'] as List).whereType<Map>().map((v) => Map<String, dynamic>.from(v)).toList()
-            : [];
+            : _categories;
+        _page = requestedPage;
+        _hasMore = result['hasMore'] == true;
         _loading = false;
+        _loadingMore = false;
       });
     } on ApiException catch (e) {
-      if (!mounted) {
-        return;
-      }
-      setState(() { _error = e.message; _loading = false; });
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _loading = false;
+        _loadingMore = false;
+      });
     } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      setState(() { _error = tr('Could not load products.', 'পণ্য লোড করা যায়নি।'); _loading = false; });
+      if (!mounted) return;
+      setState(() {
+        _error = tr('Could not load products.', 'পণ্য লোড করা যায়নি।');
+        _loading = false;
+        _loadingMore = false;
+      });
     }
   }
 
@@ -352,8 +372,21 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                       onRefresh: _load,
                       child: ListView.builder(
                         padding: const EdgeInsets.all(12),
-                        itemCount: _products.length,
+                        itemCount: _products.length + (_hasMore ? 1 : 0),
                         itemBuilder: (context, index) {
+                          if (index == _products.length) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              child: Center(
+                                child: OutlinedButton(
+                                  onPressed: _loadingMore ? null : () => _load(loadMore: true),
+                                  child: _loadingMore
+                                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                      : Text(tr('Load more products', 'আরও পণ্য দেখুন')),
+                                ),
+                              ),
+                            );
+                          }
                           final p = _products[index];
                           final active = p['active'] == true;
                           final category = p['category'] is Map ? p['category']['name']?.toString() : '';
