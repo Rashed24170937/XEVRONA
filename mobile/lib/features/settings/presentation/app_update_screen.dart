@@ -49,10 +49,14 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
       }
       if (response.statusCode != 200) throw Exception('Update service returned ' + response.statusCode.toString());
       final releases = jsonDecode(response.body) as List<dynamic>;
-      final release = releases.whereType<Map<String, dynamic>>().where((item) {
-        final tag = (item['tag_name'] ?? '').toString();
-        return tag.startsWith('mobile-v') && item['draft'] != true && item['prerelease'] != true;
-      }).firstOrNull;
+      Map<String, dynamic>? release;
+      for (final item in releases.whereType<Map<String, dynamic>>()) {
+        final releaseTag = (item['tag_name'] ?? '').toString();
+        if (releaseTag.startsWith('mobile-v') && item['draft'] != true && item['prerelease'] != true) {
+          release = item;
+          break;
+        }
+      }
       if (release == null) {
         if (!mounted) return;
         setState(() {
