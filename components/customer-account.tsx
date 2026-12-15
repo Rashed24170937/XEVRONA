@@ -24,7 +24,69 @@ export function CustomerAccount({customer}:{customer:Customer}) {
   async function refreshAddresses(){const r=await fetch('/api/customer/addresses');const j=await r.json();if(!r.ok)throw new Error(j.error||'Could not load addresses');setAddresses(j.addresses||[]);}
   async function saveAddress(){setBusy(true);setError('');setNotice('');try{const r=await fetch('/api/customer/addresses',{method:editingAddress?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingAddress?{id:editingAddress,address:addressForm}:addressForm)});const j=await r.json();if(!r.ok)throw new Error(j.error||'Could not save address');await refreshAddresses();setEditingAddress(null);setAddressForm({...blankAddress,recipient:data.name,phone:data.phone||''});setNotice('Address saved successfully.');}catch(e){setError(e instanceof Error?e.message:'Could not save address');}finally{setBusy(false);}}
   async function addressAction(id:string,action:'default'|'delete'){setBusy(true);setError('');try{const r=await fetch('/api/customer/addresses',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Address update failed');await refreshAddresses();setNotice(action==='default'?'Default delivery address updated.':'Address deleted.');}catch(e){setError(e instanceof Error?e.message:'Address update failed');}finally{setBusy(false);}}
-  function useCurrentLocation(){if(!navigator.geolocation){setError('Location is not supported on this device.');return;}setBusy(true);setError('');navigator.geolocation.getCurrentPosition(pos=>{setAddressForm(a=>({...a,latitude:pos.coords.latitude,longitude:pos.coords.longitude}));setNotice('Location coordinates added. Complete the address and save it.');setBusy(false);},()=>{setError('Location permission was denied or location is unavailable.');setBusy(false);},{enableHighAccuracy:true,timeout:12000});}
+  function useCurrentLocation(){
+    if (!window.isSecureContext) {
+      setError('Location access requires a secure HTTPS connection. Please open https://xevrona.shop.');
+      return;
+    }
+    if (!('geolocation' in navigator)) {
+      setError('This browser does not support location access. Please enter your address manually.');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+    setNotice('Requesting your phone location permission…');
+
+    navigator.geolocation.getCurrentPosition(async position => {
+      try {
+        setNotice('Location found. Finding your full address…');
+        const response = await fetch('/api/customer/addresses/reverse-geocode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not look up this location.');
+
+        const location = result.location;
+        if (!location) throw new Error(result.error || 'Could not identify an address for this location.');
+
+        setAddressForm(address => ({
+          ...address,
+          latitude: location.latitude,
+          longitude: location.longitude,
+          address: location.address || address.address,
+          district: location.district || address.district,
+          postalCode: location.postalCode || address.postalCode,
+          country: location.country || address.country,
+        }));
+
+        setNotice(result.ok
+          ? 'Current location added. Please review the address and edit any details before saving.'
+          : (result.error || 'Location added. Please complete the missing address details before saving.'));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not find the address for your location. Please enter it manually.');
+        setNotice('');
+      } finally {
+        setBusy(false);
+      }
+    }, locationError => {
+      const message = locationError.code === 1
+        ? 'Location permission was denied. Allow location access for xevrona.shop in your browser settings, then try again.'
+        : locationError.code === 2
+          ? 'Your phone could not determine the current location. Turn on device Location/GPS and try again.'
+          : locationError.code === 3
+            ? 'Location request timed out. Check your GPS signal and try again.'
+            : 'Could not access your current location. Please try again or enter the address manually.';
+      setError(message);
+      setNotice('');
+      setBusy(false);
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }
 
   const update=(key:string,value:string)=>setData(d=>({...d,[key]:value}));
   async function saveProfile(){
