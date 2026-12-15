@@ -203,3 +203,10 @@ model AuditLog {
   @@index([createdAt])
 }
 
+model OrderTrackRateLimit {
+  key         String   @id
+  windowStart DateTime
+  attempts    Int      @default(0)
+
+  @@index([windowStart])
+}
