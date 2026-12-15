@@ -121,9 +121,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       final hasMissingProducts = savedLines.any(
         (line) => !_knownProducts.containsKey(line.productId),
       );
-      if (!hasMissingProducts) break;
+      if (!hasMissingProducts) { break; }
       await _loadProducts(append: true);
-      if (!mounted || _productError != null) break;
+      if (!mounted || _productError != null) { break; }
     }
 
     final restored = <StoredCartLine>[];
@@ -145,15 +145,15 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             }
           }
         }
-        if (variant == null) continue;
+        if (variant == null) { continue; }
       }
 
       final stock = variant == null
           ? _number(product['stock'])
           : _number(variant['stock']);
-      if (stock < 1) continue;
+      if (stock < 1) { continue; }
       final quantity = line.quantity > stock ? stock : line.quantity;
-      if (quantity < 1) continue;
+      if (quantity < 1) { continue; }
 
       restored.add(StoredCartLine(
         productId: line.productId,
@@ -231,7 +231,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     final effectiveQuery = append ? _activeProductQuery : query.trim();
     final effectiveCategory = category ?? _selectedCategorySlug;
     final page = append ? _productPage : 1;
-    if (append && (!_productsHasMore || _loadingMoreProducts)) return;
+    if (append && (!_productsHasMore || _loadingMoreProducts)) { return; }
 
     setState(() {
       _loadingProducts = !append;
