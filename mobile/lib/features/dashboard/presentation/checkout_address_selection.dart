@@ -1,10 +1,21 @@
+/// Converts the API response into checkout's typed saved-address list.
+List<Map<String, dynamic>> normalizeCheckoutAddresses(dynamic value) {
+  if (value is! List) {
+    return [];
+  }
+  return value
+      .whereType<Map>()
+      .map((item) => Map<String, dynamic>.from(item))
+      .toList();
+}
+
 /// Resolves the saved address that checkout should preselect.
 /// The API is the source of truth for the default flag.
 Map<String, dynamic>? selectDefaultCheckoutAddress(
   Iterable<Map<String, dynamic>> addresses,
 ) {
   for (final address in addresses) {
-    if (address['isDefault'] == true) return address;
+    if (address['isDefault'] == true) {\n      return address;\n    }
   }
   return null;
 }
@@ -14,9 +25,9 @@ Map<String, dynamic>? findCheckoutAddressById(
   Iterable<Map<String, dynamic>> addresses,
   String? addressId,
 ) {
-  if (addressId == null || addressId.isEmpty) return null;
+  if (addressId == null || addressId.isEmpty) {\n    return null;\n  }
   for (final address in addresses) {
-    if (address['id']?.toString() == addressId) return address;
+    if (address['id']?.toString() == addressId) {\n      return address;\n    }
   }
   return null;
 }
