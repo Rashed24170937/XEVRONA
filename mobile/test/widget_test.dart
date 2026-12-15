@@ -9,8 +9,8 @@ void main() {
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Flash deals'), findsOneWidget);
 
-    // The currency label sits below the first viewport in the dashboard list.
-    await tester.ensureVisible(find.text('৳ BDT'));
+    // ListView lazily builds children only when they enter the viewport.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
     await tester.pump();
 
     expect(find.text('৳ BDT'), findsOneWidget);
