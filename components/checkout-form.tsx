@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useCart } from './cart-store';
 import { taka } from '@/lib/format';
 
+type SavedAddress = {id:string;label:string;recipient:string;phone:string;address:string;district:string;isDefault:boolean};
 type Cfg = {
   shipInside: number; shipOutside: number; freeShipOver: number;
   cod: boolean; ssl: boolean; bkash: boolean; bkashNumber: string; nagad: boolean; nagadNumber: string;
 };
 
-export function CheckoutForm({ cfg }: { cfg: Cfg }) {
+export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddresses?: SavedAddress[] }) {
   const { items, ready, subtotal, clear } = useCart();
   const router = useRouter();
   const methods = [
@@ -20,6 +21,9 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
     cfg.nagad && { id: 'NAGAD', title: 'Nagad (Send Money)', hint: `Send to ${cfg.nagadNumber}` },
   ].filter(Boolean) as { id: string; title: string; hint: string }[];
 
+  const initialAddress = savedAddresses.find(a=>a.isDefault) || savedAddresses[0];
+  const [addressId,setAddressId]=useState(initialAddress?.id||'');
+  const [delivery,setDelivery]=useState({name:initialAddress?.recipient||'',phone:initialAddress?.phone||'',address:initialAddress?.address||'',district:initialAddress?.district||''});
   const [area, setArea] = useState<'INSIDE_DHAKA' | 'OUTSIDE_DHAKA'>('INSIDE_DHAKA');
   const [method, setMethod] = useState(methods[0]?.id || '');
   const [busy, setBusy] = useState(false);
@@ -43,8 +47,9 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
     const body = {
       acceptedTerms,
       items: items.map((i) => ({ id: i.id, qty: i.qty })),
-      name: f.get('name'), phone: f.get('phone'), email: f.get('email') || '',
-      address: f.get('address'), district: f.get('district'), area, note: f.get('note') || '',
+      addressId: addressId || undefined,
+      name: delivery.name || f.get('name'), phone: delivery.phone || f.get('phone'), email: f.get('email') || '',
+      address: delivery.address || f.get('address'), district: delivery.district || f.get('district'), area, note: f.get('note') || '',
       paymentMethod: method, trxId: f.get('trxId') || '', senderNumber: f.get('senderNumber') || '',
       website: f.get('website') || '',
     };
@@ -77,11 +82,12 @@ export function CheckoutForm({ cfg }: { cfg: Cfg }) {
     <form className="checkout-grid" onSubmit={submit}>
       <div>
         <h2 className="sub-title">Delivery Information</h2>
-        <input className="field" name="name" placeholder="Your name *" required />
-        <input className="field" name="phone" placeholder="Mobile number * (01XXXXXXXXX)" inputMode="tel" required />
+        {savedAddresses.length>0&&<label className="field">Saved delivery address<select value={addressId} onChange={e=>{const a=savedAddresses.find(x=>x.id===e.target.value);setAddressId(e.target.value);setDelivery(a?{name:a.recipient,phone:a.phone,address:a.address,district:a.district}:{name:'',phone:'',address:'',district:''});}}>{savedAddresses.map(a=><option key={a.id} value={a.id}>{a.label}{a.isDefault?' (Default)':''} — {a.address}, {a.district}</option>)}</select></label>}
+        <input className="field" name="name" placeholder="Your name *" value={delivery.name} onChange={e=>setDelivery(d=>({...d,name:e.target.value}))} required />
+        <input className="field" name="phone" placeholder="Mobile number * (01XXXXXXXXX)" inputMode="tel" value={delivery.phone} onChange={e=>setDelivery(d=>({...d,phone:e.target.value}))} required />
         <input className="field" name="email" type="email" placeholder="Email (optional, for order confirmation)" />
-        <input className="field" name="district" placeholder="District / Thana *" required />
-        <textarea className="field" name="address" rows={3} placeholder="Full address (house, road, area) *" required />
+        <input className="field" name="district" placeholder="District / Thana *" value={delivery.district} onChange={e=>setDelivery(d=>({...d,district:e.target.value}))} required />
+        <textarea className="field" name="address" rows={3} placeholder="Full address (house, road, area) *" value={delivery.address} onChange={e=>setDelivery(d=>({...d,address:e.target.value}))} required />
         <textarea className="field" name="note" rows={2} placeholder="Order note (optional)" />
         <input name="website" tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: '-9999px' }} aria-hidden />
 
