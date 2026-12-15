@@ -912,7 +912,24 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     Expanded(child: _loadingProducts ? const Center(child: CircularProgressIndicator()) :
       _productError != null ? _errorTile(_productError!, () => _loadProducts(query: _searchController.text)) :
       _products.isEmpty ? Center(child: Text(tr('No products found.', 'কোনো পণ্য পাওয়া যায়নি।'))) :
-      ListView.builder(padding: const EdgeInsets.all(12), itemCount: _products.length, itemBuilder: (_, i) => _productTile(_products[i]))),
+      ListView.builder(
+        padding: const EdgeInsets.all(12),
+        itemCount: _products.length + (_productsHasMore ? 1 : 0),
+        itemBuilder: (_, i) {
+          if (i < _products.length) return _productTile(_products[i]);
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Center(
+              child: _loadingMoreProducts
+                  ? const CircularProgressIndicator()
+                  : TextButton(
+                      onPressed: () => _loadProducts(append: true),
+                      child: Text(tr('Load more products', 'আরও পণ্য দেখুন')),
+                    ),
+            ),
+          );
+        },
+      )),
   ]);
 
   Widget _productTile(Map<String, dynamic> p) {
