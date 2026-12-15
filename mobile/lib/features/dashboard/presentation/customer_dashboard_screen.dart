@@ -1,10 +1,13 @@
 // ignore_for_file: prefer_const_constructors
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../cart/data/cart_repository.dart';
 import '../../auth/presentation/sign_in_screen.dart';
 import 'product_details_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -46,6 +49,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   List<Map<String, dynamic>> _orders = [];
   final Map<String, int> _cart = {};
   final Map<String, String?> _cartVariantIds = {};
+  late final CartRepository _cartRepository = CartRepository();
   final _searchController = TextEditingController();
   bool _loadingProfile = true;
   bool _loadingProducts = true;
@@ -83,13 +87,76 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     super.initState();
     // Restore a previously authenticated customer session before falling back to guest mode.
     _loadProfile();
-    _loadProducts();
+    _initializeProductsAndCart();
   }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _initializeProductsAndCart() async {
+    await _loadProducts();
+    await _restoreCart();
+  }
+
+  Future<void> _restoreCart() async {
+    final savedLines = await _cartRepository.load();
+    if (!mounted || savedLines.isEmpty) return;
+
+    final restored = <StoredCartLine>[];
+    for (final line in savedLines) {
+      final product = _knownProducts[line.productId];
+      if (product == null) continue;
+
+      Map? variant;
+      if (line.variantId != null) {
+        final raw = product['variants'];
+        if (raw is List) {
+          for (final item in raw.whereType<Map>()) {
+            if (item['id']?.toString() == line.variantId) {
+              variant = item;
+              break;
+            }
+          }
+        }
+        if (variant == null) continue;
+      }
+
+      final stock = variant == null
+          ? _number(product['stock'])
+          : _number(variant['stock']);
+      if (stock < 1) continue;
+      final quantity = line.quantity > stock ? stock : line.quantity;
+      if (quantity < 1) continue;
+
+      restored.add(StoredCartLine(
+        productId: line.productId,
+        variantId: line.variantId,
+        quantity: quantity,
+      ));
+    }
+
+    if (!mounted) return;
+    setState(() {
+      for (final line in restored) {
+        _cart[line.key] = line.quantity;
+        _cartVariantIds[line.key] = line.variantId;
+      }
+    });
+    if (restored.length != savedLines.length) {
+      await _cartRepository.save(restored);
+    }
+  }
+
+  void _persistCart() {
+    final lines = _cart.entries.map((entry) => StoredCartLine(
+      productId: entry.key.split('::').first,
+      variantId: _cartVariantIds[entry.key],
+      quantity: entry.value,
+    ));
+    unawaited(_cartRepository.save(lines));
   }
 
   Future<void> _loadProfile() async {
@@ -226,6 +293,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       return;
     }
     setState(() { _cart[key] = next; _cartVariantIds[key] = variantId; });
+    _persistCart();
     _message(tr('Added to cart.', 'কার্টে যোগ হয়েছে।'));
   }
 
@@ -251,8 +319,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     final next = (_cart[key] ?? 0) + delta;
     if (next <= 0) {
       setState(() { _cart.remove(key); _cartVariantIds.remove(key); });
+      _persistCart();
     } else if (next <= stock && next <= 100) {
       setState(() => _cart[key] = next);
+      _persistCart();
     }
   }
   Future<void> _editProfile() async {
@@ -495,6 +565,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         });
         if (!mounted) { return; }
         setState(() { _cart.clear(); _tab = 3; });
+        _persistCart();
         await _loadOrders();
         final number = result['number']?.toString() ?? '';
         _message(tr('Order placed: $number', 'অর্ডার সম্পন্ন: $number'));
