@@ -404,54 +404,141 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _overview() => RefreshIndicator(
-    onRefresh: () async { await _loadProfile(); await _loadProducts(); await _loadOrders(); },
-    child: ListView(padding: const EdgeInsets.all(18), children: [
+    onRefresh: () async { if (!_isGuest) await _loadProfile(); await _loadProducts(); if (!_isGuest) await _loadOrders(); },
+    child: ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 24), children: [
+      Row(children: [
+        Expanded(child: TextField(
+          controller: _searchController,
+          textInputAction: TextInputAction.search,
+          onSubmitted: (value) { setState(() => _tab = 1); _loadProducts(query: value); },
+          decoration: InputDecoration(
+            hintText: tr('Search products', 'পণ্য খুঁজুন'),
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: IconButton(icon: const Icon(Icons.camera_alt_outlined), onPressed: () => _message(tr('Visual search is coming soon.', 'ছবি দিয়ে পণ্য খোঁজা শিগগিরই আসছে।'))),
+            filled: true, fillColor: Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+          ),
+        )),
+        const SizedBox(width: 8),
+        IconButton.filledTonal(onPressed: () => _selectTab(4), icon: const Icon(Icons.person_outline)),
+      ]),
+      const SizedBox(height: 12),
+      SizedBox(height: 42, child: ListView(scrollDirection: Axis.horizontal, children: [
+        _categoryChip(Icons.grid_view_rounded, tr('All', 'সব')),
+        _categoryChip(Icons.devices_outlined, tr('Electronics', 'ইলেকট্রনিক্স')),
+        _categoryChip(Icons.checkroom_outlined, tr('Fashion', 'ফ্যাশন')),
+        _categoryChip(Icons.chair_outlined, tr('Home', 'ঘর ও আসবাব')),
+        _categoryChip(Icons.face_retouching_natural_outlined, tr('Beauty', 'বিউটি')),
+        _categoryChip(Icons.toys_outlined, tr('Baby & Kids', 'শিশু')),
+        _categoryChip(Icons.sports_soccer_outlined, tr('Sports', 'খেলাধুলা')),
+      ])),
+      const SizedBox(height: 14),
       Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(color: AppTheme.navy, borderRadius: BorderRadius.circular(24)),
-        child: _isGuest
-          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.public, color: AppTheme.gold, size: 30),
-              const SizedBox(height: 12),
-              Text(tr('Welcome to XEVRONA', 'XEVRONA-তে স্বাগতম'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 6),
-              Text(tr('Browse products and add items to your cart. Sign in only when you are ready to checkout.', 'পণ্য দেখুন ও কার্টে যোগ করুন। অর্ডার করার সময় লগইন করলেই হবে।'), style: const TextStyle(color: Colors.white70)),
-              const SizedBox(height: 12),
-              OutlinedButton(onPressed: _ensureSignedIn, child: Text(tr('Sign in / Create account', 'লগইন / অ্যাকাউন্ট তৈরি'))),
-            ])
-          : Row(children: [
-          CircleAvatar(radius: 28, backgroundColor: Colors.white,
-            foregroundImage: _profileValue('image').isNotEmpty ? NetworkImage(_profileValue('image')) : null,
-            child: _profileValue('image').isEmpty ? const Icon(Icons.person, color: AppTheme.navy, size: 30) : null),
-          const SizedBox(width: 14),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [AppTheme.navy, AppTheme.navySoft]),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_loadingProfile ? tr('Loading account…', 'অ্যাকাউন্ট লোড হচ্ছে…') :
-              (_profileValue('name').isEmpty ? tr('XEVRONA Customer', 'XEVRONA গ্রাহক') : _profileValue('name')),
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(_profileValue('email'), style: TextStyle(color: Colors.white.withValues(alpha: .82))),
+            Text(tr('DISCOVER MORE', 'আরও আবিষ্কার করুন'), style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.w800, letterSpacing: 1.2, fontSize: 11)),
+            const SizedBox(height: 7),
+            Text(tr('Everything you need, in one place.', 'আপনার প্রয়োজনীয় সবকিছু, এক জায়গায়।'), style: const TextStyle(color: Colors.white, fontSize: 20, height: 1.2, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(tr('Shop across every category', 'সব ক্যাটাগরিতে কেনাকাটা করুন'), style: const TextStyle(color: Colors.white70)),
           ])),
+          const SizedBox(width: 8),
+          const Icon(Icons.shopping_bag_outlined, color: AppTheme.gold, size: 48),
         ]),
       ),
-      if (_profileError != null) _errorTile(_profileError!, _loadProfile),
+      if (_isGuest) Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Card(child: ListTile(
+          leading: const Icon(Icons.account_circle_outlined, color: AppTheme.navy),
+          title: Text(tr('Sign in to XEVRONA', 'XEVRONA-তে লগইন করুন')),
+          subtitle: Text(tr('Sign in when you are ready to order.', 'অর্ডার করার সময় লগইন করুন।')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: _ensureSignedIn,
+        )),
+      ) else if (_profileError != null) _errorTile(_profileError!, _loadProfile),
       const SizedBox(height: 18),
-      Text(tr('Your marketplace', 'আপনার মার্কেটপ্লেস'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 12),
-      GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1.5, children: [
-        _shortcut(Icons.storefront, tr('Browse products', 'পণ্য দেখুন'), () => setState(() => _tab = 1)),
-        _shortcut(Icons.shopping_cart, tr('Shopping cart', 'শপিং কার্ট'), () => setState(() => _tab = 2), subtitle: '$_cartCount'),
-        _shortcut(Icons.receipt_long, tr('My orders', 'আমার অর্ডার'), () => _selectTab(3), subtitle: '${_orders.length}'),
-        _shortcut(Icons.manage_accounts, tr('Edit profile', 'প্রোফাইল সম্পাদনা'), _editProfile),
+      Row(children: [
+        Expanded(child: Text(tr('Flash deals', 'বিশেষ অফার'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800))),
+        TextButton(onPressed: () => _selectTab(1), child: Text(tr('See all', 'সব দেখুন'))),
       ]),
-      const SizedBox(height: 18),
-      Card(child: ListTile(leading: const Icon(Icons.account_balance_wallet_outlined, color: AppTheme.navy), title: Text(tr('Marketplace base currency', 'মার্কেটপ্লেসের মূল মুদ্রা')), trailing: const Text('৳ BDT', style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.navy)))),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: const Color(0xFFFFE9E4), borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          const Icon(Icons.bolt, color: Color(0xFFD83A2E)),
+          const SizedBox(width: 8),
+          Expanded(child: Text(tr('Deals across multiple product categories', 'বিভিন্ন ক্যাটাগরিতে অফার'), style: const TextStyle(color: Color(0xFF9D332B), fontWeight: FontWeight.w700))),
+          const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF9D332B)),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      Row(children: [
+        Expanded(child: Text(tr('Explore products', 'পণ্য দেখুন'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800))),
+        Text('৳ BDT', style: TextStyle(color: AppTheme.navySoft, fontWeight: FontWeight.w700)),
+      ]),
+      const SizedBox(height: 10),
+      if (_loadingProducts) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator()))
+      else if (_productError != null) _errorTile(_productError!, _loadProducts)
+      else if (_products.isEmpty) Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(tr('Products will appear here when published by XEVRONA.', 'XEVRONA থেকে পণ্য প্রকাশ হলে এখানে দেখা যাবে।'))))
+      else _productGrid(_products),
       const SizedBox(height: 12),
-      Text(tr('Featured products', 'নির্বাচিত পণ্য'), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 8),
-      ..._products.take(3).map(_productTile),
-      OutlinedButton(onPressed: () => setState(() => _tab = 1), child: Text(tr('View all products', 'সব পণ্য দেখুন'))),
+      OutlinedButton(onPressed: () => _selectTab(1), child: Text(tr('Browse all products', 'সব পণ্য দেখুন'))),
     ]),
   );
+
+  Widget _categoryChip(IconData icon, String label) => Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: ActionChip(
+      avatar: Icon(icon, size: 17, color: AppTheme.navy),
+      label: Text(label),
+      onPressed: () { setState(() => _tab = 1); _loadProducts(); },
+      backgroundColor: Colors.white,
+      side: BorderSide(color: AppTheme.navy.withValues(alpha: .10)),
+    ),
+  );
+
+  Widget _productGrid(List<Map<String, dynamic>> products) => GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: products.length,
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: .68,
+    ),
+    itemBuilder: (context, index) {
+      final p = products[index];
+      final images = p['images'] is List ? (p['images'] as List) : const [];
+      final imageUrl = images.isNotEmpty ? images.first.toString() : '';
+      final stock = _number(p['stock']);
+      return Card(
+        clipBehavior: Clip.antiAlias,
+        margin: EdgeInsets.zero,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: SizedBox(width: double.infinity, child: imageUrl.isEmpty
+            ? const ColoredBox(color: Color(0xFFECEAE3), child: Icon(Icons.image_outlined, color: AppTheme.navy, size: 42))
+            : Image.network(imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFECEAE3), child: Icon(Icons.broken_image_outlined))))),
+          Padding(padding: const EdgeInsets.fromLTRB(10, 8, 10, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(p['name']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.navy, height: 1.15)),
+            const SizedBox(height: 5),
+            Text('৳${_number(p['price'])} BDT', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFB83B32), fontSize: 16)),
+            Row(children: [
+              Expanded(child: Text(stock > 0 ? tr('Available', 'পাওয়া যাচ্ছে') : tr('Sold out', 'স্টক শেষ'), style: Theme.of(context).textTheme.bodySmall)),
+              IconButton.filledTonal(
+                visualDensity: VisualDensity.compact,
+                onPressed: stock > 0 && !_busy ? () => _addToCart(p) : null,
+                icon: const Icon(Icons.add_shopping_cart, size: 18),
+              ),
+            ]),
+          ])),
+        ]),
+      );
+    },
+  );
+
 
   Widget _shortcut(IconData icon, String label, VoidCallback onTap, {String? subtitle}) => Card(
     child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14), child: Padding(
