@@ -61,6 +61,14 @@ class ApiClient {
     return _decode(response);
   }
 
+  Future<Map<String, dynamic>> delete(String path) async {
+    final response = await _client.delete(
+      _uri(path),
+      headers: await _headers(),
+    );
+    return _decode(response);
+  }
+
   Future<void> logout() async {
     final request = http.Request('POST', _uri('/api/customer/logout'))
       ..followRedirects = false
