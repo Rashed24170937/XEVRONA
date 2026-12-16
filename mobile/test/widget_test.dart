@@ -10,6 +10,14 @@ void main() {
 
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('New Arrivals'), findsOneWidget);
+    final appContext = tester.element(find.text('Overview').first);
+    expect(
+      Localizations.of<MaterialLocalizations>(
+        appContext,
+        MaterialLocalizations,
+      ),
+      isNotNull,
+    );
 
     // ListView lazily builds children only when they enter the viewport.
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
