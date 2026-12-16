@@ -482,13 +482,16 @@ class _SignInScreenState extends State<SignInScreen> {
                     : () => setState(() {
                           _codeSent = false;
                           _secondFactor = false;
+                          _forgotMode = false;
+                          _registerMode = false;
+                          _passwordMode = true;
                           _codeController.clear();
                           _error = null;
                         }),
-                child: Text(tr('Use another email', 'অন্য ইমেইল ব্যবহার করুন')),
+                child: Text(tr('Back to sign in', 'লগইনে ফিরে যান')),
               ),
               TextButton(
-                onPressed: _loading ? null : _requestCode,
+                onPressed: _loading ? null : (_forgotMode ? _openForgotPassword : _requestCode),
                 child: Text(tr('Send a new code', 'নতুন কোড পাঠান')),
               ),
             ],
