@@ -170,6 +170,23 @@ class _SignInScreenState extends State<SignInScreen> {
       _error = null;
     });
     try {
+      if (_forgotMode) {
+        await widget.repository.completePasswordReset(
+          email: _emailController.text,
+          code: _codeController.text,
+          password: _passwordController.text,
+        );
+        if (!mounted) return;
+        setState(() {
+          _forgotMode = false;
+          _codeSent = false;
+          _passwordMode = true;
+          _passwordController.clear();
+          _codeController.clear();
+          _error = 'Password changed. Sign in with your new password.';
+        });
+        return;
+      }
       final result = _registerMode
           ? await widget.repository.completeRegistration(
               name: _nameController.text,
@@ -359,6 +376,18 @@ class _SignInScreenState extends State<SignInScreen> {
                 _emailController.text,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
+              if (_forgotMode) ...[
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.newPassword],
+                  decoration: InputDecoration(
+                    labelText: tr('New password (6–15 characters)', 'নতুন পাসওয়ার্ড (৬–১৫ অক্ষর)'),
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ],
               const SizedBox(height: 14),
               TextField(
                 controller: _codeController,
@@ -388,7 +417,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     )
                   : Text(
                       _codeSent
-                          ? tr('Verify code', 'কোড যাচাই করুন')
+                          ? tr(_forgotMode ? 'Reset password' : 'Verify code', _forgotMode ? 'পাসওয়ার্ড পরিবর্তন করুন' : 'কোড যাচাই করুন')
                           : tr(_registerMode ? 'Create account and send code' : 'Send code', _registerMode ? 'অ্যাকাউন্ট তৈরি ও কোড পাঠান' : 'কোড পাঠান'),
                     ),
             ),
