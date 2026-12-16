@@ -63,3 +63,15 @@ flutter analyze
 flutter test
 flutter build apk --debug
 ```
+
+
+## Native Google and Facebook sign-in
+
+The Flutter app supports a PKCE-protected mobile OAuth handoff through the XEVRONA backend. Configure the existing Google and Facebook OAuth client credentials and register the backend callback URL for each provider:
+
+- `https://xevrona.shop/api/customer/oauth/callback/google`
+- `https://xevrona.shop/api/customer/oauth/callback/facebook`
+
+The app returns through the `xevrona://oauth/callback` scheme. Android and iOS URL-scheme handlers are included. The backend stores only a hash of the short-lived, single-use handoff ticket and validates the PKCE verifier and app state before issuing the app session cookie. Customer email-based second-factor verification remains required when enabled.
+
+Provider login cannot be tested end-to-end until valid provider credentials and callback URLs are configured in the provider consoles. Do not deploy the backend migration or app changes to production without the release approval.

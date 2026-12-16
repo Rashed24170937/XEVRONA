@@ -28,6 +28,17 @@
 	<string>XEVRONA lets you choose photos for your profile and product listings.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>XEVRONA uses your location to fill in your delivery address when you choose Current Location.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>shop.xevrona.mobile.oauth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>xevrona</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

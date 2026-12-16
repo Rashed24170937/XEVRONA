@@ -5,6 +5,21 @@ class AuthRepository {
 
   final ApiClient _api;
 
+  Future<Map<String, dynamic>> redeemMobileOAuth({
+    required String ticket,
+    required String verifier,
+    required String state,
+  }) {
+    return _api.post(
+      '/api/customer/oauth/redeem',
+      body: <String, dynamic>{
+        'ticket': ticket,
+        'verifier': verifier,
+        'state': state,
+      },
+    );
+  }
+
   Future<void> requestPasswordLogin({
     required String email,
     required String password,

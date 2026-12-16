@@ -76,7 +76,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
         return fail('verification-email-failed');
       }
       const res = NextResponse.redirect(appUrl(`/login?step=second&email=${encodeURIComponent(email)}`));
-      res.cookies.set('xv_customer_2fa', customer.id, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 300 });
+      res.cookies.set('xv_customer_2fa', await createCustomerChallenge(customer.id), { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 300 });
       res.cookies.delete(`xv_oauth_${provider}`);
       return res;
     }

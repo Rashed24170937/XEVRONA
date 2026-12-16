@@ -1,11 +1,22 @@
 import crypto from 'crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 
+const APP_STATE_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
+const PKCE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
   if (provider !== 'google' && provider !== 'facebook') return NextResponse.json({ error: 'Unsupported provider' }, { status: 404 });
   const clientId = provider === 'google' ? process.env.GOOGLE_CLIENT_ID : process.env.FACEBOOK_APP_ID;
   if (!clientId) return NextResponse.redirect(new URL('/login?error=provider-not-configured', req.url));
+
+  const mobile = req.nextUrl.searchParams.get('mobile') === '1';
+  const appState = req.nextUrl.searchParams.get('app_state') || '';
+  const codeChallenge = req.nextUrl.searchParams.get('code_challenge') || '';
+  if (mobile && (!APP_STATE_PATTERN.test(appState) || !PKCE_PATTERN.test(codeChallenge))) {
+    return NextResponse.json({ error: 'Invalid mobile OAuth parameters' }, { status: 400 });
+  }
+
   const state = crypto.randomBytes(32).toString('hex');
   const base = process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin;
   const callback = `${base}/api/customer/oauth/callback/${provider}`;
@@ -18,7 +29,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   url.searchParams.set('state', state);
   if (provider === 'google') { url.searchParams.set('scope', 'openid email profile'); url.searchParams.set('prompt', 'select_account'); }
   else { url.searchParams.set('scope', 'email,public_profile'); }
+
   const res = NextResponse.redirect(url);
-  res.cookies.set(`xv_oauth_${provider}`, state, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 600 });
+  const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' as const, path: '/', maxAge: 600 };
+  res.cookies.set(`xv_oauth_${provider}`, state, cookieOptions);
+  res.cookies.set(`xv_oauth_mobile_${provider}`, mobile ? '1' : '0', cookieOptions);
+  if (mobile) {
+    res.cookies.set(`xv_oauth_app_state_${provider}`, appState, cookieOptions);
+    res.cookies.set(`xv_oauth_pkce_${provider}`, codeChallenge, cookieOptions);
+  }
   return res;
 }

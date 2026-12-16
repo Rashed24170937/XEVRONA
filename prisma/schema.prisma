@@ -93,6 +93,7 @@ model Customer {
   updatedAt  DateTime @updatedAt
   addresses  CustomerAddress[]
   accountLogs CustomerAccountLog[]
+  mobileOAuthTickets MobileOAuthTicket[]
 
   @@index([phone])
 }
@@ -255,5 +256,24 @@ model CustomerAccountLog {
   phone      String?
   createdAt  DateTime @default(now())
 
+  @@index([customerId, createdAt])
+}
+
+
+model MobileOAuthTicket {
+  id             String   @id @default(cuid())
+  ticketHash     String   @unique
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  codeChallenge  String
+  appStateHash   String
+  provider       String
+  accountCreated Boolean  @default(false)
+  twoFactorToken String?
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime @default(now())
+
+  @@index([expiresAt])
   @@index([customerId, createdAt])
 }
