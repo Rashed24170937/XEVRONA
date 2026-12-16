@@ -120,23 +120,30 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   }
 
   Future<void> _signOut() async {
+    // Push-token cleanup is best-effort; it must not block local sign-out.
     try {
       await FirebasePushService.instance.deactivateStaff(widget.apiClient);
-      await widget.apiClient.logoutStaff(portal: widget.portal);
-      if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              tr(
-                'Could not sign out. Try again.',
-                'লগআউট করা যায়নি। আবার চেষ্টা করুন।',
-              ),
-            ),
-          ),
-        );
+      // Continue with session cleanup.
+    }
+    try {
+      await widget.apiClient.logoutStaff(portal: widget.portal);
+    } catch (_) {
+      try {
+        await widget.apiClient.clearStaffSession();
+      } catch (_) {
+        // Restore the signed-out interface even if secure storage is unavailable.
       }
+    }
+    if (mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            tr('You have been signed out.', 'আপনি সফলভাবে লগআউট করেছেন।'),
+          ),
+        ),
+      );
     }
   }
 
