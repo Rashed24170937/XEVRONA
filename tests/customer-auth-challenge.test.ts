@@ -12,6 +12,12 @@ const secretValue = 'xevrona-ci-auth-secret-with-more-than-32-characters';
 process.env.AUTH_SECRET = secretValue;
 const signingKey = new TextEncoder().encode(secretValue);
 
+function tamperSignature(token: string) {
+  const [header, payload, signature] = token.split('.');
+  const changedFirstCharacter = signature[0] === 'a' ? 'b' : 'a';
+  return `${header}.${payload}.${changedFirstCharacter}${signature.slice(1)}`;
+}
+
 test('customer 2FA challenge is a signed token bound to the customer ID', async () => {
   const token = await createCustomerChallenge('customer-123');
   assert.equal(await getCustomerChallengeId(token), 'customer-123');
@@ -19,7 +25,7 @@ test('customer 2FA challenge is a signed token bound to the customer ID', async 
 
 test('customer 2FA challenge rejects a modified signature', async () => {
   const token = await createCustomerChallenge('customer-123');
-  const tampered = token.slice(0, -1) + (token.endsWith('a') ? 'b' : 'a');
+  const tampered = tamperSignature(token);
   assert.equal(await getCustomerChallengeId(tampered), null);
 });
 
@@ -51,7 +57,7 @@ test('customer session token is signed and bound to the customer ID', async () =
 
 test('customer session rejects tampered signatures and 2FA challenge tokens', async () => {
   const session = await createCustomerSessionToken('customer-456');
-  const tampered = session.slice(0, -1) + (session.endsWith('a') ? 'b' : 'a');
+  const tampered = tamperSignature(session);
   assert.equal(await getCustomerSessionId(tampered), null);
 
   const challenge = await createCustomerChallenge('customer-456');
