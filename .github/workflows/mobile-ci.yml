@@ -209,7 +209,9 @@ jobs:
           DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
 
       - name: Prepare legacy schema baseline in disposable CI database
-        run: npx prisma db push --schema=prisma/schema.ci-baseline.prisma --skip-generate
+        run: |
+          npx prisma db push --schema=prisma/schema.ci-baseline.prisma --skip-generate
+          npx prisma db execute --file=prisma/ci-baseline-sequence.sql --schema=prisma/schema.ci-baseline.prisma
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
           DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
