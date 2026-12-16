@@ -1,5 +1,4 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/config/app_config.dart';
@@ -93,13 +92,8 @@ class _XevronaAppState extends State<XevronaApp> {
       ),
       locale: _locale,
       supportedLocales: AppConfig.supportedLocales,
-      // material_ui is a standalone design-system package. Its widgets need
-      // the matching localization delegates from the same package.
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      // Use delegates from the same standalone package as the Material widgets.
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: CustomerDashboardScreen(
         locale: _locale,
         onLocaleChanged: _changeLocale,
