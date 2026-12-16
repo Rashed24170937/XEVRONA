@@ -1464,37 +1464,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Future<void> _openPolicy(String url) async {
-    final uri = Uri.parse(url);
-    try {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              tr(
-                'Could not open the policy page.',
-                'নীতিমালা পৃষ্ঠা খোলা যায়নি।',
-              ),
-            ),
-          ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              tr(
-                'Could not open the policy page.',
-                'নীতিমালা পৃষ্ঠা খোলা যায়নি।',
-              ),
-            ),
-          ),
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
