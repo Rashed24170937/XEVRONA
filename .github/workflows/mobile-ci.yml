@@ -214,28 +214,16 @@ jobs:
           from pathlib import Path
 
           schema = Path("prisma/schema.prisma").read_text()
-          baseline = "\\n".join(
+          baseline = "\n".join(
               line for line in schema.splitlines()
               if not line.lstrip().startswith(("canReadOrders ", "canManageOrders "))
-          ) + "\\n"
+          ) + "\n"
           Path("prisma/schema.ci-baseline.prisma").write_text(baseline)
           PY
           npx prisma db push --schema=prisma/schema.ci-baseline.prisma --skip-generate
           while IFS= read -r migration; do
             npx prisma migrate resolve --applied "$migration"
-          done < <(find prisma/migrations -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' | sort | grep -v '^20261216010000_staff_order_permissions
-      - name: Type-check web and mobile API routes
-        run: npx tsc --noEmit
-        env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
-          DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
-
-      - name: Run backend tests
-        run: npm test
-        env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
-          DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
-)
+          done < <(find prisma/migrations -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | grep -v '20261216010000_staff_order_permissions')
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
           DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
