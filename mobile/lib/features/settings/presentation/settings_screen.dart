@@ -134,6 +134,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           actions: [
+            if (_phone.isNotEmpty)
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, ''),
+                child: Text(
+                  tr('Remove number', 'নম্বর মুছে ফেলুন'),
+                  style: const TextStyle(color: Colors.red),
+                ),
+              ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(tr('Cancel', 'বাতিল')),
