@@ -99,6 +99,8 @@ jobs:
           fi
 
   flutter-checks:
+    needs: format-mobile
+    if: always() && (needs.format-mobile.result == 'success' || needs.format-mobile.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -145,6 +147,8 @@ jobs:
           retention-days: 7
 
   ios-check:
+    needs: format-mobile
+    if: always() && (needs.format-mobile.result == 'success' || needs.format-mobile.result == 'skipped')
     runs-on: macos-latest
     timeout-minutes: 30
     defaults:
