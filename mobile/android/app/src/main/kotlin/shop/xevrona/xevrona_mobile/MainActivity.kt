@@ -100,10 +100,17 @@ class MainActivity : FlutterActivity() {
             if (!cursor.moveToFirst()) return
             val statusColumn = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
             val status = if (statusColumn >= 0) cursor.getInt(statusColumn) else -1
-            if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                openInstaller(downloadId)
-            } else {
-                preferences.edit().remove("pending_download_id").apply()
+            when (status) {
+                DownloadManager.STATUS_SUCCESSFUL -> openInstaller(downloadId)
+                DownloadManager.STATUS_FAILED -> {
+                    preferences.edit()
+                        .remove("pending_download_id")
+                        .putBoolean("install_permission_prompted", false)
+                        .apply()
+                }
+                // A resumed app may find the download still pending, running, or
+                // paused. Keep its ID so ACTION_DOWNLOAD_COMPLETE can handle it.
+                else -> Unit
             }
         }
     }
