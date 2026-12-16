@@ -15,6 +15,26 @@ class AuthRepository {
     );
   }
 
+  Future<void> requestPhoneLogin({required String phone}) async {
+    await _api.post(
+      '/api/customer/phone-login/request',
+      body: <String, dynamic>{'phone': phone.trim()},
+    );
+  }
+
+  Future<Map<String, dynamic>> verifyPhoneLogin({
+    required String phone,
+    required String code,
+  }) {
+    return _api.post(
+      '/api/customer/phone-login/verify',
+      body: <String, dynamic>{
+        'phone': phone.trim(),
+        'code': code.trim(),
+      },
+    );
+  }
+
   Future<void> requestEmailCode({required String email, String? name}) async {
     await _api.post(
       '/api/customer/otp/request',
