@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const schema = z.object({
   phone: z.string().trim().max(30).refine(
-    (value) => value === '' || /^\\+[1-9]\\d{7,14}$/.test(value),
+    (value) => value === '' || /^\+[1-9]\d{7,14}$/.test(value),
     'Enter a valid phone number in international format, e.g. +8801XXXXXXXXX.',
   ),
 });
