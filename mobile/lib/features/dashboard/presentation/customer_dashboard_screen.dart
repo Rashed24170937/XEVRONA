@@ -107,7 +107,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   String _deliveryAreaForDistrict(dynamic value) {
     final district = value?.toString().trim().toLowerCase() ?? '';
-    return district == 'dhaka' || district.contains('dhaka city')
+    return district.contains('dhaka')
         ? 'INSIDE_DHAKA'
         : 'OUTSIDE_DHAKA';
   }
@@ -1096,7 +1096,12 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                       district,
                       tr('District', 'জেলা'),
                       required: true,
-                      onChanged: (_) => selectedAddressId = null,
+                      onChanged: (value) {
+                        selectedAddressId = null;
+                        setDialogState(
+                          () => area = _deliveryAreaForDistrict(value),
+                        );
+                      },
                     ),
                     DropdownButtonFormField<String>(
                       initialValue: area,
