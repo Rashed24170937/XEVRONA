@@ -31,7 +31,7 @@ async function mobileTicketRedirect(input: {
   const res = NextResponse.redirect(
     `xevrona://oauth/callback?ticket=${encodeURIComponent(ticket)}&state=${encodeURIComponent(input.appState)}`,
   );
-  for (const name of ['xv_oauth_google', 'xv_oauth_facebook', 'xv_oauth_mobile_google', 'xv_oauth_mobile_facebook', 'xv_oauth_app_state_google', 'xv_oauth_app_state_facebook', 'xv_oauth_pkce_google', 'xv_oauth_pkce_facebook']) {
+  for (const name of ['xv_oauth_google', 'xv_oauth_facebook', 'xv_oauth_mobile_google', 'xv_oauth_mobile_facebook', 'xv_oauth_app_state_google', 'xv_oauth_app_state_facebook', 'xv_oauth_pkce_google', 'xv_oauth_pkce_facebook', 'xv_oauth_link_google', 'xv_oauth_link_facebook']) {
     res.cookies.delete(name);
   }
   return res;
@@ -103,6 +103,53 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
       const p = await profileRes.json();
       if (!p.email || !p.id) return fail('facebook-email-required');
       email = String(p.email).toLowerCase(); name = String(p.name || email.split('@')[0]); image = p.picture?.data?.url || null; providerId = String(p.id);
+    }
+    const linkToken = req.cookies.get(`xv_oauth_link_${provider}`)?.value;
+    if (linkToken) {
+      if (!mobile || !validMobileContext) return fail('link-expired');
+      const intent = await prisma.mobileOAuthLinkIntent.findUnique({
+        where: { tokenHash: sha256(linkToken) },
+      });
+      if (!intent || intent.provider !== provider || intent.usedAt || intent.expiresAt <= new Date()) return fail('link-expired');
+      const existingProviderAccount = await prisma.customer.findFirst({
+        where: provider === 'google' ? { googleId: providerId } : { facebookId: providerId },
+        select: { id: true },
+      });
+      if (existingProviderAccount && existingProviderAccount.id !== intent.customerId) return fail('provider-already-linked');
+      const target = await prisma.customer.findUnique({
+        where: { id: intent.customerId },
+        select: { id: true, googleId: true, facebookId: true, image: true, phone: true },
+      });
+      if (!target) return fail('link-expired');
+      const currentProviderId = provider === 'google' ? target.googleId : target.facebookId;
+      if (currentProviderId && currentProviderId !== providerId) return fail('provider-already-linked');
+      await prisma.$transaction(async (tx) => {
+        const consumed = await tx.mobileOAuthLinkIntent.updateMany({
+          where: { id: intent.id, usedAt: null, expiresAt: { gt: new Date() } },
+          data: { usedAt: new Date() },
+        });
+        if (consumed.count !== 1) throw new Error('OAUTH_LINK_INTENT_ALREADY_USED');
+        await tx.customer.update({
+          where: { id: target.id },
+          data: {
+            ...(provider === 'google' ? { googleId: providerId } : { facebookId: providerId }),
+            image: target.image || image,
+          },
+        });
+        await tx.customerAccountLog.create({
+          data: {
+            customerId: target.id,
+            event: 'OAUTH_ACCOUNT_LINKED',
+            detail: provider === 'google' ? 'Google account linked to existing customer account' : 'Facebook account linked to existing customer account',
+            phone: target.phone,
+          },
+        });
+      });
+      const linked = NextResponse.redirect(
+        `xevrona://oauth/callback?linked=${provider}&state=${encodeURIComponent(appState)}`,
+      );
+      for (const name of ['xv_oauth_google', 'xv_oauth_facebook', 'xv_oauth_mobile_google', 'xv_oauth_mobile_facebook', 'xv_oauth_app_state_google', 'xv_oauth_app_state_facebook', 'xv_oauth_pkce_google', 'xv_oauth_pkce_facebook', 'xv_oauth_link_google', 'xv_oauth_link_facebook']) linked.cookies.delete(name);
+      return linked;
     }
     const where = provider === 'google' ? { googleId: providerId } : { facebookId: providerId };
     let customer = await prisma.customer.findFirst({ where });

@@ -1,3 +1,9 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:app_links/app_links.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -51,6 +57,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _twoFactorEnabled = false;
   late String _email;
   late String _phone;
+  final AppLinks _appLinks = AppLinks();
+  StreamSubscription<Uri>? _oauthLinkSubscription;
+  static const _oauthStateKey = 'mobile_oauth_link_state';
 
   bool get _bn => widget.locale.languageCode == 'bn';
   String tr(String en, String bn) => _bn ? bn : en;
@@ -62,6 +71,67 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _email = widget.email;
     _phone = widget.phone;
     _loadPreferences();
+    _oauthLinkSubscription = _appLinks.uriLinkStream.listen(_handleOAuthLink);
+    _appLinks.getInitialLink().then((uri) { if (uri != null) _handleOAuthLink(uri); });
+  }
+
+  @override
+  void dispose() {
+    _oauthLinkSubscription?.cancel();
+    super.dispose();
+  }
+
+  String _randomOAuthToken() {
+    final bytes = List<int>.generate(32, (_) => Random.secure().nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
+  }
+
+  Future<void> _linkOAuth(String provider) async {
+    final verifier = _randomOAuthToken();
+    final state = _randomOAuthToken();
+    final challenge = base64Url.encode(sha256.convert(utf8.encode(verifier)).bytes).replaceAll('=', '');
+    try {
+      final response = await widget.apiClient.post(
+        '/api/customer/oauth/link/start',
+        body: {'provider': provider, 'appState': state, 'codeChallenge': challenge},
+      );
+      final linkToken = response['linkToken']?.toString();
+      if (linkToken == null || linkToken.isEmpty) throw const ApiException('Could not start account linking.');
+      await _storage.write(key: _oauthStateKey, value: state);
+      final uri = Uri.parse('https://xevrona.shop/api/customer/oauth/start/$provider').replace(queryParameters: {
+        'mobile': '1', 'app_state': state, 'code_challenge': challenge, 'link_token': linkToken,
+      });
+      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        await _storage.delete(key: _oauthStateKey);
+        throw const ApiException('Could not open the sign-in provider.');
+      }
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Could not link this account. Please try again.', 'অ্যাকাউন্ট যুক্ত করা যায়নি। আবার চেষ্টা করুন।'))));
+    }
+  }
+
+  Future<void> _handleOAuthLink(Uri uri) async {
+    if (uri.scheme != 'xevrona' || uri.host != 'oauth' || uri.path != '/callback') return;
+    final expected = await _storage.read(key: _oauthStateKey);
+    final returned = uri.queryParameters['state'];
+    if (expected == null || returned != expected) return;
+    await _storage.delete(key: _oauthStateKey);
+    if (!mounted) return;
+    final linked = uri.queryParameters['linked'];
+    final error = uri.queryParameters['error'];
+    final message = linked == 'google'
+        ? tr('Google account linked successfully.', 'Google অ্যাকাউন্ট সফলভাবে যুক্ত হয়েছে।')
+        : linked == 'facebook'
+            ? tr('Facebook account linked successfully.', 'Facebook অ্যাকাউন্ট সফলভাবে যুক্ত হয়েছে।')
+            : error == 'provider-not-configured'
+                ? tr('This provider is not configured yet.', 'এই Provider এখনো কনফিগার করা হয়নি।')
+                : error == 'provider-already-linked'
+                    ? tr('This provider account is linked to another XEVRONA account.', 'এই Provider অন্য XEVRONA অ্যাকাউন্টে যুক্ত আছে।')
+                    : tr('Account linking failed or expired. Please try again.', 'অ্যাকাউন্ট যুক্ত হয়নি বা সময় শেষ হয়েছে। আবার চেষ্টা করুন।');
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _loadPreferences() async {
@@ -409,6 +479,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       _divider(),
       _tile(
+        tr('Link Google / Facebook', 'Google / Facebook যুক্ত করুন'),
+        Icons.link,
+        _openOAuthLinkOptions,
+        subtitle: tr('Connect a provider to this signed-in account', 'লগইন করা অ্যাকাউন্টের সাথে Provider যুক্ত করুন'),
+      ),
+      _divider(),
+      _tile(
         tr('Two-factor authentication', 'টু-ফ্যাক্টর নিরাপত্তা'),
         Icons.verified_user_outlined,
         () => _openTwoFactor(),
@@ -437,6 +514,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     ]);
+  }
+
+  Future<void> _openOAuthLinkOptions() async {
+    final provider = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(leading: const Icon(Icons.g_mobiledata), title: const Text('Google'), onTap: () => Navigator.pop(sheetContext, 'google')),
+          ListTile(leading: const Icon(Icons.facebook), title: const Text('Facebook'), onTap: () => Navigator.pop(sheetContext, 'facebook')),
+        ]),
+      ),
+    );
+    if (provider != null) await _linkOAuth(provider);
   }
 
   Future<void> _openChangePassword() async {

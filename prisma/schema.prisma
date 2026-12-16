@@ -94,6 +94,7 @@ model Customer {
   addresses  CustomerAddress[]
   accountLogs CustomerAccountLog[]
   mobileOAuthTickets MobileOAuthTicket[]
+  mobileOAuthLinkIntents MobileOAuthLinkIntent[]
 
   @@index([phone])
 }
@@ -276,4 +277,19 @@ model MobileOAuthTicket {
 
   @@index([expiresAt])
   @@index([customerId, createdAt])
+}
+
+
+model MobileOAuthLinkIntent {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  customerId String
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  provider  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([customerId, createdAt])
+  @@index([expiresAt])
 }
