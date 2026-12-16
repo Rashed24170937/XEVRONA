@@ -366,8 +366,7 @@ void main() {
         value: any(named: 'value'),
       ),
     ).thenAnswer((invocation) async {
-      storedCookies =
-          invocation.namedArguments[#value] as String;
+      storedCookies = invocation.namedArguments[#value] as String;
     });
     final client = MockClient((request) async {
       if (request.url.path == '/api/customer/phone-login/verify') {
@@ -397,7 +396,8 @@ void main() {
     api.close();
   });
 
-  test('replaces the phone OTP challenge with a customer session after email 2FA',
+  test(
+      'replaces the phone OTP challenge with a customer session after email 2FA',
       () async {
     String? storedCookies;
     when(() => storage.read(key: any(named: 'key')))
@@ -408,8 +408,7 @@ void main() {
         value: any(named: 'value'),
       ),
     ).thenAnswer((invocation) async {
-      storedCookies =
-          invocation.namedArguments[#value] as String;
+      storedCookies = invocation.namedArguments[#value] as String;
     });
     when(() => storage.delete(key: any(named: 'key'))).thenAnswer((_) async {
       storedCookies = null;
@@ -454,5 +453,4 @@ void main() {
     expect(storedCookies, 'xv_customer=final-session');
     api.close();
   });
-
 }
