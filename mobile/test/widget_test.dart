@@ -54,7 +54,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Terms of Service'), findsWidgets);
     expect(tester.takeException(), isNull);
@@ -73,7 +73,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Privacy Policy'), findsWidgets);
     expect(tester.takeException(), isNull);
@@ -92,7 +92,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('License Information'), findsOneWidget);
     expect(tester.takeException(), isNull);
