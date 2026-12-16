@@ -96,3 +96,12 @@ Reviewed the complete 103-file comparison at the integration boundary, including
 - Commits `893f34c` and `e82959e` update CI validation behavior and path filters.
 - A fresh CI run is expected from the workflow changes. CI #231's green result validates the prior code commit, not these new workflow corrections.
 - Release decision remains **NOT RELEASE READY** pending fresh CI, production API rollout planning, device testing, and release signing.
+
+
+## Security hardening follow-up — 2026-12-16
+
+- The first mobile CI workflow version granted repository write and Actions write permissions to the CI job and attempted to auto-commit formatter changes. This was unnecessary privilege for a validation workflow, particularly because the same workflow also runs for pull requests.
+- Restricted workflow token permissions to `contents: read`; removed automatic Git push and workflow-dispatch behavior; Dart formatting is now a non-mutating check using `dart format --output=none --set-exit-if-changed lib test`.
+- Change commit: `f80645c45f26c6977b84669e2b3488753435dd06` on `feat/mobile-app-foundation`.
+- CI #233 passed all three jobs on its previous workflow/code revision. A fresh CI #234 is running against this least-privilege workflow revision; do not treat #233 as validation of this change.
+- No changes to `main`, Render, production database, payment settings, or live website. No merge, PR, migration, release tag, or signed APK was created.
