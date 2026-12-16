@@ -81,7 +81,8 @@ class ApiClient {
       await http.MultipartFile.fromPath(fieldName, filePath),
     );
     final streamed = await _client.send(request).timeout(_requestTimeout);
-    final response = await http.Response.fromStream(streamed).timeout(_requestTimeout);
+    final response = await http.Response.fromStream(streamed)
+        .timeout(_requestTimeout);
     return _decode(response);
   }
 
@@ -91,7 +92,8 @@ class ApiClient {
         ..followRedirects = false
         ..headers.addAll(await _headers());
       final streamed = await _client.send(request).timeout(_requestTimeout);
-      final response = await http.Response.fromStream(streamed).timeout(_requestTimeout);
+      final response = await http.Response.fromStream(streamed)
+          .timeout(_requestTimeout);
       await _saveCookies(response.headers['set-cookie']);
       if (response.statusCode >= 500) {
         throw ApiException(
