@@ -1317,25 +1317,33 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   Future<void> _signOut() async {
     setState(() => _busy = true);
+
+    // Push-token cleanup must not prevent the customer session from ending.
     try {
       await FirebasePushService.instance.deactivateCustomer(widget.apiClient);
-      await widget.apiClient.logout();
-      if (!mounted) {
-        return;
-      }
-      Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      setState(() => _busy = false);
-      _message(
-        tr(
-          'Could not sign out. Please try again.',
-          'লগআউট করা যায়নি। আবার চেষ্টা করুন।',
-        ),
-      );
+      // The API session is still cleared below even if FCM is unavailable.
     }
+
+    try {
+      await widget.apiClient.logout();
+    } catch (_) {
+      // The API client clears the local customer cookie after the logout request.
+      // Clear it explicitly as a fallback for transport failures as well.
+      await widget.apiClient.clearCustomerSession();
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _profile = null;
+      _orders = [];
+      _isGuest = true;
+      _loadingProfile = false;
+      _profileError = null;
+      _tab = 0;
+      _busy = false;
+    });
+    _message(tr('You have been signed out.', 'আপনি সফলভাবে লগআউট করেছেন।'));
   }
 
   @override
