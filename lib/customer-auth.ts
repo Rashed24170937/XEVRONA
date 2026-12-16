@@ -9,6 +9,26 @@ const secret = () => {
   if (!v || v.length < 32) throw new Error('AUTH_SECRET is not configured');
   return new TextEncoder().encode(v);
 };
+export async function createCustomerChallenge(id: string) {
+  return new SignJWT({ typ: 'customer-2fa' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(id)
+    .setIssuedAt()
+    .setExpirationTime('10m')
+    .sign(secret());
+}
+
+export async function getCustomerChallengeId(token?: string) {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secret());
+    if (payload.typ !== 'customer-2fa' || !payload.sub) return null;
+    return String(payload.sub);
+  } catch {
+    return null;
+  }
+}
+
 export const normalizeEmail = (v: string) => v.trim().toLowerCase();
 export const customerCodeHash = (email: string, code: string) =>
   crypto.createHash('sha256').update(`${email}:${code}:${process.env.AUTH_SECRET}`).digest('hex');
