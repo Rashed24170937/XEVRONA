@@ -187,7 +187,7 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
             const SizedBox(height: 24),
             if (!_codeSent) ...[
-              if (!_passwordMode)
+              if (!_phoneMode && !_passwordMode)
                 TextField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
