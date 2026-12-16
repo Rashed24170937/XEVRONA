@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/services.dart';
@@ -296,7 +297,9 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
               ),
             ],
             const SizedBox(height: 16),
-            if (_hasUpdate && _downloadUrl != null)
+            if (_hasUpdate &&
+                _downloadUrl != null &&
+                defaultTargetPlatform == TargetPlatform.android)
               FilledButton.icon(
                 onPressed: _opening ? null : _openUpdate,
                 icon: const Icon(Icons.download),
@@ -304,6 +307,16 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
                   _opening
                       ? tr('Opening download…', 'ডাউনলোড খুলছে…')
                       : tr('Download update', 'আপডেট ডাউনলোড করুন'),
+                ),
+              ),
+            if (_hasUpdate &&
+                _downloadUrl != null &&
+                defaultTargetPlatform == TargetPlatform.iOS)
+              _statusCard(
+                Icons.info_outline,
+                tr(
+                  'The Android installer is not available for iOS. iOS updates will be provided through the App Store when published.',
+                  'Android ইনস্টলার iOS-এ ব্যবহার করা যাবে না। iOS সংস্করণ প্রকাশিত হলে App Store থেকে আপডেট পাবেন।',
                 ),
               ),
             if (_hasUpdate && _downloadUrl == null)
