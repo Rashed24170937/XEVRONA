@@ -209,21 +209,21 @@ jobs:
           DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
 
       - name: Prepare legacy schema baseline in disposable CI database
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
+        run: npx prisma db push --schema=prisma/schema.ci-baseline.prisma --skip-generate
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
 
-          schema = Path("prisma/schema.prisma").read_text()
-          baseline = "\n".join(
-              line for line in schema.splitlines()
-              if not line.lstrip().startswith(("canReadOrders ", "canManageOrders "))
-          ) + "\n"
-          Path("prisma/schema.ci-baseline.prisma").write_text(baseline)
-          PY
-          npx prisma db push --schema=prisma/schema.ci-baseline.prisma --skip-generate
-          while IFS= read -r migration; do
-            npx prisma migrate resolve --applied "$migration"
-          done < <(find prisma/migrations -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | grep -v '20261216010000_staff_order_permissions')
+      - name: Mark existing legacy migrations as applied in disposable CI database
+        run: |
+          npx prisma migrate resolve --applied 20261212120000_product_name_search_index
+          npx prisma migrate resolve --applied 20261214100000_staff_profile_image
+          npx prisma migrate resolve --applied 20261215010000_customer_address_book
+          npx prisma migrate resolve --applied 20261215020000_order_track_rate_limit
+          npx prisma migrate resolve --applied 20261215030000_granular_admin_product_permissions
+          npx prisma migrate resolve --applied 20261215040000_product_variants
+          npx prisma migrate resolve --applied 20261215050000_customer_xevrona_id
+          npx prisma migrate resolve --applied 20261215060000_customer_account_logs
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
           DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
