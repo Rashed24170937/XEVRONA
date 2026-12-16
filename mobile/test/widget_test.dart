@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xevrona_mobile/app.dart';
+import 'package:xevrona_mobile/features/settings/presentation/legal_information_screen.dart';
 
 void main() {
   testWidgets('shows the XEVRONA marketplace dashboard', (tester) async {
@@ -30,5 +31,62 @@ void main() {
     await tester.pump();
 
     expect(find.text('Search products'), findsOneWidget);
+  });
+
+  testWidgets('renders Terms of Service with the app localization scope',
+      (tester) async {
+    await tester.pumpWidget(const XevronaApp());
+    await tester.pump();
+    final context = tester.element(find.text('Overview').first);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const LegalInformationScreen(
+          kind: LegalInformationKind.terms,
+          isBangla: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Terms of Service'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders Privacy Policy with the app localization scope',
+      (tester) async {
+    await tester.pumpWidget(const XevronaApp());
+    await tester.pump();
+    final context = tester.element(find.text('Overview').first);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const LegalInformationScreen(
+          kind: LegalInformationKind.privacy,
+          isBangla: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Privacy Policy'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders License Information with the app localization scope',
+      (tester) async {
+    await tester.pumpWidget(const XevronaApp());
+    await tester.pump();
+    final context = tester.element(find.text('Overview').first);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const LegalInformationScreen(
+          kind: LegalInformationKind.licenses,
+          isBangla: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('License Information'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
