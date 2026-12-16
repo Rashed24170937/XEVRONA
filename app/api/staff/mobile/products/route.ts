@@ -143,6 +143,18 @@ export async function PATCH(request: Request) {
   const id = typeof body?.id === 'string' ? body.id : '';
   if (!id) return badRequest('Product not found.');
 
+  // Authorize the requested operation before looking up the product. This avoids
+  // exposing whether a product ID exists to staff without the relevant permission.
+  if (body.action === 'inventory') {
+    if (!allowed(staff, 'canManageInventory')) return denied();
+  } else if (body.action === 'visibility') {
+    if (typeof body.active !== 'boolean') return badRequest('Choose a valid product status.');
+    const permission = body.active ? 'canPublishProducts' : 'canArchiveProducts';
+    if (!allowed(staff, permission)) return denied();
+  } else if (!allowed(staff, 'canEditProducts')) {
+    return denied();
+  }
+
   const existing = await prisma.product.findUnique({
     where: { id },
     include: { variants: true },
@@ -150,7 +162,6 @@ export async function PATCH(request: Request) {
   if (!existing) return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
 
   if (body.action === 'inventory') {
-    if (!allowed(staff, 'canManageInventory')) return denied();
     const stock = body.stock;
     if (!Number.isInteger(stock) || stock < 0 || stock > 1_000_000_000) return badRequest('Enter a valid stock quantity.');
     await prisma.product.update({ where: { id }, data: { stock } });
@@ -160,16 +171,12 @@ export async function PATCH(request: Request) {
   }
 
   if (body.action === 'visibility') {
-    if (typeof body.active !== 'boolean') return badRequest('Choose a valid product status.');
-    const permission = body.active ? 'canPublishProducts' : 'canArchiveProducts';
-    if (!allowed(staff, permission)) return denied();
     await prisma.product.update({ where: { id }, data: { active: body.active } });
     await audit(staff.email, body.active ? 'Product published' : 'Product archived', existing.name);
     revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true, active: body.active });
   }
 
-  if (!allowed(staff, 'canEditProducts')) return denied();
   const parsed = productSchema.safeParse(body.product);
   if (!parsed.success) return badRequest('Check the product details and try again.');
   const input = parsed.data;
@@ -238,6 +245,7 @@ export async function DELETE(request: Request) {
   const url = new URL(request.url);
   const id = url.searchParams.get('id') || '';
   if (!id) return badRequest('Product not found.');
+  if (!allowed(staff, 'canDeleteProducts') && !allowed(staff, 'canArchiveProducts')) return denied();
 
   const product = await prisma.product.findUnique({
     where: { id },
