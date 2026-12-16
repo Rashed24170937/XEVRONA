@@ -16,12 +16,15 @@ on:
       - "app/api/customer/**"
       - "app/api/checkout/**"
       - "app/api/auth/**"
+      - "app/actions/super.ts"
+      - "app/super/team/**"
       - "lib/auth.ts"
       - "lib/customer-auth.ts"
       - "lib/orders.ts"
       - "lib/stats.ts"
       - "lib/audit.ts"
       - "prisma/schema.prisma"
+      - "prisma/migrations/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
@@ -46,6 +49,7 @@ on:
       - "package-lock.json"
       - "tsconfig.json"
       - ".github/workflows/mobile-ci.yml"
+      - ".github/workflows/mobile-release.yml"
   workflow_dispatch:
 
 permissions:
@@ -78,7 +82,7 @@ jobs:
         run: flutter pub get
 
       - name: Format Dart source
-        run: dart format lib test
+        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze Dart code
         run: flutter analyze --no-pub
