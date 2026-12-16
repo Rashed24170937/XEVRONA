@@ -164,9 +164,9 @@ class _SignInScreenState extends State<SignInScreen> {
                       'আপনার ইমেইলে পাঠানো দ্বিতীয় কোডটি লিখুন।',
                     )
                   : tr(
-                          'We will send a one-time code to your email.',
-                          'আপনার ইমেইলে একটি OTP কোড পাঠানো হবে।',
-                        ),
+                      'We will send a one-time code to your email.',
+                      'আপনার ইমেইলে একটি OTP কোড পাঠানো হবে।',
+                    ),
             ),
             const SizedBox(height: 24),
             if (!_codeSent) ...[
@@ -181,14 +181,14 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
               if (!_passwordMode) const SizedBox(height: 14),
               TextField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  decoration: InputDecoration(
-                    labelText: tr('Email address', 'ইমেইল ঠিকানা'),
-                    border: const OutlineInputBorder(),
-                  ),
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: InputDecoration(
+                  labelText: tr('Email address', 'ইমেইল ঠিকানা'),
+                  border: const OutlineInputBorder(),
                 ),
+              ),
               if (_passwordMode) ...[
                 const SizedBox(height: 14),
                 TextField(
@@ -249,23 +249,23 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
             if (!_codeSent) ...[
               TextButton(
-                  onPressed: _loading
-                      ? null
-                      : () => setState(() {
-                            _passwordMode = !_passwordMode;
-                            _passwordController.clear();
-                            _nameController.clear();
-                            _error = null;
-                          }),
-                  child: Text(
-                    _passwordMode
-                        ? tr(
-                            'Create account / use email code',
-                            'অ্যাকাউন্ট তৈরি / ইমেইল OTP ব্যবহার',
-                          )
-                        : tr('Sign in with password', 'পাসওয়ার্ড দিয়ে লগইন'),
-                  ),
+                onPressed: _loading
+                    ? null
+                    : () => setState(() {
+                          _passwordMode = !_passwordMode;
+                          _passwordController.clear();
+                          _nameController.clear();
+                          _error = null;
+                        }),
+                child: Text(
+                  _passwordMode
+                      ? tr(
+                          'Create account / use email code',
+                          'অ্যাকাউন্ট তৈরি / ইমেইল OTP ব্যবহার',
+                        )
+                      : tr('Sign in with password', 'পাসওয়ার্ড দিয়ে লগইন'),
                 ),
+              ),
             ],
             if (_codeSent && !_secondFactor) ...[
               const SizedBox(height: 8),
