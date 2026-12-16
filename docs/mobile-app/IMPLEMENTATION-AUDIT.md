@@ -115,3 +115,13 @@ Reviewed the complete 103-file comparison at the integration boundary, including
 - The green CI does not prove live API connectivity or physical-device behavior. Existing backend automated tests currently cover checkout route/schema only; dedicated automated tests for mobile staff dashboard, order, and product permission boundaries remain a test-coverage gap.
 - Production API rollout and migration remain blocked pending a coordinated review: Render deploys `main`, and its build command runs `prisma migrate deploy`. Do not merge/deploy the feature branch or apply the staff-order migration as part of this mobile-only validation.
 - Branch boundary verified: feature branch `316e87f41e96faf9147e67e2ac311cc519708092`; production `main` remains `79d49bf3c7dc78768186926f93ee6e46bfaee099`. No merge, PR, production deployment, database migration, payment configuration change, release tag, or signed APK was made.
+
+
+## Staff permission policy centralization — 2026-12-16
+
+- Added `lib/mobile-staff-permissions.ts` as the shared server-side policy for product permissions and order read/manage access. The mobile dashboard, staff profile, product API and order API now use the same policy functions.
+- Added `tests/mobile-staff-permissions.test.ts` covering: no order access by default, read-only order access, manage-implies-read, Super Admin bypass, separation between order/product permissions, and independent product permissions.
+- Added `tests/**` and the shared permission helper to the mobile CI path filters so changes trigger backend tests and TypeScript validation.
+- These changes are on `feat/mobile-app-foundation` only. Latest code commit at this audit update: `50983fdb826847882a2b0d30222e258593f39b12`.
+- CI for the permission-policy refactor is queued; the previous CI #237 passed on the immediately preceding code revision, but does not validate these latest permission helper/tests. Do not mark the new tests as passed until the queued run completes.
+- No production/main, Render, database, payment, merge, PR, or release changes were made.
