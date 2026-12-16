@@ -16,8 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout
+      - name: Checkout mobile implementation branch
         uses: actions/checkout@v4
+        with:
+          ref: feat/mobile-app-foundation
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -77,18 +79,21 @@ jobs:
         working-directory: mobile
         run: flutter build apk --release
 
-      - name: Rename APK
+      - name: Verify APK signature and metadata
         run: |
           set -euo pipefail
-          test -s mobile/build/app/outputs/flutter-apk/app-release.apk
-          mkdir -p dist
-          cp mobile/build/app/outputs/flutter-apk/app-release.apk dist/xevrona-android-signed-test.apk
-          sha256sum dist/xevrona-android-signed-test.apk
+          APK="mobile/build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          echo "APK_SHA256=$(sha256sum "$APK" | awk '{print $1}')" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK_SIZE_BYTES=$(stat -c%s "$APK")" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload signed APK test artifact
         uses: actions/upload-artifact@v4
         with:
           name: xevrona-android-signed-test
-          path: dist/xevrona-android-signed-test.apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 7
