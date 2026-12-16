@@ -88,18 +88,6 @@ class AuthRepository {
     });
   }
 
-  Future<void> completePasswordReset({
-    required String email,
-    required String code,
-    required String password,
-  }) async {
-    await _api.post('/api/customer/password-reset/verify', body: {
-      'email': email.trim(),
-      'code': code.trim(),
-      'password': password,
-    });
-  }
-
 
   Future<void> completePasswordReset({
     required String email,
