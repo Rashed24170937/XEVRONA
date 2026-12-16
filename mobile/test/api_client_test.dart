@@ -271,8 +271,11 @@ void main() {
   });
 
   test('logout removes the customer session cookie', () async {
+    String? storedCookies = 'xv_customer=customer-session';
     when(() => storage.read(key: 'xevrona_customer_cookies'))
-        .thenAnswer((_) async => 'xv_customer=customer-session');
+        .thenAnswer((_) async => storedCookies);
+    when(() => storage.delete(key: 'xevrona_customer_cookies'))
+        .thenAnswer((_) async => storedCookies = null);
     final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/api/customer/logout');
