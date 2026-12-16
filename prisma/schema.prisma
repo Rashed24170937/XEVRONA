@@ -54,6 +54,8 @@ model Staff {
   canArchiveProducts Boolean   @default(false)
   canDeleteProducts  Boolean   @default(false)
   canManageInventory Boolean   @default(false)
+  canReadOrders       Boolean   @default(false)
+  canManageOrders     Boolean   @default(false)
   lastLoginAt        DateTime?
   createdAt   DateTime  @default(now())
 }
