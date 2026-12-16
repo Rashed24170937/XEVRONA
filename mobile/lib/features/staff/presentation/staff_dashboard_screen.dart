@@ -193,6 +193,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                             builder: (_) => StaffOrdersScreen(
                               apiClient: widget.apiClient,
                               locale: widget.locale,
+                              canManageOrders: permissions['canManageOrders'] == true,
                             ),
                           )),
                         ),
