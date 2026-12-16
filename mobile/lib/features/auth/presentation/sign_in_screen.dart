@@ -296,7 +296,11 @@ class _SignInScreenState extends State<SignInScreen> {
             Text(
               _secondFactor
                   ? tr('Extra verification', 'অতিরিক্ত যাচাইকরণ')
-                  : tr('Sign in to XEVRONA', 'XEVRONA-তে লগইন করুন'),
+                  : _forgotMode
+                      ? tr('Reset your password', 'পাসওয়ার্ড রিসেট করুন')
+                      : _registerMode
+                          ? tr('Create your XEVRONA account', 'XEVRONA অ্যাকাউন্ট তৈরি করুন')
+                          : tr('Sign in to XEVRONA', 'XEVRONA-তে লগইন করুন'),
               style: Theme.of(context)
                   .textTheme
                   .headlineSmall
