@@ -15,6 +15,8 @@ const PRODUCT_PERMISSIONS = [
   { key: 'canArchiveProducts', label: 'Archive products' },
   { key: 'canDeleteProducts', label: 'Delete products' },
   { key: 'canManageInventory', label: 'Manage inventory' },
+  { key: 'canReadOrders', label: 'Read orders' },
+  { key: 'canManageOrders', label: 'Manage orders' },
 ] as const;
 
 export default async function Team({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -27,7 +29,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<Rec
         <Panel title="Team Members">
           {sp.error === "member-exists" && <p className="form-error">This email already belongs to a team member. Existing account details were not changed.</p>}
           <div className="table-wrap"><table className="tbl">
-            <thead><tr><th>Name</th><th>Role</th><th>Product Permissions</th><th>Last Login</th><th></th></tr></thead>
+            <thead><tr><th>Name</th><th>Role</th><th>Permissions</th><th>Last Login</th><th></th></tr></thead>
             <tbody>{team.map((s) => (
               <tr key={s.id}>
                 <td><b>{s.name}</b><small>{s.email}</small></td>
@@ -55,7 +57,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<Rec
             <input className="field" name="password" type="password" placeholder="Initial password (12+ characters) *" minLength={12} maxLength={128} required />
             <select className="field" name="role"><option value="ADMIN">Admin</option><option value="SUPER_ADMIN">Super Admin</option></select>
             <div className="stack">
-              <b>Initial product permissions</b>
+              <b>Initial permissions</b>
               {PRODUCT_PERMISSIONS.map(({ key, label }) => <label className="choice" key={key}><input type="checkbox" name={key} /> {label}</label>)}
             </div>
             <button className="button button-dark">Add</button>
