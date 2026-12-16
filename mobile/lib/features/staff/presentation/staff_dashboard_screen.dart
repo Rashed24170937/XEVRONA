@@ -46,7 +46,8 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     });
     try {
       final result = await widget.apiClient.get('/api/staff/mobile/dashboard');
-      unawaited(FirebasePushService.instance.restoreStaffIfEnabled(widget.apiClient));
+      unawaited(
+          FirebasePushService.instance.restoreStaffIfEnabled(widget.apiClient));
       final staff = result['staff'];
       if (widget.portal == 'super' &&
           (staff is! Map || staff['role'] != 'SUPER_ADMIN')) {

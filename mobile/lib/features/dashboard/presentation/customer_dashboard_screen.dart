@@ -242,7 +242,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _profileError = null;
         _loadingProfile = false;
       });
-      unawaited(FirebasePushService.instance.restoreCustomerIfEnabled(widget.apiClient));
+      unawaited(FirebasePushService.instance
+          .restoreCustomerIfEnabled(widget.apiClient));
       if ((_profileValue('email')).isNotEmpty) {
         _loadOrders();
       }

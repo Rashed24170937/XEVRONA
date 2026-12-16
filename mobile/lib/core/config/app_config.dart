@@ -14,7 +14,8 @@ class AppConfig {
   static const firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
   static const firebaseMessagingSenderId =
       String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
-  static const firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+  static const firebaseProjectId =
+      String.fromEnvironment('FIREBASE_PROJECT_ID');
   static const firebaseIosBundleId =
       String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID');
 

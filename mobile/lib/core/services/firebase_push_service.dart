@@ -69,7 +69,8 @@ class FirebasePushService {
   Future<bool> enableCustomer(ApiClient api) async {
     final enabled = await activateCustomer(api);
     if (enabled) {
-      await _storage.write(key: 'settings_push_enabled_customer', value: 'true');
+      await _storage.write(
+          key: 'settings_push_enabled_customer', value: 'true');
     }
     return enabled;
   }
@@ -125,7 +126,8 @@ class FirebasePushService {
     }
   }
 
-  Future<void> deactivateCustomer(ApiClient api) => _deactivate(api, 'customer');
+  Future<void> deactivateCustomer(ApiClient api) =>
+      _deactivate(api, 'customer');
   Future<void> deactivateStaff(ApiClient api) => _deactivate(api, 'staff');
 
   Future<void> _deactivate(ApiClient? api, String role) async {

@@ -1115,8 +1115,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(tr('Push Notifications', 'পুশ নোটিফিকেশন')),
                     subtitle: Text(
                       FirebasePushService.isConfigured
-                          ? tr('Receive order updates on this device.', 'এই ডিভাইসে অর্ডারের আপডেট পান।')
-                          : tr('Firebase setup is required before enabling.', 'চালু করতে Firebase সেটআপ প্রয়োজন।'),
+                          ? tr('Receive order updates on this device.',
+                              'এই ডিভাইসে অর্ডারের আপডেট পান।')
+                          : tr('Firebase setup is required before enabling.',
+                              'চালু করতে Firebase সেটআপ প্রয়োজন।'),
                     ),
                     value: _pushEnabled,
                     onChanged: _pushBusy || !FirebasePushService.isConfigured
