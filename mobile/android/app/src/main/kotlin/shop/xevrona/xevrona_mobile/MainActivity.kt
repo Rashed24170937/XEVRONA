@@ -2,7 +2,6 @@ package shop.xevrona.xevrona_mobile
 
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
-import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -50,9 +49,24 @@ class MainActivity : FlutterActivity() {
                 }
                 val url = call.argument<String>("url")
                 val uri = url?.let { Uri.parse(it) }
-                if (uri == null || uri.scheme != "https" || uri.host != "github.com" ||
-                    !uri.path.orEmpty().contains("/releases/download/")) {
-                    result.error("INVALID_URL", "Only official XEVRONA GitHub release APKs are allowed.", null)
+                val segments = uri?.pathSegments.orEmpty()
+                val isOfficialReleaseAsset =
+                    uri?.scheme == "https" &&
+                    uri.host == "github.com" &&
+                    uri.userInfo == null &&
+                    uri.port == -1 &&
+                    uri.query == null &&
+                    uri.fragment == null &&
+                    segments.size == 6 &&
+                    segments[0] == "Rashed24170937" &&
+                    segments[1] == "XEVRONA" &&
+                    segments[2] == "releases" &&
+                    segments[3] == "download" &&
+                    segments[4].matches(Regex("mobile-v\\d+\\.\\d+\\.\\d+")) &&
+                    segments[5] == "xevrona-android.apk"
+
+                if (!isOfficialReleaseAsset || uri == null) {
+                    result.error("INVALID_URL", "Only the official XEVRONA Android release APK is allowed.", null)
                     return@setMethodCallHandler
                 }
                 try {
@@ -107,10 +121,8 @@ class MainActivity : FlutterActivity() {
             return
         }
 
-        val apkUri = ContentUris.withAppendedId(
-            Uri.parse("content://downloads/my_downloads"),
-            downloadId
-        )
+        val apkUri = downloadManager.getUriForDownloadedFile(downloadId)
+        if (apkUri == null) return
         val installIntent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(apkUri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
