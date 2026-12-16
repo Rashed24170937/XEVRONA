@@ -10,9 +10,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// minimum supported version. Network failures fail open so users are not
 /// locked out while offline.
 class AppUpdateGate extends StatefulWidget {
-  const AppUpdateGate({required this.child, super.key});
+  const AppUpdateGate({required this.child, required this.isBangla, super.key});
 
   final Widget child;
+  final bool isBangla;
 
   @override
   State<AppUpdateGate> createState() => _AppUpdateGateState();
@@ -25,6 +26,8 @@ class _AppUpdateGateState extends State<AppUpdateGate> {
   String? _apkUrl;
   bool _loading = true;
   bool _openingInstaller = false;
+
+  String tr(String en, String bn) => widget.isBangla ? bn : en;
 
   int _compareVersions(String a, String b) {
     List<int> parse(String value) => value
@@ -146,13 +149,13 @@ class _AppUpdateGateState extends State<AppUpdateGate> {
                   const Icon(Icons.system_update_alt, size: 64),
                   const SizedBox(height: 20),
                   Text(
-                    'Update required',
+                    tr('Update required', 'আপডেট আবশ্যক'),
                     style: Theme.of(context).textTheme.headlineSmall,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'This XEVRONA version is no longer supported. Update to version $_requiredVersion to continue using the app.',
+                    tr('This XEVRONA version is no longer supported. Update to version $_requiredVersion to continue using the app.', 'এই XEVRONA ভার্সনটি আর সমর্থিত নয়। অ্যাপ ব্যবহার চালিয়ে যেতে $_requiredVersion ভার্সনে আপডেট করুন.'),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 24),
@@ -163,13 +166,13 @@ class _AppUpdateGateState extends State<AppUpdateGate> {
                           _openingInstaller ? null : _installUpdate,
                       icon: const Icon(Icons.download),
                       label: Text(
-                        _openingInstaller ? 'Opening…' : 'Update Now',
+                        _openingInstaller ? tr('Opening…', 'খোলা হচ্ছে…') : tr('Update Now', 'এখনই আপডেট করুন'),
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Android will ask you to confirm installation. If the update does not start, open App Update from Settings after installation permission is enabled.',
+                    tr('Android will ask you to confirm installation. If the update does not start, open App Update from Settings after installation permission is enabled.', 'Android ইনস্টল নিশ্চিত করতে বলবে। আপডেট শুরু না হলে ইনস্টল অনুমতি চালু করে Settings থেকে App Update খুলুন.'),
                     textAlign: TextAlign.center,
                   ),
                 ],
