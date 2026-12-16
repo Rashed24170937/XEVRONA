@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/config/app_config.dart';
 import 'core/network/api_client.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_update_gate.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/dashboard/presentation/customer_dashboard_screen.dart';
 
@@ -94,7 +95,9 @@ class _XevronaAppState extends State<XevronaApp> {
       supportedLocales: AppConfig.supportedLocales,
       // Use delegates from the same standalone package as the Material widgets.
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: CustomerDashboardScreen(
+      home: AppUpdateGate(
+        isBangla: _locale.languageCode == 'bn',
+        child: CustomerDashboardScreen(
         locale: _locale,
         onLocaleChanged: _changeLocale,
         isDarkMode: _darkMode,
@@ -104,6 +107,7 @@ class _XevronaAppState extends State<XevronaApp> {
         authRepository: _authRepository,
         apiClient: _apiClient,
         guestMode: true,
+        ),
       ),
     );
   }
