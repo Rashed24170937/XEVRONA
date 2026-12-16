@@ -43,10 +43,13 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _restoreOAuthCallback() async {
     try {
       final uri = await _oauthService.getInitialLink();
-      if (uri != null) await _handleOAuthUri(uri);
+      if (uri != null) {
+        await _handleOAuthUri(uri);
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _error = 'Could not resume sign-in. Please try again.');
+      }
     }
   }
 
@@ -74,8 +77,9 @@ class _SignInScreenState extends State<SignInScreen> {
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _error = 'Could not complete provider sign-in.');
+      }
     } finally {
       _handlingOAuthCallback = false;
     }
