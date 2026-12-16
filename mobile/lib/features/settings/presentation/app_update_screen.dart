@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
 
@@ -15,6 +15,9 @@ class AppUpdateScreen extends StatefulWidget {
 }
 
 class _AppUpdateScreenState extends State<AppUpdateScreen> {
+  static const MethodChannel _installerChannel = MethodChannel(
+    'shop.xevrona.app_update/install',
+  );
   String _currentVersion = '—';
   String? _latestVersion, _releaseNotes, _downloadUrl, _error;
   bool _checking = true, _opening = false;
@@ -155,17 +158,17 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
     if (url == null) return;
     setState(() => _opening = true);
     try {
-      final opened = await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
+      await _installerChannel.invokeMethod<int>(
+        'downloadAndInstall',
+        <String, Object>{'url': url},
       );
-      if (!opened && mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               tr(
-                'Could not open the download link.',
-                'ডাউনলোড লিংক খোলা যায়নি।',
+                'Download started. Android will ask you to confirm installation when it finishes.',
+                'ডাউনলোড শুরু হয়েছে। শেষ হলে Android ইনস্টল করার অনুমতি চাইবে।',
               ),
             ),
           ),
