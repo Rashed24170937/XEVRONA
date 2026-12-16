@@ -93,6 +93,8 @@ model Customer {
   updatedAt  DateTime @updatedAt
   addresses  CustomerAddress[]
   accountLogs CustomerAccountLog[]
+
+  @@index([phone])
 }
 
 model CustomerAddress {
