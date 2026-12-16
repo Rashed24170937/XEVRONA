@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { getStaff, type ProductPermission } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { shortId, slugify } from '@/lib/format';
+import { hasMobileStaffPermission } from '@/lib/mobile-staff-permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,7 @@ const productSchema = z.object({
 });
 
 function allowed(staff: NonNullable<Awaited<ReturnType<typeof getStaff>>>, permission: ProductPermission) {
-  return staff.role === 'SUPER_ADMIN' || staff[permission] === true;
+  return hasMobileStaffPermission(staff, permission);
 }
 
 function denied() {
