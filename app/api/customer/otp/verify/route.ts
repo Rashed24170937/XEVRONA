@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { createCustomerSession, customerCodeHash, normalizeEmail } from '@/lib/customer-auth';
+import { createCustomerChallenge, createCustomerSession, customerCodeHash, getCustomerChallengeId, normalizeEmail } from '@/lib/customer-auth';
 import { mailLayout, sendMail } from '@/lib/mail';
 
 const schema = z.object({
@@ -61,7 +61,8 @@ export async function POST(req: Request) {
 
   const jar = await cookies();
   const challenge = jar.get('xv_customer_2fa')?.value;
-  if (customer.twoFactorEnabled && challenge !== customer.id) {
+  const challengeCustomerId = await getCustomerChallengeId(challenge);
+  if (customer.twoFactorEnabled && challengeCustomerId !== customer.id) {
     const code = String(crypto.randomInt(100000, 1000000));
     await prisma.customerOtpCode.updateMany({
       where: { email, used: false },
@@ -83,7 +84,7 @@ export async function POST(req: Request) {
     }
 
     const response = NextResponse.json({ ok: true, secondFactorRequired: true });
-    response.cookies.set('xv_customer_2fa', customer.id, {
+    response.cookies.set('xv_customer_2fa', await createCustomerChallenge(customer.id), {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
