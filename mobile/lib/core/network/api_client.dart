@@ -21,6 +21,7 @@ class ApiClient {
         _storage = storage ?? const FlutterSecureStorage();
 
   static const _cookieKey = 'xevrona_customer_cookies';
+  static const _requestTimeout = Duration(seconds: 20);
   static const _sessionCookies = {'xv_customer', 'xv_customer_2fa', 'xv_staff'};
   final http.Client _client;
   final FlutterSecureStorage _storage;
@@ -31,7 +32,9 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> get(String path) async {
-    final response = await _client.get(_uri(path), headers: await _headers());
+    final response = await _client
+        .get(_uri(path), headers: await _headers())
+        .timeout(_requestTimeout);
     return _decode(response);
   }
 
@@ -43,7 +46,7 @@ class ApiClient {
       _uri(path),
       headers: await _headers(),
       body: jsonEncode(body ?? <String, dynamic>{}),
-    );
+    ).timeout(_requestTimeout);
     return _decode(response);
   }
 
@@ -55,7 +58,7 @@ class ApiClient {
       _uri(path),
       headers: await _headers(),
       body: jsonEncode(body ?? <String, dynamic>{}),
-    );
+    ).timeout(_requestTimeout);
     return _decode(response);
   }
 
@@ -78,8 +81,8 @@ class ApiClient {
     request.files.add(
       await http.MultipartFile.fromPath(fieldName, filePath),
     );
-    final streamed = await _client.send(request);
-    final response = await http.Response.fromStream(streamed);
+    final streamed = await _client.send(request).timeout(_requestTimeout);
+    final response = await http.Response.fromStream(streamed).timeout(_requestTimeout);
     return _decode(response);
   }
 
@@ -88,8 +91,8 @@ class ApiClient {
       final request = http.Request('POST', _uri('/api/customer/logout'))
         ..followRedirects = false
         ..headers.addAll(await _headers());
-      final streamed = await _client.send(request);
-      final response = await http.Response.fromStream(streamed);
+      final streamed = await _client.send(request).timeout(_requestTimeout);
+      final response = await http.Response.fromStream(streamed).timeout(_requestTimeout);
       await _saveCookies(response.headers['set-cookie']);
       if (response.statusCode >= 500) {
         throw ApiException(
