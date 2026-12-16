@@ -73,7 +73,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _phone = widget.phone;
     _loadPreferences();
     _oauthLinkSubscription = _appLinks.uriLinkStream.listen(_handleOAuthLink);
-    _appLinks.getInitialLink().then((uri) { if (uri != null) _handleOAuthLink(uri); });
+    _appLinks.getInitialLink().then((uri) {
+      if (uri != null) _handleOAuthLink(uri);
+    });
   }
 
   @override
@@ -90,32 +92,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _linkOAuth(String provider) async {
     final verifier = _randomOAuthToken();
     final state = _randomOAuthToken();
-    final challenge = base64Url.encode(sha256.convert(utf8.encode(verifier)).bytes).replaceAll('=', '');
+    final challenge = base64Url
+        .encode(sha256.convert(utf8.encode(verifier)).bytes)
+        .replaceAll('=', '');
     try {
       final response = await widget.apiClient.post(
         '/api/customer/oauth/link/start',
-        body: {'provider': provider, 'appState': state, 'codeChallenge': challenge},
+        body: {
+          'provider': provider,
+          'appState': state,
+          'codeChallenge': challenge
+        },
       );
       final linkToken = response['linkToken']?.toString();
-      if (linkToken == null || linkToken.isEmpty) throw const ApiException('Could not start account linking.');
+      if (linkToken == null || linkToken.isEmpty)
+        throw const ApiException('Could not start account linking.');
       await _storage.write(key: _oauthStateKey, value: state);
-      final uri = Uri.parse(AppConfig.apiBaseUrl).resolve('/api/customer/oauth/start/$provider').replace(queryParameters: {
-        'mobile': '1', 'app_state': state, 'code_challenge': challenge, 'link_token': linkToken,
+      final uri = Uri.parse(AppConfig.apiBaseUrl)
+          .resolve('/api/customer/oauth/start/$provider')
+          .replace(queryParameters: {
+        'mobile': '1',
+        'app_state': state,
+        'code_challenge': challenge,
+        'link_token': linkToken,
       });
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched =
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!launched) {
         await _storage.delete(key: _oauthStateKey);
         throw const ApiException('Could not open the sign-in provider.');
       }
     } on ApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Could not link this account. Please try again.', 'অ্যাকাউন্ট যুক্ত করা যায়নি। আবার চেষ্টা করুন।'))));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(tr('Could not link this account. Please try again.',
+                'অ্যাকাউন্ট যুক্ত করা যায়নি। আবার চেষ্টা করুন।'))));
     }
   }
 
   Future<void> _handleOAuthLink(Uri uri) async {
-    if (uri.scheme != 'xevrona' || uri.host != 'oauth' || uri.path != '/callback') return;
+    if (uri.scheme != 'xevrona' ||
+        uri.host != 'oauth' ||
+        uri.path != '/callback') return;
     final expected = await _storage.read(key: _oauthStateKey);
     final returned = uri.queryParameters['state'];
     if (expected == null || returned != expected) return;
@@ -124,15 +146,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final linked = uri.queryParameters['linked'];
     final error = uri.queryParameters['error'];
     final message = linked == 'google'
-        ? tr('Google account linked successfully.', 'Google অ্যাকাউন্ট সফলভাবে যুক্ত হয়েছে।')
+        ? tr('Google account linked successfully.',
+            'Google অ্যাকাউন্ট সফলভাবে যুক্ত হয়েছে।')
         : linked == 'facebook'
-            ? tr('Facebook account linked successfully.', 'Facebook অ্যাকাউন্ট সফলভাবে যুক্ত হয়েছে।')
+            ? tr('Facebook account linked successfully.',
+                'Facebook অ্যাকাউন্ট সফলভাবে যুক্ত হয়েছে।')
             : error == 'provider-not-configured'
-                ? tr('This provider is not configured yet.', 'এই Provider এখনো কনফিগার করা হয়নি।')
+                ? tr('This provider is not configured yet.',
+                    'এই Provider এখনো কনফিগার করা হয়নি।')
                 : error == 'provider-already-linked'
-                    ? tr('This provider account is linked to another XEVRONA account.', 'এই Provider অন্য XEVRONA অ্যাকাউন্টে যুক্ত আছে।')
-                    : tr('Account linking failed or expired. Please try again.', 'অ্যাকাউন্ট যুক্ত হয়নি বা সময় শেষ হয়েছে। আবার চেষ্টা করুন।');
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+                    ? tr(
+                        'This provider account is linked to another XEVRONA account.',
+                        'এই Provider অন্য XEVRONA অ্যাকাউন্টে যুক্ত আছে।')
+                    : tr('Account linking failed or expired. Please try again.',
+                        'অ্যাকাউন্ট যুক্ত হয়নি বা সময় শেষ হয়েছে। আবার চেষ্টা করুন।');
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _loadPreferences() async {
@@ -483,7 +512,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         tr('Link Google / Facebook', 'Google / Facebook যুক্ত করুন'),
         Icons.link,
         _openOAuthLinkOptions,
-        subtitle: tr('Connect a provider to this signed-in account', 'লগইন করা অ্যাকাউন্টের সাথে Provider যুক্ত করুন'),
+        subtitle: tr('Connect a provider to this signed-in account',
+            'লগইন করা অ্যাকাউন্টের সাথে Provider যুক্ত করুন'),
       ),
       _divider(),
       _tile(
@@ -522,8 +552,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(leading: const Icon(Icons.g_mobiledata), title: const Text('Google'), onTap: () => Navigator.pop(sheetContext, 'google')),
-          ListTile(leading: const Icon(Icons.facebook), title: const Text('Facebook'), onTap: () => Navigator.pop(sheetContext, 'facebook')),
+          ListTile(
+              leading: const Icon(Icons.g_mobiledata),
+              title: const Text('Google'),
+              onTap: () => Navigator.pop(sheetContext, 'google')),
+          ListTile(
+              leading: const Icon(Icons.facebook),
+              title: const Text('Facebook'),
+              onTap: () => Navigator.pop(sheetContext, 'facebook')),
         ]),
       ),
     );
