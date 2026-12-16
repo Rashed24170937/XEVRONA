@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +15,11 @@ class AppUpdateScreen extends StatefulWidget {
   final bool isBangla;
   @override
   State<AppUpdateScreen> createState() => _AppUpdateScreenState();
+}
+
+class _UpdateCheckException implements Exception {
+  const _UpdateCheckException(this.message);
+  final String message;
 }
 
 class _AppUpdateScreenState extends State<AppUpdateScreen> {
@@ -54,9 +61,15 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
       _downloadUrl = null;
       _releaseNotes = null;
     });
+
+    String? current;
     try {
+      // Read and show the installed app version before contacting GitHub.
       final info = await PackageInfo.fromPlatform();
-      final current = info.version;
+      current = info.version;
+      if (!mounted) return;
+      setState(() => _currentVersion = current!);
+
       final response = await http.get(
         Uri.parse(
           'https://api.github.com/repos/Rashed24170937/XEVRONA/releases?per_page=20',
@@ -66,87 +79,153 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
           'X-GitHub-Api-Version': '2022-11-28',
           'User-Agent': 'XEVRONA-Mobile-App',
         },
-      ).timeout(const Duration(seconds: 20));
+      ).timeout(const Duration(seconds: 25));
+
+      if (response.statusCode == 403 || response.statusCode == 429) {
+        final rateLimited = response.headers['x-ratelimit-remaining'] == '0' ||
+            response.statusCode == 429;
+        throw _UpdateCheckException(
+          rateLimited
+              ? tr(
+                  'GitHub temporarily limited update checks. Please try again later.',
+                  'GitHub সাময়িকভাবে আপডেট চেক সীমিত করেছে। কিছুক্ষণ পর আবার চেষ্টা করুন।',
+                )
+              : tr(
+                  'GitHub denied the update request (HTTP 403). Please try again later.',
+                  'GitHub আপডেট অনুরোধ অনুমোদন করেনি (HTTP 403)। পরে আবার চেষ্টা করুন।',
+                ),
+        );
+      }
       if (response.statusCode == 404) {
-        if (!mounted) {
-          return;
-        }
-        setState(() {
-          _currentVersion = current;
-          _error = tr(
-            'No public app release is available yet. Please check again later.',
-            'এখনো কোনো পাবলিক অ্যাপ রিলিজ প্রকাশিত হয়নি। পরে আবার চেক করুন।',
-          );
-          _checking = false;
-        });
-        return;
+        throw _UpdateCheckException(
+          tr(
+            'The GitHub releases endpoint was not found (HTTP 404).',
+            'GitHub Release ঠিকানা পাওয়া যায়নি (HTTP 404)।',
+          ),
+        );
       }
       if (response.statusCode != 200) {
-        throw Exception('Update service returned ${response.statusCode}');
+        throw _UpdateCheckException(
+          tr(
+            'GitHub update service returned HTTP ${response.statusCode}.',
+            'GitHub আপডেট সার্ভার HTTP ${response.statusCode} ত্রুটি দিয়েছে।',
+          ),
+        );
       }
-      final releases = jsonDecode(response.body) as List<dynamic>;
+
+      final decoded = jsonDecode(response.body);
+      if (decoded is! List) {
+        throw const FormatException('Unexpected GitHub releases response');
+      }
+
       Map<String, dynamic>? release;
-      for (final item in releases.whereType<Map<String, dynamic>>()) {
-        final releaseTag = (item['tag_name'] ?? '').toString();
-        if (releaseTag.startsWith('mobile-v') &&
+      for (final item in decoded.whereType<Map<String, dynamic>>()) {
+        final tag = (item['tag_name'] ?? '').toString();
+        if (tag.startsWith('mobile-v') &&
             item['draft'] != true &&
             item['prerelease'] != true) {
           release = item;
           break;
         }
       }
+
       if (release == null) {
-        if (!mounted) {
-          return;
-        }
-        setState(() {
-          _currentVersion = current;
-          _error = tr(
-            'No public app release is available yet. Please check again later.',
-            'এখনো কোনো পাবলিক অ্যাপ রিলিজ প্রকাশিত হয়নি। পরে আবার চেক করুন।',
-          );
-          _checking = false;
-        });
-        return;
+        throw _UpdateCheckException(
+          tr(
+            'No public XEVRONA mobile release is available yet.',
+            'এখনো কোনো পাবলিক XEVRONA মোবাইল Release পাওয়া যায়নি।',
+          ),
+        );
       }
-      final selectedRelease = release;
-      final tag = (selectedRelease['tag_name'] ?? '').toString();
+
+      final tag = (release['tag_name'] ?? '').toString();
       final latest = tag.replaceFirst('mobile-v', '');
-      final assets = selectedRelease['assets'] is List
-          ? selectedRelease['assets'] as List
+      if (latest.isEmpty || latest == tag) {
+        throw const FormatException('Invalid mobile release tag');
+      }
+
+      final assets = release['assets'] is List
+          ? release['assets'] as List
           : const [];
       String? apk;
       for (final item in assets.whereType<Map>()) {
         final name = (item['name'] ?? '').toString().toLowerCase();
         final url = (item['browser_download_url'] ?? '').toString();
+        final parsed = Uri.tryParse(url);
         if (name == 'xevrona-android.apk' &&
-            Uri.tryParse(url)?.host == 'github.com' &&
-            url.startsWith('https://')) {
+            parsed?.scheme == 'https' &&
+            parsed?.host == 'github.com') {
           apk = url;
           break;
         }
       }
-      if (!mounted) {
-        return;
-      }
+
+      if (!mounted) return;
       setState(() {
-        _currentVersion = current;
         _latestVersion = latest;
-        _releaseNotes = (selectedRelease['body'] ?? '').toString().trim();
+        _releaseNotes = (release?['body'] ?? '').toString().trim();
         _downloadUrl = apk;
         _checking = false;
       });
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
+    } on _UpdateCheckException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.message;
+        _checking = false;
+      });
+    } on TimeoutException {
+      if (!mounted) return;
       setState(() {
         _error = tr(
-          'Could not check for updates. Check your internet connection and try again.',
-          'আপডেট চেক করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+          'GitHub did not respond in time. Check your connection and try again.',
+          'GitHub সময়মতো উত্তর দেয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
         );
         _checking = false;
       });
+    } on SocketException {
+      if (!mounted) return;
+      setState(() {
+        _error = tr(
+          'Could not connect to GitHub. Check your internet connection or network restrictions.',
+          'GitHub-এ সংযোগ করা যায়নি। ইন্টারনেট বা নেটওয়ার্ক সীমাবদ্ধতা পরীক্ষা করুন।',
+        );
+        _checking = false;
+      });
+    } on http.ClientException {
+      if (!mounted) return;
+      setState(() {
+        _error = tr(
+          'The network connection to GitHub failed. Please try again.',
+          'GitHub-এর সঙ্গে নেটওয়ার্ক সংযোগ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।',
+        );
+        _checking = false;
+      });
+    } on FormatException {
+      if (!mounted) return;
+      setState(() {
+        _error = tr(
+          'GitHub returned an unreadable update response.',
+          'GitHub থেকে পাওয়া আপডেট তথ্য পড়া যায়নি।',
+        );
+        _checking = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = tr(
+          'Update check failed: ${error.runtimeType}. Please try again.',
+          'আপডেট চেক ব্যর্থ হয়েছে (${error.runtimeType})। আবার চেষ্টা করুন।',
+        );
+        _checking = false;
+      });
+    } finally {
+      // Keep the installed version visible even when GitHub is unavailable.
+      if (mounted) {
+        setState(() {
+          if (current != null) _currentVersion = current!;
+          _checking = false;
+        });
+      }
     }
   }
 
