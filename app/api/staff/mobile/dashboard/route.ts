@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getStaff } from '@/lib/auth';
 import { getStats } from '@/lib/stats';
+import { canReadStaffOrders, hasMobileStaffPermission } from '@/lib/mobile-staff-permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,9 +12,9 @@ export async function GET() {
     return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
   }
 
-  const canReadOrders = staff.role === 'SUPER_ADMIN' || staff.canReadOrders || staff.canManageOrders;
-  const canReadProducts = staff.role === 'SUPER_ADMIN' || staff.canReadProducts;
-  const canManageInventory = staff.role === 'SUPER_ADMIN' || staff.canManageInventory;
+  const canReadOrders = canReadStaffOrders(staff);
+  const canReadProducts = hasMobileStaffPermission(staff, 'canReadProducts');
+  const canManageInventory = hasMobileStaffPermission(staff, 'canManageInventory');
 
   try {
     const stats = await getStats();
@@ -26,13 +27,13 @@ export async function GET() {
         role: staff.role,
       },
       permissions: {
-        canReadProducts: staff.role === 'SUPER_ADMIN' || staff.canReadProducts,
-        canCreateProducts: staff.role === 'SUPER_ADMIN' || staff.canCreateProducts,
-        canEditProducts: staff.role === 'SUPER_ADMIN' || staff.canEditProducts,
-        canPublishProducts: staff.role === 'SUPER_ADMIN' || staff.canPublishProducts,
-        canArchiveProducts: staff.role === 'SUPER_ADMIN' || staff.canArchiveProducts,
-        canDeleteProducts: staff.role === 'SUPER_ADMIN' || staff.canDeleteProducts,
-        canManageInventory: staff.role === 'SUPER_ADMIN' || staff.canManageInventory,
+        canReadProducts: hasMobileStaffPermission(staff, 'canReadProducts'),
+        canCreateProducts: hasMobileStaffPermission(staff, 'canCreateProducts'),
+        canEditProducts: hasMobileStaffPermission(staff, 'canEditProducts'),
+        canPublishProducts: hasMobileStaffPermission(staff, 'canPublishProducts'),
+        canArchiveProducts: hasMobileStaffPermission(staff, 'canArchiveProducts'),
+        canDeleteProducts: hasMobileStaffPermission(staff, 'canDeleteProducts'),
+        canManageInventory: hasMobileStaffPermission(staff, 'canManageInventory'),
         canReadOrders,
         canManageOrders: staff.role === 'SUPER_ADMIN' || staff.canManageOrders,
       },
