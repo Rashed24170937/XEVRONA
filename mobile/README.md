@@ -45,7 +45,7 @@ Only a public API origin belongs in this setting. Never embed database URLs, AUT
 ### Not yet complete / integration dependencies
 
 - Native Google/Facebook OAuth handoff requires provider credentials and a native callback/deep-link flow.
-- Authenticated customer and staff device-token registration endpoints are implemented in the mobile branch. Firebase project credentials, client SDK initialization, server-side FCM delivery, and device-token registration from the app are still pending.
+- Authenticated customer and staff device-token registration endpoints are implemented in the mobile branch. Flutter Firebase Core/Messaging initialization, permission handling, customer token registration/refresh, and unregister on sign-out are implemented. Configure Firebase public app values with `--dart-define` before enabling push notifications. Server-side FCM delivery and real-device acceptance tests remain pending.
 - Visual search requires an AI provider and server-side credentials.
 - Seller features are not exposed because the current backend has no Seller role or Seller domain model.
 - Online payment is intentionally disabled; COD is the only payment method shown in the app.
@@ -75,3 +75,18 @@ The Flutter app supports a PKCE-protected mobile OAuth handoff through the XEVRO
 The app returns through the `xevrona://oauth/callback` scheme. Android and iOS URL-scheme handlers are included. The backend stores only a hash of the short-lived, single-use handoff ticket and validates the PKCE verifier and app state before issuing the app session cookie. Customer email-based second-factor verification remains required when enabled.
 
 Provider login cannot be tested end-to-end until valid provider credentials and callback URLs are configured in the provider consoles. Do not deploy the backend migration or app changes to production without the release approval.
+
+## Firebase Cloud Messaging (FCM)
+
+The mobile client safely skips Firebase initialization until all required public Firebase app values are supplied. Configure them in your local build environment (do not commit them):
+
+```bash
+flutter run \
+  --dart-define=FIREBASE_API_KEY=your-firebase-api-key \
+  --dart-define=FIREBASE_APP_ID=your-firebase-app-id \
+  --dart-define=FIREBASE_MESSAGING_SENDER_ID=your-sender-id \
+  --dart-define=FIREBASE_PROJECT_ID=your-project-id \
+  --dart-define=FIREBASE_IOS_BUNDLE_ID=your-ios-bundle-id
+```
+
+These values identify the Firebase client app. Never put Firebase Admin service-account JSON or private keys in the Flutter app. Android 13+ permission is requested when the customer enables Push Notifications in Settings. Token registration, refresh and unregister use the authenticated customer/staff APIs. iOS delivery additionally requires APNs configuration and a correctly signed provisioning profile. Server-side delivery still needs Firebase Admin credentials configured securely in the hosting environment.

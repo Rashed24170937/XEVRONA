@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/services/firebase_push_service.dart';
 import 'app_update_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -54,6 +55,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _sound = true;
   bool _vibration = true;
   bool _orderNotifications = true;
+  bool _pushEnabled = false;
+  bool _pushBusy = false;
   bool _loading = true;
   bool _twoFactorEnabled = false;
   late String _email;
@@ -175,11 +178,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       key: 'settings_notification_vibration',
     );
     final orders = await _storage.read(key: 'settings_order_notifications');
+    final push = await _storage.read(key: 'settings_push_enabled_customer');
     if (!mounted) return;
     setState(() {
       _sound = sound != 'false';
       _vibration = vibration != 'false';
       _orderNotifications = orders != 'false';
+      _pushEnabled = push == 'true';
       _loading = false;
     });
   }
@@ -1057,6 +1062,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ]);
   }
 
+  Future<void> _setPushEnabled(bool enabled) async {
+    if (_pushBusy) return;
+    setState(() => _pushBusy = true);
+    try {
+      if (enabled) {
+        final activated =
+            await FirebasePushService.instance.enableCustomer(widget.apiClient);
+        if (!activated) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  tr(
+                    'Push notifications are not configured or permission was denied.',
+                    'পুশ নোটিফিকেশন কনফিগার করা নেই অথবা অনুমতি দেওয়া হয়নি।',
+                  ),
+                ),
+              ),
+            );
+          }
+          return;
+        }
+      } else {
+        await FirebasePushService.instance.disableCustomer(widget.apiClient);
+      }
+      if (mounted) setState(() => _pushEnabled = enabled);
+    } finally {
+      if (mounted) setState(() => _pushBusy = false);
+    }
+  }
+
   Future<void> _openNotifications() async {
     // Ensure saved preferences have loaded before the page builds its switches.
     if (_loading) await _loadPreferences();
@@ -1071,6 +1107,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 if (_loading) const LinearProgressIndicator(),
                 if (!_loading) ...[
+                  SwitchListTile(
+                    secondary: const Icon(
+                      Icons.notifications_active_outlined,
+                      color: AppTheme.navy,
+                    ),
+                    title: Text(tr('Push Notifications', 'পুশ নোটিফিকেশন')),
+                    subtitle: Text(
+                      FirebasePushService.isConfigured
+                          ? tr('Receive order updates on this device.', 'এই ডিভাইসে অর্ডারের আপডেট পান।')
+                          : tr('Firebase setup is required before enabling.', 'চালু করতে Firebase সেটআপ প্রয়োজন।'),
+                    ),
+                    value: _pushEnabled,
+                    onChanged: _pushBusy || !FirebasePushService.isConfigured
+                        ? null
+                        : (v) async {
+                            await _setPushEnabled(v);
+                            if (pageContext.mounted) setPageState(() {});
+                          },
+                  ),
+                  _divider(),
                   SwitchListTile(
                     secondary: const Icon(
                       Icons.volume_up_outlined,
@@ -1113,8 +1169,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 8),
                 Text(
                   tr(
-                    'These preferences are saved on this device. Actual push notification delivery still requires notification-service integration.',
-                    'এই পছন্দগুলো এই ডিভাইসে সংরক্ষিত হয়। প্রকৃত পুশ নোটিফিকেশন পাঠাতে নোটিফিকেশন সার্ভিস যুক্ত করতে হবে।',
+                    'Sound and vibration preferences are saved on this device. Push delivery also requires Firebase project setup and server delivery credentials.',
+                    'সাউন্ড ও ভাইব্রেশন পছন্দ এই ডিভাইসে সংরক্ষিত হয়। পুশ পাঠাতে Firebase প্রজেক্ট ও সার্ভার কনফিগারেশনও প্রয়োজন।',
                   ),
                 ),
               ],

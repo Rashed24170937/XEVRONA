@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/services/firebase_push_service.dart';
 import '../../../core/theme/app_theme.dart';
 import 'product_management_screen.dart';
 import 'staff_orders_screen.dart';
@@ -45,6 +46,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     });
     try {
       final result = await widget.apiClient.get('/api/staff/mobile/dashboard');
+      unawaited(FirebasePushService.instance.restoreStaffIfEnabled(widget.apiClient));
       final staff = result['staff'];
       if (widget.portal == 'super' &&
           (staff is! Map || staff['role'] != 'SUPER_ADMIN')) {
@@ -79,6 +81,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
 
   Future<void> _signOut() async {
     try {
+      await FirebasePushService.instance.deactivateStaff(widget.apiClient);
       await widget.apiClient.logoutStaff(portal: widget.portal);
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (_) {

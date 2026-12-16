@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/services/firebase_push_service.dart';
+
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
@@ -240,6 +242,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _profileError = null;
         _loadingProfile = false;
       });
+      unawaited(FirebasePushService.instance.restoreCustomerIfEnabled(widget.apiClient));
       if ((_profileValue('email')).isNotEmpty) {
         _loadOrders();
       }
@@ -1314,6 +1317,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   Future<void> _signOut() async {
     setState(() => _busy = true);
     try {
+      await FirebasePushService.instance.deactivateCustomer(widget.apiClient);
       await widget.apiClient.logout();
       if (!mounted) {
         return;

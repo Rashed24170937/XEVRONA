@@ -9,5 +9,20 @@ class AppConfig {
     defaultValue: 'https://xevrona.shop',
   );
 
+  // Public Firebase client identifiers; never put service-account secrets here.
+  static const firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
+  static const firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
+  static const firebaseMessagingSenderId =
+      String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
+  static const firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+  static const firebaseIosBundleId =
+      String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID');
+
+  static bool get firebaseConfigured =>
+      firebaseApiKey.isNotEmpty &&
+      firebaseAppId.isNotEmpty &&
+      firebaseMessagingSenderId.isNotEmpty &&
+      firebaseProjectId.isNotEmpty;
+
   static const supportedLocales = <Locale>[Locale('en'), Locale('bn')];
 }
