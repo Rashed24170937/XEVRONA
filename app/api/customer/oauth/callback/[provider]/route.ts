@@ -43,16 +43,36 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   const baseRaw = process.env.NEXT_PUBLIC_SITE_URL || req.nextUrl.origin;
   const base = baseRaw.endsWith('/') ? baseRaw.slice(0, -1) : baseRaw;
   const appUrl = (path: string) => new URL(path, `${base}/`);
-  const fail = (reason: string) => NextResponse.redirect(appUrl(`/login?error=${encodeURIComponent(reason)}`));
+  const mobile = provider === 'google' || provider === 'facebook'
+    ? req.cookies.get(`xv_oauth_mobile_${provider}`)?.value === '1'
+    : false;
+  const appState = provider === 'google' || provider === 'facebook'
+    ? req.cookies.get(`xv_oauth_app_state_${provider}`)?.value || ''
+    : '';
+  const codeChallenge = provider === 'google' || provider === 'facebook'
+    ? req.cookies.get(`xv_oauth_pkce_${provider}`)?.value || ''
+    : '';
+  const validMobileContext = mobile && /^[A-Za-z0-9_-]{32,128}$/.test(appState)
+    && /^[A-Za-z0-9_-]{43}$/.test(codeChallenge);
+  const fail = (reason: string) => {
+    if (validMobileContext) {
+      const response = NextResponse.redirect(
+        `xevrona://oauth/callback?error=${encodeURIComponent(reason)}&state=${encodeURIComponent(appState)}`,
+      );
+      for (const name of ['xv_oauth_google', 'xv_oauth_facebook', 'xv_oauth_mobile_google', 'xv_oauth_mobile_facebook', 'xv_oauth_app_state_google', 'xv_oauth_app_state_facebook', 'xv_oauth_pkce_google', 'xv_oauth_pkce_facebook']) {
+        response.cookies.delete(name);
+      }
+      return response;
+    }
+    return NextResponse.redirect(appUrl(`/login?error=${encodeURIComponent(reason)}`));
+  };
   if (provider !== 'google' && provider !== 'facebook') return fail('oauth-failed');
   const expected = req.cookies.get(`xv_oauth_${provider}`)?.value;
   const state = req.nextUrl.searchParams.get('state');
   const code = req.nextUrl.searchParams.get('code');
+  const providerError = req.nextUrl.searchParams.get('error');
+  if (providerError) return fail(providerError === 'access_denied' ? 'oauth-cancelled' : 'oauth-failed');
   if (!expected || !state || state !== expected || !code) return fail('oauth-state');
-  const mobile = req.cookies.get(`xv_oauth_mobile_${provider}`)?.value === '1';
-  const appState = req.cookies.get(`xv_oauth_app_state_${provider}`)?.value || '';
-  const codeChallenge = req.cookies.get(`xv_oauth_pkce_${provider}`)?.value || '';
-  if (mobile && (!/^[A-Za-z0-9_-]{32,128}$/.test(appState) || !/^[A-Za-z0-9_-]{43}$/.test(codeChallenge))) return fail('oauth-state');
   const redirectUri = `${base}/api/customer/oauth/callback/${provider}`;
   try {
     let email = '', name = '', image: string | null = null, providerId = '';

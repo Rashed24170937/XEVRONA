@@ -63,18 +63,40 @@ class MobileOAuthService {
     }
     final ticket = uri.queryParameters['ticket'];
     final returnedState = uri.queryParameters['state'];
-    if (ticket == null || returnedState == null) {
-      throw const ApiException('The sign-in callback is incomplete.');
-    }
-
     final expectedState = await _storage.read(key: _stateKey);
     final verifier = await _storage.read(key: _verifierKey);
-    if (expectedState == null ||
+    if (returnedState == null ||
+        expectedState == null ||
         verifier == null ||
         expectedState != returnedState) {
       await _clearPending();
       throw const ApiException(
           'Sign-in state did not match. Please try again.');
+    }
+
+    final callbackError = uri.queryParameters['error'];
+    if (callbackError != null) {
+      await _clearPending();
+      final message = switch (callbackError) {
+        'provider-not-configured' =>
+          'This sign-in provider is not configured yet.',
+        'oauth-cancelled' => 'Sign-in was cancelled.',
+        'account-link-required' =>
+          'This email already has an account. Sign in with email first to link it.',
+        'email-unverified' => 'The provider email address is not verified.',
+        'facebook-email-required' =>
+          'Facebook did not provide an email address for this account.',
+        'too-many-codes' =>
+          'Too many verification codes were sent. Please try again later.',
+        'verification-email-failed' =>
+          'Could not send the verification email. Please try again.',
+        _ => 'Provider sign-in failed. Please try again.',
+      };
+      throw ApiException(message);
+    }
+    if (ticket == null) {
+      await _clearPending();
+      throw const ApiException('The sign-in callback is incomplete.');
     }
 
     final result = await _repository.redeemMobileOAuth(

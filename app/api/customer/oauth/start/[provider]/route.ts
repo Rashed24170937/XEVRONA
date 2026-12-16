@@ -7,14 +7,21 @@ const PKCE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
   if (provider !== 'google' && provider !== 'facebook') return NextResponse.json({ error: 'Unsupported provider' }, { status: 404 });
-  const clientId = provider === 'google' ? process.env.GOOGLE_CLIENT_ID : process.env.FACEBOOK_APP_ID;
-  if (!clientId) return NextResponse.redirect(new URL('/login?error=provider-not-configured', req.url));
-
   const mobile = req.nextUrl.searchParams.get('mobile') === '1';
   const appState = req.nextUrl.searchParams.get('app_state') || '';
   const codeChallenge = req.nextUrl.searchParams.get('code_challenge') || '';
   if (mobile && (!APP_STATE_PATTERN.test(appState) || !PKCE_PATTERN.test(codeChallenge))) {
     return NextResponse.json({ error: 'Invalid mobile OAuth parameters' }, { status: 400 });
+  }
+
+  const clientId = provider === 'google' ? process.env.GOOGLE_CLIENT_ID : process.env.FACEBOOK_APP_ID;
+  if (!clientId) {
+    if (mobile) {
+      return NextResponse.redirect(
+        `xevrona://oauth/callback?error=provider-not-configured&state=${encodeURIComponent(appState)}`,
+      );
+    }
+    return NextResponse.redirect(new URL('/login?error=provider-not-configured', req.url));
   }
 
   const state = crypto.randomBytes(32).toString('hex');
