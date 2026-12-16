@@ -126,9 +126,11 @@ class _SignInScreenState extends State<SignInScreen> {
         final password = _passwordController.text;
         if (_nameController.text.trim().isEmpty ||
             _emailController.text.trim().isEmpty ||
-            password.length < 6 || password.length > 15 ||
+            password.length < 6 ||
+            password.length > 15 ||
             password != _confirmPasswordController.text) {
-          throw const ApiException('Enter your name and valid email. Passwords must match and be 6–15 characters.');
+          throw const ApiException(
+              'Enter your name and valid email. Passwords must match and be 6–15 characters.');
         }
         await widget.repository.requestRegistrationCode(
           name: _nameController.text,
@@ -170,7 +172,10 @@ class _SignInScreenState extends State<SignInScreen> {
       setState(() => _error = 'Enter your email address first.');
       return;
     }
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       await widget.repository.requestPasswordResetCode(email: email);
       if (!mounted) return;
@@ -186,7 +191,9 @@ class _SignInScreenState extends State<SignInScreen> {
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not send a reset code. Please try again.');
+      if (mounted)
+        setState(
+            () => _error = 'Could not send a reset code. Please try again.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -299,7 +306,8 @@ class _SignInScreenState extends State<SignInScreen> {
                   : _forgotMode
                       ? tr('Reset your password', 'পাসওয়ার্ড রিসেট করুন')
                       : _registerMode
-                          ? tr('Create your XEVRONA account', 'XEVRONA অ্যাকাউন্ট তৈরি করুন')
+                          ? tr('Create your XEVRONA account',
+                              'XEVRONA অ্যাকাউন্ট তৈরি করুন')
                           : tr('Sign in to XEVRONA', 'XEVRONA-তে লগইন করুন'),
               style: Theme.of(context)
                   .textTheme
@@ -376,7 +384,8 @@ class _SignInScreenState extends State<SignInScreen> {
                   obscureText: true,
                   autofillHints: const [AutofillHints.password],
                   decoration: InputDecoration(
-                    labelText: tr('Password (6–15 characters)', 'পাসওয়ার্ড (৬–১৫ অক্ষর)'),
+                    labelText: tr(
+                        'Password (6–15 characters)', 'পাসওয়ার্ড (৬–১৫ অক্ষর)'),
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -415,7 +424,8 @@ class _SignInScreenState extends State<SignInScreen> {
                   obscureText: true,
                   autofillHints: const [AutofillHints.newPassword],
                   decoration: InputDecoration(
-                    labelText: tr('New password (6–15 characters)', 'নতুন পাসওয়ার্ড (৬–১৫ অক্ষর)'),
+                    labelText: tr('New password (6–15 characters)',
+                        'নতুন পাসওয়ার্ড (৬–১৫ অক্ষর)'),
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -449,8 +459,18 @@ class _SignInScreenState extends State<SignInScreen> {
                     )
                   : Text(
                       _codeSent
-                          ? tr(_forgotMode ? 'Reset password' : 'Verify code', _forgotMode ? 'পাসওয়ার্ড পরিবর্তন করুন' : 'কোড যাচাই করুন')
-                          : tr(_registerMode ? 'Create account and send code' : 'Send code', _registerMode ? 'অ্যাকাউন্ট তৈরি ও কোড পাঠান' : 'কোড পাঠান'),
+                          ? tr(
+                              _forgotMode ? 'Reset password' : 'Verify code',
+                              _forgotMode
+                                  ? 'পাসওয়ার্ড পরিবর্তন করুন'
+                                  : 'কোড যাচাই করুন')
+                          : tr(
+                              _registerMode
+                                  ? 'Create account and send code'
+                                  : 'Send code',
+                              _registerMode
+                                  ? 'অ্যাকাউন্ট তৈরি ও কোড পাঠান'
+                                  : 'কোড পাঠান'),
                     ),
             ),
             if (!_codeSent && _registerMode) ...[
@@ -490,7 +510,8 @@ class _SignInScreenState extends State<SignInScreen> {
                           _nameController.clear();
                           _error = null;
                         }),
-                child: Text(tr('Sign in with email code', 'ইমেইল কোড দিয়ে লগইন')),
+                child:
+                    Text(tr('Sign in with email code', 'ইমেইল কোড দিয়ে লগইন')),
               ),
             ],
             if (!_codeSent && !_registerMode && !_passwordMode) ...[
@@ -528,7 +549,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Text(tr('Back to sign in', 'লগইনে ফিরে যান')),
               ),
               TextButton(
-                onPressed: _loading ? null : (_forgotMode ? _openForgotPassword : _requestCode),
+                onPressed: _loading
+                    ? null
+                    : (_forgotMode ? _openForgotPassword : _requestCode),
                 child: Text(tr('Send a new code', 'নতুন কোড পাঠান')),
               ),
             ],

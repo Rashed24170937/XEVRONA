@@ -55,7 +55,6 @@ class AuthRepository {
     );
   }
 
-
   Future<void> requestRegistrationCode({
     required String name,
     required String email,
@@ -87,7 +86,6 @@ class AuthRepository {
       'email': email.trim(),
     });
   }
-
 
   Future<void> completePasswordReset({
     required String email,
