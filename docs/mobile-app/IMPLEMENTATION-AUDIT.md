@@ -73,3 +73,26 @@ Debug artifact: `app-debug.apk` (uploaded successfully by CI #231; artifact size
 - CI run #231 completed successfully for code commit `b4bf15e16a5523cb87fbbc349216da05fe9c9dd1`. All three jobs passed: `backend-api-check`, `flutter-checks` (including Android Debug APK build and artifact upload), and `ios-check` (unsigned build). Workflow conclusion: `success`. https://github.com/Rashed24170937/XEVRONA/actions/runs/49685317417
 - CI validates the feature-branch code and build only; it does not deploy the API or apply the migration to production.
 - No merge, Render deploy, production database migration, environment-variable change, or website-main edit was performed.
+
+
+## Integration Review — 2026-12-16
+
+Reviewed the complete 103-file comparison at the integration boundary, including the shared Next.js routes/actions, Admin Team UI, Prisma schema/migration, mobile API client/session handling, Android signing configuration, and CI/release workflows.
+
+### Review findings and corrections
+- Found a CI quality gap: the previous Dart format step ran `dart format lib test`, which rewrote files instead of failing when formatting drift existed. Changed it to `dart format --output=none --set-exit-if-changed lib test` so CI now enforces formatting.
+- Found missing CI path filters for `app/actions/super.ts`, `app/super/team/**`, and `prisma/migrations/**`. Added these to both push and pull-request filters, so changes to Super Admin permission controls and database migrations trigger validation. Added the release workflow file to pull-request path filters as well.
+- These workflow corrections are on `feat/mobile-app-foundation` only. They do not change website `main`, Render, production environment variables, or the production database.
+
+### Integration constraints / outstanding gates
+- The app API client defaults to `https://xevrona.shop`; staff and customer sessions are carried in secure-storage-managed HTTP cookies. Actual production API connectivity remains unverified because the required staff routes are not on `main`.
+- Staff mobile product/order/dashboard endpoints enforce server-side permissions. Order read-only and manage permissions are distinct; Super Admin bypass is explicit.
+- The email-change endpoints require an authenticated customer, use hashed six-digit OTPs with expiry/attempt limits, consume the OTP transactionally, and handle duplicate email conflicts. End-to-end email delivery and customer account flows still need production-like tests.
+- Android release signing depends on GitHub Actions secrets and has not been exercised. CI debug APK is not a signed release.
+- The feature branch still contains 103 changed files across mobile implementation and shared integration surfaces. Do not merge wholesale without a deliberate integration plan.
+- The new Staff order-permission migration adds two non-null boolean columns with false defaults. Render's production build runs `prisma migrate deploy`; therefore merging the migration to `main` can apply it during an automatic production deploy. No merge or production migration is authorized or performed here.
+
+### CI after review corrections
+- Commits `893f34c` and `e82959e` update CI validation behavior and path filters.
+- A fresh CI run is expected from the workflow changes. CI #231's green result validates the prior code commit, not these new workflow corrections.
+- Release decision remains **NOT RELEASE READY** pending fresh CI, production API rollout planning, device testing, and release signing.
