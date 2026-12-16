@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { createCustomerSessionToken } from '@/lib/customer-auth';
+import { createCustomerChallenge, createCustomerSessionToken } from '@/lib/customer-auth';
 
 const schema = z.object({
   ticket: z.string().regex(/^[A-Za-z0-9_-]{40,64}$/),
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
   const response = NextResponse.json({
     ok: true,
-    secondFactorRequired: Boolean(row.twoFactorToken),
+    secondFactorRequired: row.secondFactorRequired,
     email: customer.email,
   });
   const cookieOptions = {
@@ -48,10 +48,10 @@ export async function POST(req: Request) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax' as const,
     path: '/',
-    maxAge: row.twoFactorToken ? 300 : 60 * 60 * 24 * 30,
+    maxAge: row.secondFactorRequired ? 300 : 60 * 60 * 24 * 30,
   };
-  if (row.twoFactorToken) {
-    response.cookies.set('xv_customer_2fa', row.twoFactorToken, cookieOptions);
+  if (row.secondFactorRequired) {
+    response.cookies.set('xv_customer_2fa', await createCustomerChallenge(customer.id), cookieOptions);
   } else {
     response.cookies.set('xv_customer', await createCustomerSessionToken(customer.id), cookieOptions);
     await prisma.customerAccountLog.create({

@@ -269,7 +269,7 @@ model MobileOAuthTicket {
   appStateHash   String
   provider       String
   accountCreated Boolean  @default(false)
-  twoFactorToken String?
+  secondFactorRequired Boolean @default(false)
   expiresAt      DateTime
   usedAt         DateTime?
   createdAt      DateTime @default(now())

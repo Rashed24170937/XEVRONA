@@ -6,7 +6,7 @@ CREATE TABLE "MobileOAuthTicket" (
     "appStateHash" TEXT NOT NULL,
     "provider" TEXT NOT NULL,
     "accountCreated" BOOLEAN NOT NULL DEFAULT false,
-    "twoFactorToken" TEXT,
+    "secondFactorRequired" BOOLEAN NOT NULL DEFAULT false,
     "expiresAt" TIMESTAMP(3) NOT NULL,
     "usedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
