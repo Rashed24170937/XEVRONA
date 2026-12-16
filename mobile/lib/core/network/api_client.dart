@@ -42,11 +42,13 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
   }) async {
-    final response = await _client.post(
-      _uri(path),
-      headers: await _headers(),
-      body: jsonEncode(body ?? <String, dynamic>{}),
-    ).timeout(_requestTimeout);
+    final response = await _client
+        .post(
+          _uri(path),
+          headers: await _headers(),
+          body: jsonEncode(body ?? <String, dynamic>{}),
+        )
+        .timeout(_requestTimeout);
     return _decode(response);
   }
 
@@ -54,11 +56,13 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
   }) async {
-    final response = await _client.patch(
-      _uri(path),
-      headers: await _headers(),
-      body: jsonEncode(body ?? <String, dynamic>{}),
-    ).timeout(_requestTimeout);
+    final response = await _client
+        .patch(
+          _uri(path),
+          headers: await _headers(),
+          body: jsonEncode(body ?? <String, dynamic>{}),
+        )
+        .timeout(_requestTimeout);
     return _decode(response);
   }
 
@@ -81,8 +85,8 @@ class ApiClient {
       await http.MultipartFile.fromPath(fieldName, filePath),
     );
     final streamed = await _client.send(request).timeout(_requestTimeout);
-    final response = await http.Response.fromStream(streamed)
-        .timeout(_requestTimeout);
+    final response =
+        await http.Response.fromStream(streamed).timeout(_requestTimeout);
     return _decode(response);
   }
 
@@ -92,8 +96,8 @@ class ApiClient {
         ..followRedirects = false
         ..headers.addAll(await _headers());
       final streamed = await _client.send(request).timeout(_requestTimeout);
-      final response = await http.Response.fromStream(streamed)
-          .timeout(_requestTimeout);
+      final response =
+          await http.Response.fromStream(streamed).timeout(_requestTimeout);
       await _saveCookies(response.headers['set-cookie']);
       if (response.statusCode >= 500) {
         throw ApiException(
@@ -242,8 +246,8 @@ class ApiClient {
             const Duration(seconds: 20),
           );
       final response = await http.Response.fromStream(streamed).timeout(
-            const Duration(seconds: 20),
-          );
+        const Duration(seconds: 20),
+      );
       await _saveCookies(response.headers['set-cookie']);
       if (response.statusCode >= 500) {
         throw ApiException(

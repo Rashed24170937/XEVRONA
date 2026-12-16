@@ -107,9 +107,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
 
   String _deliveryAreaForDistrict(dynamic value) {
     final district = value?.toString().trim().toLowerCase() ?? '';
-    return district.contains('dhaka')
-        ? 'INSIDE_DHAKA'
-        : 'OUTSIDE_DHAKA';
+    return district.contains('dhaka') ? 'INSIDE_DHAKA' : 'OUTSIDE_DHAKA';
   }
 
   @override
