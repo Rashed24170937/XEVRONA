@@ -140,10 +140,12 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                       const SizedBox(height: 12),
                       Text(tr('Business overview', 'ব্যবসার সারসংক্ষেপ'),
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
-                      _stat(tr("Today's sales", 'আজকের বিক্রি'), money(stats['todaySales']), Icons.today_outlined),
-                      _stat(tr("Today's orders", 'আজকের অর্ডার'), '${number(stats['todayCount'])}', Icons.receipt_long_outlined),
-                      _stat(tr('Last 30 days sales', 'গত ৩০ দিনের বিক্রি'), money(stats['monthSales']), Icons.trending_up),
-                      _stat(tr('Pending orders', 'অপেক্ষমাণ অর্ডার'), '${number(stats['pending'])}', Icons.pending_actions_outlined),
+                      if (permissions['canReadOrders'] == true || permissions['canManageOrders'] == true) ...[
+                        _stat(tr("Today's sales", 'আজকের বিক্রি'), money(stats['todaySales']), Icons.today_outlined),
+                        _stat(tr("Today's orders", 'আজকের অর্ডার'), '${number(stats['todayCount'])}', Icons.receipt_long_outlined),
+                        _stat(tr('Last 30 days sales', 'গত ৩০ দিনের বিক্রি'), money(stats['monthSales']), Icons.trending_up),
+                        _stat(tr('Pending orders', 'অপেক্ষমাণ অর্ডার'), '${number(stats['pending'])}', Icons.pending_actions_outlined),
+                      ],
                       _stat(tr('Active products', 'সক্রিয় পণ্য'), '${number(stats['activeProducts'])}', Icons.inventory_2_outlined),
                       if (staff['role'] == 'SUPER_ADMIN') ...[
                         const SizedBox(height: 12),
@@ -179,7 +181,8 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                             ),
                         ]),
                       )),
-                      Card(
+                      if (permissions['canReadOrders'] == true || permissions['canManageOrders'] == true)
+                        Card(
                         child: ListTile(
                           leading: const Icon(Icons.receipt_long_outlined, color: AppTheme.navy),
                           title: Text(tr('Order management', 'অর্ডার ব্যবস্থাপনা'),
@@ -214,6 +217,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                           ),
                         ),
                       ],
+                      if (permissions['canReadOrders'] == true || permissions['canManageOrders'] == true) ...[
                       const SizedBox(height: 12),
                       Text(tr('Recent orders', 'সাম্প্রতিক অর্ডার'),
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
@@ -227,6 +231,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                             trailing: Text(money(order['total']), style: const TextStyle(fontWeight: FontWeight.w800)),
                           ),
                         )),
+                      ],
                       const SizedBox(height: 12),
                       Text(tr('Low stock', 'কম স্টক'),
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
