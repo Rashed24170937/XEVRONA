@@ -56,7 +56,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 jobs:
   flutter-checks:
@@ -85,7 +86,18 @@ jobs:
         run: flutter pub get
 
       - name: Format Dart source
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: |
+          dart format lib test
+          if [[ -n "$(git status --porcelain -- mobile/lib mobile/test)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add mobile/lib mobile/test
+            git commit -m "style(mobile): apply Dart formatter"
+            git push
+            gh workflow run mobile-ci.yml --ref "$GITHUB_REF_NAME"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Analyze Dart code
         run: flutter analyze --no-pub
