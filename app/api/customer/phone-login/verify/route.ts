@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { createCustomerSession, customerCodeHash } from '@/lib/customer-auth';
+import { createCustomerChallenge, createCustomerSession, customerCodeHash } from '@/lib/customer-auth';
 import { checkPhoneVerification } from '@/lib/twilio-verify';
 import { mailLayout, sendMail } from '@/lib/mail';
 
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
         secondFactorRequired: true,
         email,
       });
-      response.cookies.set('xv_customer_2fa', customer.id, {
+      response.cookies.set('xv_customer_2fa', await createCustomerChallenge(customer.id), {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
