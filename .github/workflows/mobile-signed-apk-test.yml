@@ -1,0 +1,94 @@
+name: Android Signed APK Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-signed-apk-test
+  cancel-in-progress: false
+
+jobs:
+  build-signed-apk:
+    name: Build signed Android release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Verify signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.XEVRONA_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.XEVRONA_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.XEVRONA_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.XEVRONA_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Required existing Android signing secret is missing: $name"
+              exit 1
+            fi
+          done
+
+      - name: Configure existing Android release signing
+        env:
+          KEYSTORE_B64: ${{ secrets.XEVRONA_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.XEVRONA_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.XEVRONA_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.XEVRONA_ANDROID_KEY_PASSWORD }}
+        working-directory: mobile/android
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > app/xevrona-upload-key.jks
+          cat > key.properties <<EOF
+          storeFile=xevrona-upload-key.jks
+          storePassword=$STORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Analyze and test
+        working-directory: mobile
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build signed release APK
+        working-directory: mobile
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: |
+          set -euo pipefail
+          test -s mobile/build/app/outputs/flutter-apk/app-release.apk
+          mkdir -p dist
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk dist/xevrona-android-signed-test.apk
+          sha256sum dist/xevrona-android-signed-test.apk
+
+      - name: Upload signed APK test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xevrona-android-signed-test
+          path: dist/xevrona-android-signed-test.apk
+          if-no-files-found: error
+          retention-days: 7
