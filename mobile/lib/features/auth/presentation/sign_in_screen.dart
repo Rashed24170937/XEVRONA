@@ -285,25 +285,6 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
             ),
             if (!_codeSent) ...[
-              TextButton(
-                onPressed: _loading
-                    ? null
-                    : () => setState(() {
-                          _phoneMode = !_phoneMode;
-                          _passwordMode = !_phoneMode;
-                          _phoneController.clear();
-                          _emailController.clear();
-                          _passwordController.clear();
-                          _nameController.clear();
-                          _error = null;
-                        }),
-                child: Text(
-                  _phoneMode
-                      ? tr('Use email instead', 'ইমেইল দিয়ে লগইন করুন')
-                      : tr('Use phone number instead',
-                          'ফোন নম্বর দিয়ে লগইন করুন'),
-                ),
-              ),
               if (!_phoneMode)
                 TextButton(
                   onPressed: _loading
