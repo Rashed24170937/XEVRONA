@@ -1,9 +1,13 @@
+import { createTwilioPhoneRateLimitKey, TWILIO_PHONE_RATE_LIMIT_NAME } from './twilio-verify-rate-limit';
+
 const credentials = () => {
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   const serviceSid = process.env.TWILIO_VERIFY_SERVICE_SID;
+  const secret = process.env.AUTH_SECRET;
   if (!accountSid || !authToken || !serviceSid) throw new Error('Twilio Verify is not configured');
-  return { accountSid, authToken, serviceSid };
+  if (!secret || secret.length < 32) throw new Error('AUTH_SECRET is not configured securely');
+  return { accountSid, authToken, serviceSid, secret };
 };
 
 async function twilioRequest(path: string, body: URLSearchParams) {
@@ -24,7 +28,15 @@ async function twilioRequest(path: string, body: URLSearchParams) {
 }
 
 export async function startPhoneVerification(phone: string) {
-  const body = new URLSearchParams({ To: phone, Channel: 'sms' });
+  const { secret } = credentials();
+  const rateLimits = {
+    [TWILIO_PHONE_RATE_LIMIT_NAME]: createTwilioPhoneRateLimitKey(phone, secret),
+  };
+  const body = new URLSearchParams({
+    To: phone,
+    Channel: 'sms',
+    RateLimits: JSON.stringify(rateLimits),
+  });
   await twilioRequest('Verifications', body);
 }
 
