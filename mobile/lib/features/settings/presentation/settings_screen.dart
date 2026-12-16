@@ -13,6 +13,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/firebase_push_service.dart';
 import 'app_update_screen.dart';
+import 'legal_information_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -1433,27 +1434,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _tile(
         tr('License Information', 'লাইসেন্স তথ্য'),
         Icons.description_outlined,
-        () {
-          showLicensePage(
-            context: context,
-            applicationName: 'XEVRONA',
-            applicationLegalese: '© XEVRONA',
-          );
-        },
+        () => _openLegalInformation(LegalInformationKind.licenses),
+        subtitle: tr('Open-source notices used by this app', 'অ্যাপে ব্যবহৃত ওপেন-সোর্স লাইসেন্স'),
       ),
       _divider(),
-      _tile(tr('Terms of Service', 'সেবার শর্তাবলি'), Icons.gavel_outlined, () {
-        _openPolicy('https://xevrona.shop/pages/terms');
-      }),
+      _tile(
+        tr('Terms of Service', 'সেবার শর্তাবলি'),
+        Icons.gavel_outlined,
+        () => _openLegalInformation(LegalInformationKind.terms),
+      ),
       _divider(),
       _tile(
         tr('Privacy Policy', 'গোপনীয়তা নীতি'),
         Icons.privacy_tip_outlined,
-        () {
-          _openPolicy('https://xevrona.shop/pages/privacy');
-        },
+        () => _openLegalInformation(LegalInformationKind.privacy),
       ),
     ]);
+  }
+
+  void _openLegalInformation(LegalInformationKind kind) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LegalInformationScreen(
+          kind: kind,
+          isBangla: _bn,
+        ),
+      ),
+    );
   }
 
   Future<void> _openPolicy(String url) async {
