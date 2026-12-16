@@ -55,6 +55,51 @@ class AuthRepository {
     );
   }
 
+
+  Future<void> requestRegistrationCode({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    await _api.post('/api/customer/register/request', body: {
+      'name': name.trim(),
+      'email': email.trim(),
+      'password': password,
+    });
+  }
+
+  Future<Map<String, dynamic>> completeRegistration({
+    required String name,
+    required String email,
+    required String password,
+    required String code,
+  }) {
+    return _api.post('/api/customer/register/verify', body: {
+      'name': name.trim(),
+      'email': email.trim(),
+      'password': password,
+      'code': code.trim(),
+    });
+  }
+
+  Future<void> requestPasswordResetCode({required String email}) async {
+    await _api.post('/api/customer/password-reset/request', body: {
+      'email': email.trim(),
+    });
+  }
+
+  Future<void> completePasswordReset({
+    required String email,
+    required String code,
+    required String password,
+  }) async {
+    await _api.post('/api/customer/password-reset/verify', body: {
+      'email': email.trim(),
+      'code': code.trim(),
+      'password': password,
+    });
+  }
+
   Future<void> requestStaffLogin({
     required String email,
     required String password,
