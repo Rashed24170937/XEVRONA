@@ -12,6 +12,8 @@ pluginManagement {
 
     repositories {
         google()
+        // Maven Central fallback helps avoid transient 429 throttling on CI runners.
+        maven { url = uri("https://repo1.maven.org/maven2") }
         mavenCentral()
         gradlePluginPortal()
     }
