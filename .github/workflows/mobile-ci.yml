@@ -21,6 +21,7 @@ on:
       - "lib/auth.ts"
       - "lib/customer-auth.ts"
       - "lib/orders.ts"
+      - "lib/mobile-push.ts"
       - "lib/stats.ts"
       - "lib/audit.ts"
       - "lib/mobile-staff-permissions.ts"

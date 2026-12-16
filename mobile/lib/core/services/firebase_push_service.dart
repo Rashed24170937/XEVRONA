@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../config/app_config.dart';
 import '../network/api_client.dart';
@@ -14,10 +15,20 @@ class FirebasePushService {
   static final FirebasePushService instance = FirebasePushService._();
   static const FlutterSecureStorage _storage = FlutterSecureStorage();
   static bool _initialized = false;
+  static final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
+  static const AndroidNotificationChannel _orderChannel =
+      AndroidNotificationChannel(
+    'xevrona_orders',
+    'XEVRONA order updates',
+    description: 'Order confirmations and status updates',
+    importance: Importance.high,
+  );
 
   ApiClient? _api;
   String? _role;
   StreamSubscription<String>? _tokenRefresh;
+  StreamSubscription<RemoteMessage>? _foregroundMessages;
 
   static bool get isConfigured => _initialized;
 
@@ -35,11 +46,46 @@ class FirebasePushService {
               : AppConfig.firebaseIosBundleId,
         ),
       );
+      const initializationSettings = InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(),
+      );
+      await _localNotifications.initialize(initializationSettings);
+      final androidPlugin = _localNotifications.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      await androidPlugin?.createNotificationChannel(_orderChannel);
+      FirebaseMessaging.onMessage.listen(_showForegroundNotification);
+      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+        alert: false,
+        badge: true,
+        sound: false,
+      );
       _initialized = true;
     } catch (_) {
       // Missing or invalid Firebase configuration must not prevent shopping.
       _initialized = false;
     }
+  }
+
+  static Future<void> _showForegroundNotification(RemoteMessage message) async {
+    final notification = message.notification;
+    if (notification == null) return;
+    await _localNotifications.show(
+      notification.hashCode,
+      notification.title ?? 'XEVRONA',
+      notification.body ?? '',
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _orderChannel.id,
+          _orderChannel.name,
+          channelDescription: _orderChannel.description,
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+    );
   }
 
   String? get _platform {
