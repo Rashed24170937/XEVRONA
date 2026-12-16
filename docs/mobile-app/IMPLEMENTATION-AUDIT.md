@@ -52,3 +52,12 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 ## Release decision
 
 **NOT RELEASE READY.** CI run #227 is fully green: backend, Flutter/Android, and iOS unsigned build all passed. The migration has not been applied to the production database. Production API deployment/connection, real-device testing, and release signing also remain open. Do not publish a final APK until these gates are completed.
+
+
+## Production integration check (2026-12-16)
+
+- Render production service `xevrona-fuf2` is configured to deploy repository branch `main`; latest observed live deploy commit is `79d49bf3c7dc78768186926f93ee6e46bfaee099`.
+- The production/main branch contains `app/api/mobile/products/route.ts`.
+- The production/main branch does **not** yet contain `app/api/staff/mobile/dashboard/route.ts`, `app/api/staff/mobile/orders/route.ts`, or migration `20261216010000_staff_order_permissions` (GitHub contents API returned 404 for these paths on `main`). These are present in the mobile feature branch.
+- Therefore production mobile staff dashboard/order integration is not ready. Do not deploy the feature branch blindly: it includes a database migration and staff authorization changes that require a reviewed, coordinated rollout. The Render service remains on `main`; no production deploy, database migration, environment-variable change, or website edit was made during this check.
+- Direct public endpoint probing could not be completed from this runtime due DNS/network resolution failure; repository and Render configuration checks above are the verified evidence.
