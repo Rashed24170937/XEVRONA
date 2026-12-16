@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_client.dart';
@@ -25,6 +27,8 @@ class StaffDashboardScreen extends StatefulWidget {
 class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   Map<String, dynamic>? _data;
   bool _loading = true;
+  bool _pushEnabled = false;
+  bool _pushBusy = false;
   String? _error;
 
   bool get _bn => widget.locale.languageCode == 'bn';
@@ -36,7 +40,38 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   @override
   void initState() {
     super.initState();
+    _restorePushPreference();
     _load();
+  }
+
+  Future<void> _restorePushPreference() async {
+    final enabled = await FirebasePushService.instance.staffNotificationsEnabled();
+    if (mounted) setState(() => _pushEnabled = enabled);
+  }
+
+  Future<void> _togglePush() async {
+    if (_pushBusy) return;
+    setState(() => _pushBusy = true);
+    try {
+      if (_pushEnabled) {
+        await FirebasePushService.instance.disableStaff(widget.apiClient);
+        if (mounted) setState(() => _pushEnabled = false);
+      } else {
+        final enabled = await FirebasePushService.instance.enableStaff(widget.apiClient);
+        if (mounted && enabled) {
+          setState(() => _pushEnabled = true);
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(tr(
+              'Firebase is not configured or notification permission was denied.',
+              'Firebase কনফিগার করা নেই অথবা নোটিফিকেশনের অনুমতি দেওয়া হয়নি।',
+            ))),
+          );
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _pushBusy = false);
+    }
   }
 
   Future<void> _load() async {
@@ -46,8 +81,6 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     });
     try {
       final result = await widget.apiClient.get('/api/staff/mobile/dashboard');
-      unawaited(
-          FirebasePushService.instance.restoreStaffIfEnabled(widget.apiClient));
       final staff = result['staff'];
       if (widget.portal == 'super' &&
           (staff is! Map || staff['role'] != 'SUPER_ADMIN')) {
@@ -57,6 +90,9 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
           statusCode: 403,
         );
       }
+      unawaited(
+        FirebasePushService.instance.restoreStaffIfEnabled(widget.apiClient),
+      );
       if (!mounted) return;
       setState(() {
         _data = result;
@@ -156,6 +192,15 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       appBar: AppBar(
         title: Text(tr('XEVRONA $role', 'XEVRONA $role')),
         actions: [
+          IconButton(
+            tooltip: _pushEnabled
+                ? tr('Disable notifications', 'নোটিফিকেশন বন্ধ করুন')
+                : tr('Enable notifications', 'নোটিফিকেশন চালু করুন'),
+            onPressed: _loading || _pushBusy ? null : _togglePush,
+            icon: Icon(_pushEnabled
+                ? Icons.notifications_active_outlined
+                : Icons.notifications_off_outlined),
+          ),
           IconButton(
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh),

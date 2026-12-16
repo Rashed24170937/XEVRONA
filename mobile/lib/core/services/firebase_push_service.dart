@@ -75,6 +75,22 @@ class FirebasePushService {
     return enabled;
   }
 
+  Future<bool> staffNotificationsEnabled() async =>
+      await _storage.read(key: 'settings_push_enabled_staff') == 'true';
+
+  Future<bool> enableStaff(ApiClient api) async {
+    final enabled = await activateStaff(api);
+    if (enabled) {
+      await _storage.write(key: 'settings_push_enabled_staff', value: 'true');
+    }
+    return enabled;
+  }
+
+  Future<void> disableStaff(ApiClient api) async {
+    await _deactivate(api, 'staff');
+    await _storage.write(key: 'settings_push_enabled_staff', value: 'false');
+  }
+
   Future<void> disableCustomer(ApiClient api) async {
     await _deactivate(api, 'customer');
     await _storage.write(key: 'settings_push_enabled_customer', value: 'false');
