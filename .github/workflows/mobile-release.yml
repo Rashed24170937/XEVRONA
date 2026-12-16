@@ -67,6 +67,20 @@ jobs:
       - name: Run tests
         run: flutter test --no-pub --reporter expanded
 
+      - name: Verify signing certificate continuity
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          APK_SIGNER="$BUILD_TOOLS/apksigner"
+          test -x "$APK_SIGNER"
+          curl --fail --location --silent --show-error \
+            "https://github.com/Rashed24170937/XEVRONA/releases/download/mobile-v1.0.2/xevrona-android.apk" \
+            --output /tmp/xevrona-previous.apk
+          PREVIOUS_CERT="$("$APK_SIGNER" verify --print-certs /tmp/xevrona-previous.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
+          test -n "$PREVIOUS_CERT"
+          echo "Previous release signing certificate: $PREVIOUS_CERT"
+          echo "PREVIOUS_CERT=$PREVIOUS_CERT" >> "$GITHUB_ENV"
+
       - name: Build signed Android APK with Firebase configuration
         run: |
           set -euo pipefail
@@ -79,6 +93,18 @@ jobs:
           test -n "$FIREBASE_SENDER_ID"
           test -n "$FIREBASE_PROJECT_ID"
           flutter build apk --release --no-pub --dart-define="FIREBASE_API_KEY=$FIREBASE_API_KEY" --dart-define="FIREBASE_APP_ID=$FIREBASE_APP_ID" --dart-define="FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_SENDER_ID" --dart-define="FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
+
+      - name: Verify new APK keeps the same signing certificate
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          NEW_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
+          test -n "$NEW_CERT"
+          echo "New release signing certificate: $NEW_CERT"
+          if [ "$NEW_CERT" != "$PREVIOUS_CERT" ]; then
+            echo "::error::Signing certificate changed. Publishing would prevent in-place Android updates."
+            exit 1
+          fi
 
       - name: Prepare stable APK asset name
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/xevrona-android.apk
