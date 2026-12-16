@@ -191,9 +191,11 @@ class _SignInScreenState extends State<SignInScreen> {
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(
-            () => _error = 'Could not send a reset code. Please try again.');
+          () => _error = 'Could not send a reset code. Please try again.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
