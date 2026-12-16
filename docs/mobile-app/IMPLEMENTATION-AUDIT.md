@@ -31,7 +31,7 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 
 ## Important limitations — not release complete
 
-1. **Staff order permission gap — security review required.** The current mobile orders GET and PATCH endpoints only verify that a staff session is active. The Staff schema has product permission flags but no order-read/order-manage permission flags. Consequently, every active Admin staff account can currently read and update orders through these mobile endpoints. Super Admin access is expected; Admin order access needs an explicit permission design and server-side enforcement before release.
+1. **Staff order permissions — implemented in the feature branch; migration and CI verification pending.** Added `canReadOrders` and `canManageOrders` flags, exposed them in Super Admin's Admin Team permission controls, and enforced them on the mobile orders API. Admins without either permission cannot read orders; `canReadOrders` grants read-only access; `canManageOrders` grants read and update access. Super Admin bypasses the flags. Dashboard order statistics/recent-order data are hidden from Admins without order access. The Flutter order screen is read-only when only `canReadOrders` is granted. The database migration must be applied before deploying these code changes.
 2. **Production API deployment is not verified.** The mobile API routes added in this feature branch are not confirmed deployed to `https://xevrona.shop`. A green CI run validates code/build/tests, not production connectivity.
 3. **Physical-device testing is outstanding.** Android permissions, GPS, OTP email delivery, session persistence, cart restore, COD order placement, staff permissions and deep navigation have not been verified on a real device.
 4. **iOS validation is limited to an unsigned CI build.** No physical iPhone test, signing, TestFlight or App Store distribution has been verified.
@@ -51,4 +51,4 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 
 ## Release decision
 
-**NOT RELEASE READY.** CI build validation is green, but Admin order permissions, production API deployment/connection, real-device testing, and release signing remain open. Do not publish a final APK until these gates are completed.
+**NOT RELEASE READY.** Previous CI build validation is green, but the new order-permission changes need a fresh CI run and the migration has not been applied to the production database. Production API deployment/connection, real-device testing, and release signing also remain open. Do not publish a final APK until these gates are completed.
