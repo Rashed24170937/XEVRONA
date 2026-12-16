@@ -141,7 +141,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             FilledButton(
               onPressed: () {
                 final value = phoneController.text.trim();
-                if (value.isEmpty || RegExp(r'^\+[1-9]\d{7,14}.hasMatch(value)) {
+                if (value.isEmpty || RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(value)) {
                   Navigator.pop(dialogContext, value);
                 }
               },
