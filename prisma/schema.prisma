@@ -56,6 +56,7 @@ model Staff {
   canManageInventory Boolean   @default(false)
   lastLoginAt        DateTime?
   createdAt   DateTime  @default(now())
+  mobilePushTokens MobilePushToken[]
 }
 
 model OtpCode {
@@ -91,6 +92,7 @@ model Customer {
   updatedAt  DateTime @updatedAt
   addresses  CustomerAddress[]
   accountLogs CustomerAccountLog[]
+  mobilePushTokens MobilePushToken[]
 }
 
 model CustomerAddress {
@@ -252,4 +254,21 @@ model CustomerAccountLog {
   createdAt  DateTime @default(now())
 
   @@index([customerId, createdAt])
+}
+
+
+model MobilePushToken {
+  id         String    @id @default(cuid())
+  token      String    @unique
+  platform   String
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staffId    String?
+  staff      Staff?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  lastSeenAt DateTime  @default(now())
+
+  @@index([customerId, lastSeenAt])
+  @@index([staffId, lastSeenAt])
 }
