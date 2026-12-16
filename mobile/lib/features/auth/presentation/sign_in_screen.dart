@@ -69,10 +69,10 @@ class _SignInScreenState extends State<SignInScreen> {
           _error = null;
         });
       } else {
-        setState(() {
-          _signedIn = true;
-          _error = null;
-        });
+        // A completed Google/Facebook handoff should return straight to the
+        // in-app dashboard instead of leaving the user on a browser-style
+        // success screen.
+        Navigator.of(context).pop(true);
       }
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
