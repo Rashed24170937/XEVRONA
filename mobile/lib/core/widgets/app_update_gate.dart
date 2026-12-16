@@ -171,7 +171,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     tr('Android will ask you to confirm installation. If the update does not start, open App Update from Settings after installation permission is enabled.', 'Android ইনস্টল নিশ্চিত করতে বলবে। আপডেট শুরু না হলে ইনস্টল অনুমতি চালু করে Settings থেকে App Update খুলুন.'),
                     textAlign: TextAlign.center,
                   ),
