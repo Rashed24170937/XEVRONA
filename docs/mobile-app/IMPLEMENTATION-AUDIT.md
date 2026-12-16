@@ -7,7 +7,7 @@
 
 ## Verified CI status
 
-Latest successful workflow: [XEVRONA Mobile CI #221](https://github.com/Rashed24170937/XEVRONA/actions/runs/49678910349), commit `0641c237a9bdb4587b8046fb4fcc33d5ac7ab000`.
+Latest successful workflow: [XEVRONA Mobile CI #227](https://github.com/Rashed24170937/XEVRONA/actions/runs/49681156406), commit `36dcb82cd36c4b7f5efbd02535d9f8d5570e8377` (final retry completed successfully).
 
 All three jobs passed:
 - Backend API check: Prisma schema validation, TypeScript check for web/mobile API routes, and backend tests.
@@ -31,10 +31,10 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 
 ## Important limitations — not release complete
 
-1. **Staff order permissions — implemented in the feature branch; migration and CI verification pending.** Added `canReadOrders` and `canManageOrders` flags, exposed them in Super Admin's Admin Team permission controls, and enforced them on the mobile orders API. Admins without either permission cannot read orders; `canReadOrders` grants read-only access; `canManageOrders` grants read and update access. Super Admin bypasses the flags. Dashboard order statistics/recent-order data are hidden from Admins without order access. The Flutter order screen is read-only when only `canReadOrders` is granted. The database migration must be applied before deploying these code changes. Fresh CI run #227 has passed backend API/Prisma/TypeScript/tests and Flutter format/analyze/tests/Android debug APK build; the iOS unsigned job is still queued.
+1. **Staff order permissions — implemented in the feature branch; migration and CI verification pending.** Added `canReadOrders` and `canManageOrders` flags, exposed them in Super Admin's Admin Team permission controls, and enforced them on the mobile orders API. Admins without either permission cannot read orders; `canReadOrders` grants read-only access; `canManageOrders` grants read and update access. Super Admin bypasses the flags. Dashboard order statistics/recent-order data are hidden from Admins without order access. The Flutter order screen is read-only when only `canReadOrders` is granted. The database migration must be applied before deploying these code changes. CI run #227 has passed backend API/Prisma/TypeScript/tests, Flutter format/analyze/tests/Android debug APK build, and the iOS unsigned build.
 2. **Production API deployment is not verified.** The mobile API routes added in this feature branch are not confirmed deployed to `https://xevrona.shop`. A green CI run validates code/build/tests, not production connectivity.
 3. **Physical-device testing is outstanding.** Android permissions, GPS, OTP email delivery, session persistence, cart restore, COD order placement, staff permissions and deep navigation have not been verified on a real device.
-4. **iOS validation is limited to an unsigned CI build.** No physical iPhone test, signing, TestFlight or App Store distribution has been verified.
+4. **iOS validation is limited to an unsigned CI build (CI #227 passed).** No physical iPhone test, signing, TestFlight or App Store distribution has been verified.
 5. **Release signing is not verified.** The release workflow requires Android keystore and signing values in GitHub Actions Secrets. No signed release build has been run.
 6. **Not implemented in the mobile UI:** native Google/Facebook OAuth callback, phone-number OTP/change, push-notification delivery, profile-photo upload UI, and direct product image upload. Staff product form currently accepts image URLs/paths.
 7. **Seller features are excluded.** Existing backend schema has no Seller role/domain model; no Seller panel should be represented as implemented.
@@ -51,4 +51,4 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 
 ## Release decision
 
-**NOT RELEASE READY.** CI run #227 backend and Flutter jobs are green; its iOS unsigned build remains queued. The migration has not been applied to the production database. Production API deployment/connection, real-device testing, and release signing also remain open. Do not publish a final APK until these gates are completed.
+**NOT RELEASE READY.** CI run #227 is fully green: backend, Flutter/Android, and iOS unsigned build all passed. The migration has not been applied to the production database. Production API deployment/connection, real-device testing, and release signing also remain open. Do not publish a final APK until these gates are completed.
