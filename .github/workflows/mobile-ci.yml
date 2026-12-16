@@ -23,6 +23,8 @@ on:
       - "lib/orders.ts"
       - "lib/stats.ts"
       - "lib/audit.ts"
+      - "lib/mobile-staff-permissions.ts"
+      - "tests/**"
       - "prisma/schema.prisma"
       - "prisma/migrations/**"
       - "package.json"
