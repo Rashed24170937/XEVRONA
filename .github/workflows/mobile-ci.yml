@@ -88,12 +88,12 @@ jobs:
 
       - name: Commit formatter changes when needed
         run: |
-          if [[ -n "$(git status --porcelain -- mobile/lib mobile/test)" ]]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add mobile/lib mobile/test
-            git commit -m "chore(mobile): apply Dart formatting"
-            git push
+          if [[ -n "$(git -C "$GITHUB_WORKSPACE" status --porcelain -- mobile/lib mobile/test)" ]]; then
+            git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
+            git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$GITHUB_WORKSPACE" add mobile/lib mobile/test
+            git -C "$GITHUB_WORKSPACE" commit -m "chore(mobile): apply Dart formatting"
+            git -C "$GITHUB_WORKSPACE" push
           fi
 
   flutter-checks:
