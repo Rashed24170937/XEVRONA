@@ -15,11 +15,13 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _nameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _codeController = TextEditingController();
   bool _codeSent = false;
   bool _passwordMode = true;
+  bool _phoneMode = false;
   bool _secondFactor = false;
   bool _loading = false;
   bool _signedIn = false;
@@ -28,6 +30,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void dispose() {
     _emailController.dispose();
+    _phoneController.dispose();
     _nameController.dispose();
     _passwordController.dispose();
     _codeController.dispose();
@@ -44,6 +47,10 @@ class _SignInScreenState extends State<SignInScreen> {
       if (isSecondFactor) {
         // The OTP verification API has already sent the second-factor code.
         // Requesting a normal sign-in OTP here would invalidate that code.
+      } else if (_phoneMode) {
+        await widget.repository.requestPhoneLogin(
+          phone: _phoneController.text,
+        );
       } else if (_passwordMode) {
         await widget.repository.requestPasswordLogin(
           email: _emailController.text,
@@ -76,16 +83,25 @@ class _SignInScreenState extends State<SignInScreen> {
       _error = null;
     });
     try {
-      final result = await widget.repository.verifyEmailCode(
-        email: _emailController.text,
-        code: _codeController.text,
-        name: _nameController.text,
-      );
+      final result = _secondFactor || !_phoneMode
+          ? await widget.repository.verifyEmailCode(
+              email: _emailController.text,
+              code: _codeController.text,
+              name: _nameController.text,
+            )
+          : await widget.repository.verifyPhoneLogin(
+              phone: _phoneController.text,
+              code: _codeController.text,
+            );
       if (!mounted) return;
       if (result['secondFactorRequired'] == true) {
         // The server sent the second code as part of this response.
         setState(() {
           _secondFactor = true;
+          final verifiedEmail = result['email']?.toString();
+          if (verifiedEmail != null && verifiedEmail.isNotEmpty) {
+            _emailController.text = verifiedEmail;
+          }
           _codeSent = true;
           _codeController.clear();
         });
@@ -159,10 +175,15 @@ class _SignInScreenState extends State<SignInScreen> {
                       'Enter the second code sent to your email.',
                       'আপনার ইমেইলে পাঠানো দ্বিতীয় কোডটি লিখুন।',
                     )
-                  : tr(
-                      'We will send a one-time code to your email.',
-                      'আপনার ইমেইলে একটি OTP কোড পাঠানো হবে।',
-                    ),
+                  : _phoneMode
+                      ? tr(
+                          'If this number is linked to an account, an SMS code will be sent.',
+                          'এই নম্বরটি অ্যাকাউন্টে যুক্ত থাকলে SMS কোড পাঠানো হবে।',
+                        )
+                      : tr(
+                          'We will send a one-time code to your email.',
+                          'আপনার ইমেইলে একটি OTP কোড পাঠানো হবে।',
+                        ),
             ),
             const SizedBox(height: 24),
             if (!_codeSent) ...[
@@ -176,16 +197,32 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                 ),
               if (!_passwordMode) const SizedBox(height: 14),
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: InputDecoration(
-                  labelText: tr('Email address', 'ইমেইল ঠিকানা'),
-                  border: const OutlineInputBorder(),
+              if (_phoneMode)
+                TextField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  autofillHints: const [AutofillHints.telephoneNumber],
+                  decoration: InputDecoration(
+                    labelText: tr('Phone number', 'ফোন নম্বর'),
+                    hintText: '+8801XXXXXXXXX',
+                    helperText: tr(
+                      'Use international format, e.g. +8801XXXXXXXXX',
+                      'আন্তর্জাতিক ফরম্যাট ব্যবহার করুন, যেমন +8801XXXXXXXXX',
+                    ),
+                    border: const OutlineInputBorder(),
+                  ),
+                )
+              else
+                TextField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  decoration: InputDecoration(
+                    labelText: tr('Email address', 'ইমেইল ঠিকানা'),
+                    border: const OutlineInputBorder(),
+                  ),
                 ),
-              ),
-              if (_passwordMode) ...[
+              if (_passwordMode && !_phoneMode) ...[
                 const SizedBox(height: 14),
                 TextField(
                   controller: _passwordController,
@@ -207,7 +244,11 @@ class _SignInScreenState extends State<SignInScreen> {
               ],
             ] else ...[
               Text(
-                _emailController.text,
+                _secondFactor
+                    ? _emailController.text
+                    : _phoneMode
+                        ? _phoneController.text
+                        : _emailController.text,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 14),
@@ -248,20 +289,39 @@ class _SignInScreenState extends State<SignInScreen> {
                 onPressed: _loading
                     ? null
                     : () => setState(() {
-                          _passwordMode = !_passwordMode;
+                          _phoneMode = !_phoneMode;
+                          _passwordMode = !_phoneMode;
+                          _phoneController.clear();
+                          _emailController.clear();
                           _passwordController.clear();
                           _nameController.clear();
                           _error = null;
                         }),
                 child: Text(
-                  _passwordMode
-                      ? tr(
-                          'Create account / use email code',
-                          'অ্যাকাউন্ট তৈরি / ইমেইল OTP ব্যবহার',
-                        )
-                      : tr('Sign in with password', 'পাসওয়ার্ড দিয়ে লগইন'),
+                  _phoneMode
+                      ? tr('Use email instead', 'ইমেইল দিয়ে লগইন করুন')
+                      : tr('Use phone number instead', 'ফোন নম্বর দিয়ে লগইন করুন'),
                 ),
               ),
+              if (!_phoneMode)
+                TextButton(
+                  onPressed: _loading
+                      ? null
+                      : () => setState(() {
+                            _passwordMode = !_passwordMode;
+                            _passwordController.clear();
+                            _nameController.clear();
+                            _error = null;
+                          }),
+                  child: Text(
+                    _passwordMode
+                        ? tr(
+                            'Create account / use email code',
+                            'অ্যাকাউন্ট তৈরি / ইমেইল OTP ব্যবহার',
+                          )
+                        : tr('Sign in with password', 'পাসওয়ার্ড দিয়ে লগইন'),
+                  ),
+                ),
             ],
             if (_codeSent && !_secondFactor) ...[
               const SizedBox(height: 8),
@@ -274,7 +334,9 @@ class _SignInScreenState extends State<SignInScreen> {
                           _codeController.clear();
                           _error = null;
                         }),
-                child: Text(tr('Use another email', 'অন্য ইমেইল ব্যবহার করুন')),
+                child: Text(_phoneMode
+                    ? tr('Use another phone number', 'অন্য ফোন নম্বর ব্যবহার করুন')
+                    : tr('Use another email', 'অন্য ইমেইল ব্যবহার করুন')),
               ),
               TextButton(
                 onPressed: _loading ? null : _requestCode,
