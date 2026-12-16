@@ -1,3 +1,4 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_client.dart';
@@ -110,6 +111,81 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
 
   void _message(String value) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+  }
+
+
+  Future<void> _pickProductImages(TextEditingController controller) async {
+    if (!can('canCreateProducts') && !can('canEditProducts')) return;
+    final current = controller.text
+        .split('\n')
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toList();
+    final remaining = 8 - current.length;
+    if (remaining <= 0) {
+      _message(tr('You can add up to 8 images.', 'সর্বোচ্চ ৮টি ছবি যোগ করতে পারবেন।'));
+      return;
+    }
+
+    final picker = ImagePicker();
+    final selected = await picker.pickMultiImage(
+      imageQuality: 88,
+      maxWidth: 1800,
+      maxHeight: 1800,
+    );
+    if (selected.isEmpty || !mounted) return;
+
+    final files = selected.take(remaining).toList();
+    if (selected.length > remaining) {
+      _message(tr(
+        'Only the first 8 images can be added.',
+        'সর্বোচ্চ ৮টি ছবি যোগ করা যাবে। অতিরিক্ত ছবি বাদ দেওয়া হয়েছে।',
+      ));
+    }
+
+    setState(() => _saving = true);
+    var added = 0;
+    try {
+      for (final file in files) {
+        final size = await file.length();
+        if (size < 1 || size > 8 * 1024 * 1024) {
+          throw ApiException(tr(
+            'Each image must be 8 MB or smaller.',
+            'প্রতিটি ছবির আকার ৮ MB বা কম হতে হবে।',
+          ));
+        }
+        final result = await widget.apiClient.uploadFile(
+          '/api/admin/product-images',
+          filePath: file.path,
+          fieldName: 'file',
+        );
+        final url = result['url']?.toString() ?? '';
+        if (url.isEmpty ||
+            !(url.startsWith('https://') || url.startsWith('/'))) {
+          throw const ApiException('The image service returned an invalid URL.');
+        }
+        current.add(url);
+        added++;
+        controller.text = current.join('\n');
+      }
+      if (mounted) {
+        _message(tr(
+          '$added image(s) uploaded successfully.',
+          '$addedটি ছবি সফলভাবে আপলোড হয়েছে।',
+        ));
+      }
+    } on ApiException catch (error) {
+      if (mounted) _message(error.message);
+    } catch (_) {
+      if (mounted) {
+        _message(tr(
+          'Could not upload all images. Please try again.',
+          'সব ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।',
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _editProduct([Map<String, dynamic>? product]) async {
@@ -229,6 +305,18 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                         labelText: tr('Description', 'বিবরণ'),
                       ),
                     ),
+                    if (can('canCreateProducts') || can('canEditProducts'))
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          onPressed: _saving ? null : () => _pickProductImages(images),
+                          icon: const Icon(Icons.photo_library_outlined),
+                          label: Text(tr(
+                            'Choose and upload images',
+                            'গ্যালারি থেকে ছবি বেছে আপলোড করুন',
+                          )),
+                        ),
+                      ),
                     TextFormField(
                       controller: images,
                       maxLines: 3,
