@@ -269,4 +269,25 @@ void main() {
     );
     api.close();
   });
+
+  test('logout removes the customer session cookie', () async {
+    when(() => storage.read(key: 'xevrona_customer_cookies'))
+        .thenAnswer((_) async => 'xv_customer=customer-session');
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/customer/logout');
+      expect(request.followRedirects, isFalse);
+      return http.Response(
+        '',
+        303,
+        headers: {'set-cookie': 'xv_customer=; Path=/; Max-Age=0'},
+      );
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    await api.logout();
+
+    verify(() => storage.delete(key: 'xevrona_customer_cookies')).called(1);
+    api.close();
+  });
 }
