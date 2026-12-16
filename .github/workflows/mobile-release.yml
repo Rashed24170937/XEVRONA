@@ -88,5 +88,9 @@ jobs:
         with:
           name: XEVRONA Android ${{ github.ref_name }}
           generate_release_notes: true
+          body: |
+            [minimum-supported-version: 1.0.2]
+
+            XEVRONA Android 1.0.3 release. Includes the Android app-update download-state fix and the latest mobile CI-verified changes.
           files: mobile/build/app/outputs/flutter-apk/xevrona-android.apk
           fail_on_unmatched_files: true
