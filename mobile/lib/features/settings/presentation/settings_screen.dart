@@ -105,8 +105,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         },
       );
       final linkToken = response['linkToken']?.toString();
-      if (linkToken == null || linkToken.isEmpty)
+      if (linkToken == null || linkToken.isEmpty) {
         throw const ApiException('Could not start account linking.');
+      }
       await _storage.write(key: _oauthStateKey, value: state);
       final uri = Uri.parse(AppConfig.apiBaseUrl)
           .resolve('/api/customer/oauth/start/$provider')
@@ -123,21 +124,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
         throw const ApiException('Could not open the sign-in provider.');
       }
     } on ApiException catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(tr('Could not link this account. Please try again.',
                 'অ্যাকাউন্ট যুক্ত করা যায়নি। আবার চেষ্টা করুন।'))));
+      }
     }
   }
 
   Future<void> _handleOAuthLink(Uri uri) async {
     if (uri.scheme != 'xevrona' ||
         uri.host != 'oauth' ||
-        uri.path != '/callback') return;
+        uri.path != '/callback') {
+      return;
+    }
     final expected = await _storage.read(key: _oauthStateKey);
     final returned = uri.queryParameters['state'];
     if (expected == null || returned != expected) return;
