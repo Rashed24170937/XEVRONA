@@ -63,10 +63,9 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> delete(String path) async {
-    final response = await _client.delete(
-      _uri(path),
-      headers: await _headers(),
-    );
+    final response = await _client
+        .delete(_uri(path), headers: await _headers())
+        .timeout(_requestTimeout);
     return _decode(response);
   }
 
