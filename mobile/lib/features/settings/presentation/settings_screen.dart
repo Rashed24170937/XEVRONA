@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -52,8 +49,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _orderNotifications = true;
   bool _loading = true;
   bool _twoFactorEnabled = false;
-  bool _photoLoading = false;
-  String? _profileImage;
   late String _email;
   late String _phone;
 
@@ -67,7 +62,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _email = widget.email;
     _phone = widget.phone;
     _loadPreferences();
-    _loadProfilePhoto();
   }
 
   Future<void> _loadPreferences() async {
@@ -119,72 +113,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
 
   Widget _divider() => const Divider(height: 1, indent: 16, endIndent: 16);
-
-  Future<void> _loadProfilePhoto() async {
-    try {
-      final profile = await widget.apiClient.get('/api/customer/profile');
-      if (!mounted) return;
-      setState(() => _profileImage = profile['image']?.toString());
-    } catch (_) {
-      // Profile photo is optional; keep Settings usable if the profile API is
-      // temporarily unavailable.
-    }
-  }
-
-  Future<void> _changeProfilePhoto() async {
-    if (_photoLoading) return;
-    final picker = ImagePicker();
-    try {
-      final selected = await picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 88,
-        maxWidth: 1600,
-        maxHeight: 1600,
-      );
-      if (selected == null || !mounted) return;
-
-      final file = File(selected.path);
-      final size = await file.length();
-      if (size < 1 || size > 5 * 1024 * 1024) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(tr(
-            'Choose an image no larger than 5 MB.',
-            '৫ MB-এর বেশি নয় এমন ছবি নির্বাচন করুন।',
-          )),
-        ));
-        return;
-      }
-
-      setState(() => _photoLoading = true);
-      final result = await widget.apiClient.uploadFile(
-        '/api/customer/profile/photo',
-        filePath: selected.path,
-      );
-      if (!mounted) return;
-      setState(() => _profileImage = result['image']?.toString());
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content:
-            Text(tr('Profile photo updated.', 'প্রোফাইল ছবি পরিবর্তন হয়েছে।')),
-      ));
-    } on ApiException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message)),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(tr(
-            'Could not upload the photo. Please try again.',
-            'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।',
-          )),
-        ));
-      }
-    } finally {
-      if (mounted) setState(() => _photoLoading = false);
-    }
-  }
 
   Future<void> _openLinkedPhone() async {
     final phoneController = TextEditingController();
@@ -1472,32 +1400,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.fromLTRB(14, 16, 14, 28),
           children: [
             _group([
-              ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppTheme.cream,
-                  backgroundImage:
-                      _profileImage == null || _profileImage!.isEmpty
-                          ? null
-                          : NetworkImage(_profileImage!),
-                  child: _profileImage == null || _profileImage!.isEmpty
-                      ? const Icon(Icons.person_outline, color: AppTheme.navy)
-                      : null,
-                ),
-                title: Text(tr('Profile Photo', 'প্রোফাইল ছবি')),
-                subtitle: Text(tr(
-                  'Change your account photo',
-                  'অ্যাকাউন্টের ছবি পরিবর্তন করুন',
-                )),
-                trailing: _photoLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.chevron_right),
-                onTap: _photoLoading ? null : _changeProfilePhoto,
-              ),
-              _divider(),
               _tile(
                 tr('Linked Phone', 'সংযুক্ত ফোন'),
                 Icons.phone_android,
