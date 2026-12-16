@@ -7,6 +7,7 @@ import { getCustomer } from './customer-auth';
 import { getSettings } from './settings';
 import { normalizePhone, taka, METHOD_LABEL, siteUrl } from './format';
 import { escapeHtml, mailLayout, sendMail } from './mail';
+import { sendMobilePushToCustomer, sendMobilePushToStaff } from './mobile-push';
 
 export class OrderError extends Error {}
 
@@ -116,6 +117,14 @@ export async function createOrder(input: CheckoutInput) {
   });
 
   void notifyOrder(order).catch((e) => console.error('order mail failed', e));
+  void sendMobilePushToStaff('New XEVRONA order', `Order ${order.number} has been placed.`, {
+    type: 'new_order', orderNumber: order.number,
+  });
+  if (customer) {
+    void sendMobilePushToCustomer(customer.id, 'Order received', `Your order ${order.number} has been received.`, {
+      type: 'order_created', orderNumber: order.number,
+    });
+  }
   return order;
 }
 
