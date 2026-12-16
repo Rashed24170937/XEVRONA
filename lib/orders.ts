@@ -7,6 +7,7 @@ import { getCustomer } from './customer-auth';
 import { getSettings } from './settings';
 import { normalizePhone, taka, METHOD_LABEL, siteUrl } from './format';
 import { escapeHtml, mailLayout, sendMail } from './mail';
+import { sendMobilePushToCustomer, sendMobilePushToStaff } from './mobile-push';
 
 export class OrderError extends Error {}
 
@@ -116,6 +117,14 @@ export async function createOrder(input: CheckoutInput) {
   });
 
   void notifyOrder(order).catch((e) => console.error('order mail failed', e));
+  void sendMobilePushToStaff('New XEVRONA order', `Order ${order.number} has been placed.`, {
+    type: 'new_order', orderNumber: order.number,
+  });
+  if (customer) {
+    void sendMobilePushToCustomer(customer.id, 'Order received', `Your order ${order.number} has been received.`, {
+      type: 'order_created', orderNumber: order.number,
+    });
+  }
   return order;
 }
 
@@ -146,11 +155,11 @@ async function notifyOrder(o: OrderWithItems) {
 
 const isDead = (s: OrderStatus) => s === 'CANCELLED' || s === 'RETURNED';
 
-// Stock is automatically restored/reduced when the status changes
+// Stock is automatically restored/reduced when the status changes.
 export async function setOrderStatus(orderId: string, next: OrderStatus) {
-  await prisma.$transaction(async (tx) => {
+  const changedOrder = await prisma.$transaction(async (tx) => {
     const o = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
-    if (!o || o.status === next) return;
+    if (!o || o.status === next) return null;
 
     if (!isDead(o.status) && isDead(next)) {
       for (const i of o.items) {
@@ -173,5 +182,19 @@ export async function setOrderStatus(orderId: string, next: OrderStatus) {
     if (next === 'DELIVERED' && o.paymentMethod === 'COD') data.paymentStatus = 'PAID';
     const changed = await tx.order.updateMany({ where: { id: orderId, status: o.status }, data });
     if (changed.count !== 1) throw new OrderError('Order status changed concurrently. Refresh and try again.');
+    return { email: o.email, number: o.number };
   });
+
+  if (!changedOrder?.email) return;
+  const customer = await prisma.customer.findFirst({
+    where: { email: { equals: changedOrder.email, mode: 'insensitive' } },
+    select: { id: true },
+  });
+  if (!customer) return;
+  void sendMobilePushToCustomer(
+    customer.id,
+    'Order status updated',
+    `Order ${changedOrder.number} is now ${next.toLowerCase().replaceAll('_', ' ')}.`,
+    { type: 'order_status', orderNumber: changedOrder.number, status: next },
+  );
 }
