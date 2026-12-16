@@ -1435,7 +1435,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         tr('License Information', 'লাইসেন্স তথ্য'),
         Icons.description_outlined,
         () => _openLegalInformation(LegalInformationKind.licenses),
-        subtitle: tr('Open-source notices used by this app', 'অ্যাপে ব্যবহৃত ওপেন-সোর্স লাইসেন্স'),
+        subtitle: tr('Open-source notices used by this app',
+            'অ্যাপে ব্যবহৃত ওপেন-সোর্স লাইসেন্স'),
       ),
       _divider(),
       _tile(
