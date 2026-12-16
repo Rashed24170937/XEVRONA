@@ -45,7 +45,7 @@ Only a public API origin belongs in this setting. Never embed database URLs, AUT
 ### Not yet complete / integration dependencies
 
 - Native Google/Facebook OAuth handoff requires provider credentials and a native callback/deep-link flow.
-- Authenticated customer and staff device-token registration endpoints are implemented in the mobile branch. Flutter Firebase Core/Messaging initialization, permission handling, customer token registration/refresh, and unregister on sign-out are implemented. Configure Firebase public app values with `--dart-define` before enabling push notifications. Server-side FCM delivery and real-device acceptance tests remain pending.
+- Authenticated customer and staff device-token registration endpoints are implemented in the mobile branch. Flutter Firebase Core/Messaging initialization, explicit permission handling, foreground local notification display, customer/staff token registration/refresh, and unregister on sign-out are implemented. Configure Firebase public app values with `--dart-define` before enabling push notifications. Server-side FCM delivery and real-device acceptance tests remain pending.
 - Visual search requires an AI provider and server-side credentials.
 - Seller features are not exposed because the current backend has no Seller role or Seller domain model.
 - Online payment is intentionally disabled; COD is the only payment method shown in the app.

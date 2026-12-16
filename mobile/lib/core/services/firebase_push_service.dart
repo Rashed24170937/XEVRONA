@@ -48,7 +48,11 @@ class FirebasePushService {
       );
       const initializationSettings = InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
       );
       await _localNotifications.initialize(initializationSettings);
       final androidPlugin = _localNotifications.resolvePlatformSpecificImplementation<
