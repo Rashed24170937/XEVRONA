@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getStaff } from '@/lib/auth';
 import { getStats } from '@/lib/stats';
-import { canReadStaffOrders, hasMobileStaffPermission } from '@/lib/mobile-staff-permissions';
+import { canManageStaffOrders, canReadStaffOrders, hasMobileStaffPermission } from '@/lib/mobile-staff-permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +35,7 @@ export async function GET() {
         canDeleteProducts: hasMobileStaffPermission(staff, 'canDeleteProducts'),
         canManageInventory: hasMobileStaffPermission(staff, 'canManageInventory'),
         canReadOrders,
-        canManageOrders: staff.role === 'SUPER_ADMIN' || staff.canManageOrders,
+        canManageOrders: canManageStaffOrders(staff),
       },
       stats: {
         ...(canReadOrders ? {
