@@ -112,7 +112,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(children: children),
       );
 
-  Widget _divider() => const  Future<void> _openLinkedPhone() async {
+  Widget _divider() => const Divider(height: 1, indent: 16, endIndent: 16);
+
+  Future<void> _openLinkedPhone() async {
     final phoneController = TextEditingController();
     final codeController = TextEditingController();
     try {
@@ -280,12 +282,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       phoneController.dispose();
       codeController.dispose();
     }
-  }
-
-িধা চালু হবে।',
-        ),
-      ),
-    ]);
   }
 
   Future<void> _openChangeEmail() async {
