@@ -61,3 +61,14 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 - The production/main branch does **not** yet contain `app/api/staff/mobile/dashboard/route.ts`, `app/api/staff/mobile/orders/route.ts`, or migration `20261216010000_staff_order_permissions` (GitHub contents API returned 404 for these paths on `main`). These are present in the mobile feature branch.
 - Therefore production mobile staff dashboard/order integration is not ready. Do not deploy the feature branch blindly: it includes a database migration and staff authorization changes that require a reviewed, coordinated rollout. The Render service remains on `main`; no production deploy, database migration, environment-variable change, or website edit was made during this check.
 - Direct public endpoint probing could not be completed from this runtime due DNS/network resolution failure; repository and Render configuration checks above are the verified evidence.
+
+
+## Staff Permission Boundary Review — 2026-12-16
+
+- Reviewed mobile staff dashboard, order APIs, product APIs, staff profile API, Super Admin permission actions, and the new order-permission migration.
+- Fixed a dashboard data-exposure issue: Admins without product-read permission no longer receive or see active-product counts; low-stock details are returned and shown only to staff with inventory-management permission.
+- Added order-read and order-manage flags to the staff profile response so all staff profile consumers receive the same effective permission state as the dashboard.
+- Fixed create-only Admin navigation: staff with product-create permission can open the product screen and create a product without requiring the product-list read endpoint. Product list data remains restricted to product-read permission.
+- The order permission migration is the only migration added beyond `main`; it adds two non-null boolean columns with false defaults. It remains unapplied to production.
+- CI run #231 was triggered for commit `b4bf15e16a5523cb87fbbc349216da05fe9c9dd1` and was pending at the time of this audit update: https://github.com/Rashed24170937/XEVRONA/actions/runs/49685317417
+- No merge, Render deploy, production database migration, environment-variable change, or website-main edit was performed.
