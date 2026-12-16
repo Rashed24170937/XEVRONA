@@ -18,6 +18,8 @@ const PRODUCT_PERMISSION_FIELDS = [
   'canArchiveProducts',
   'canDeleteProducts',
   'canManageInventory',
+  'canReadOrders',
+  'canManageOrders',
 ] as const;
 
 export async function addStaff(fd: FormData) {
