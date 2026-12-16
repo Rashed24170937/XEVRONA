@@ -67,6 +67,22 @@ class ApiClient {
     return _decode(response);
   }
 
+  Future<Map<String, dynamic>> uploadFile(
+    String path, {
+    required String filePath,
+    String fieldName = 'photo',
+  }) async {
+    final request = http.MultipartRequest('POST', _uri(path));
+    request.headers.addAll(await _headers());
+    request.headers.remove('Content-Type');
+    request.files.add(
+      await http.MultipartFile.fromPath(fieldName, filePath),
+    );
+    final streamed = await _client.send(request);
+    final response = await http.Response.fromStream(streamed);
+    return _decode(response);
+  }
+
   Future<void> logout() async {
     final request = http.Request('POST', _uri('/api/customer/logout'))
       ..followRedirects = false
