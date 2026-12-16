@@ -146,7 +146,8 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                         _stat(tr('Last 30 days sales', 'গত ৩০ দিনের বিক্রি'), money(stats['monthSales']), Icons.trending_up),
                         _stat(tr('Pending orders', 'অপেক্ষমাণ অর্ডার'), '${number(stats['pending'])}', Icons.pending_actions_outlined),
                       ],
-                      _stat(tr('Active products', 'সক্রিয় পণ্য'), '${number(stats['activeProducts'])}', Icons.inventory_2_outlined),
+                      if (permissions['canReadProducts'] == true)
+                        _stat(tr('Active products', 'সক্রিয় পণ্য'), '${number(stats['activeProducts'])}', Icons.inventory_2_outlined),
                       if (staff['role'] == 'SUPER_ADMIN') ...[
                         const SizedBox(height: 12),
                         Text(tr('Super Admin overview', 'সুপার অ্যাডমিন সারসংক্ষেপ'),
@@ -199,7 +200,7 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      if (permissions['canReadProducts'] == true) ...[
+                      if (permissions['canReadProducts'] == true || permissions['canCreateProducts'] == true) ...[
                         const SizedBox(height: 12),
                         Card(
                           child: ListTile(
@@ -234,15 +235,17 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
                         )),
                       ],
                       const SizedBox(height: 12),
-                      Text(tr('Low stock', 'কম স্টক'),
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
-                      if (lowStock.isEmpty)
-                        Padding(padding: const EdgeInsets.all(16), child: Text(tr('No low-stock products.', 'কম স্টকের পণ্য নেই।')))
-                      else
-                        ...lowStock.whereType<Map>().map((item) => ListTile(
-                          title: Text(item['name']?.toString() ?? ''),
-                          trailing: Text('${number(item['stock'])}'),
-                        )),
+                      if (permissions['canManageInventory'] == true) ...[
+                        Text(tr('Low stock', 'কম স্টক'),
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
+                        if (lowStock.isEmpty)
+                          Padding(padding: const EdgeInsets.all(16), child: Text(tr('No low-stock products.', 'কম স্টকের পণ্য নেই।')))
+                        else
+                          ...lowStock.whereType<Map>().map((item) => ListTile(
+                            title: Text(item['name']?.toString() ?? ''),
+                            trailing: Text('${number(item['stock'])}'),
+                          )),
+                      ],
                     ],
                   ),
                 ),
