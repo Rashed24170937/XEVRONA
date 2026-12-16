@@ -47,16 +47,16 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
   String money(dynamic value) => '৳${number(value)} BDT';
   String statusLabel(String? value) => _bn
       ? const {
-              'PENDING': 'নতুন অর্ডার',
-              'CONFIRMED': 'নিশ্চিত',
-              'PROCESSING': 'প্রসেসিং',
-              'SHIPPED': 'পাঠানো হয়েছে',
-              'DELIVERED': 'ডেলিভারি সম্পন্ন',
-              'CANCELLED': 'বাতিল',
-              'RETURNED': 'ফেরত',
-            }[value] ??
-            value ??
-            ''
+            'PENDING': 'নতুন অর্ডার',
+            'CONFIRMED': 'নিশ্চিত',
+            'PROCESSING': 'প্রসেসিং',
+            'SHIPPED': 'পাঠানো হয়েছে',
+            'DELIVERED': 'ডেলিভারি সম্পন্ন',
+            'CANCELLED': 'বাতিল',
+            'RETURNED': 'ফেরত',
+          }[value] ??
+          value ??
+          ''
       : _statuses[value] ?? value ?? '';
 
   @override
@@ -96,9 +96,9 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
       if (!mounted) return;
       final incoming = result['orders'] is List
           ? (result['orders'] as List)
-                .whereType<Map>()
-                .map((v) => Map<String, dynamic>.from(v))
-                .toList()
+              .whereType<Map>()
+              .map((v) => Map<String, dynamic>.from(v))
+              .toList()
           : <Map<String, dynamic>>[];
       setState(() {
         _orders = loadMore ? [..._orders, ...incoming] : incoming;
@@ -252,9 +252,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: _saving
-                  ? null
-                  : () => Navigator.pop(dialogContext, false),
+              onPressed:
+                  _saving ? null : () => Navigator.pop(dialogContext, false),
               child: Text(
                 widget.canManageOrders
                     ? tr('Cancel', 'বাতিল')
@@ -381,92 +380,100 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _error != null
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_error!),
-                        OutlinedButton(
-                          onPressed: _load,
-                          child: Text(tr('Retry', 'আবার চেষ্টা করুন')),
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(_error!),
+                            OutlinedButton(
+                              onPressed: _load,
+                              child: Text(tr('Retry', 'আবার চেষ্টা করুন')),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  )
-                : _orders.isEmpty
-                ? Center(
-                    child: Text(
-                      tr('No orders found.', 'কোনো অর্ডার পাওয়া যায়নি।'),
-                    ),
-                  )
-                : RefreshIndicator(
-                    onRefresh: _load,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: _orders.length + (_hasMore ? 1 : 0),
-                      itemBuilder: (context, index) {
-                        if (index == _orders.length) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: OutlinedButton(
-                                onPressed: _loadingMore
-                                    ? null
-                                    : () => _load(loadMore: true),
-                                child: _loadingMore
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : Text(
-                                        tr(
-                                          'Load more orders',
-                                          'আরও অর্ডার দেখুন',
-                                        ),
+                      )
+                    : _orders.isEmpty
+                        ? Center(
+                            child: Text(
+                              tr('No orders found.',
+                                  'কোনো অর্ডার পাওয়া যায়নি।'),
+                            ),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: _load,
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(12),
+                              itemCount: _orders.length + (_hasMore ? 1 : 0),
+                              itemBuilder: (context, index) {
+                                if (index == _orders.length) {
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 16),
+                                    child: Center(
+                                      child: OutlinedButton(
+                                        onPressed: _loadingMore
+                                            ? null
+                                            : () => _load(loadMore: true),
+                                        child: _loadingMore
+                                            ? const SizedBox(
+                                                width: 18,
+                                                height: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                ),
+                                              )
+                                            : Text(
+                                                tr(
+                                                  'Load more orders',
+                                                  'আরও অর্ডার দেখুন',
+                                                ),
+                                              ),
                                       ),
-                              ),
-                            ),
-                          );
-                        }
-                        final order = _orders[index];
-                        return Card(
-                          child: ListTile(
-                            onTap: () => _editOrder(order),
-                            title: Text(
-                              order['number']?.toString() ?? '',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            subtitle: Text(
-                              '${order['name'] ?? ''} • ${order['phone'] ?? ''}\n${statusLabel(order['status']?.toString())} • ${order['paymentStatus'] ?? ''}',
-                            ),
-                            isThreeLine: true,
-                            trailing: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  money(order['total']),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    color: AppTheme.navy,
+                                    ),
+                                  );
+                                }
+                                final order = _orders[index];
+                                return Card(
+                                  child: ListTile(
+                                    onTap: () => _editOrder(order),
+                                    title: Text(
+                                      order['number']?.toString() ?? '',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      '${order['name'] ?? ''} • ${order['phone'] ?? ''}\n${statusLabel(order['status']?.toString())} • ${order['paymentStatus'] ?? ''}',
+                                    ),
+                                    isThreeLine: true,
+                                    trailing: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          money(order['total']),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                            color: AppTheme.navy,
+                                          ),
+                                        ),
+                                        Text(
+                                          order['paymentMethod']?.toString() ??
+                                              '',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  order['paymentMethod']?.toString() ?? '',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
+                                );
+                              },
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
           ),
         ],
       ),

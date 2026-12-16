@@ -40,8 +40,8 @@ Map<String, dynamic>? findCheckoutAddressById(
 
 /// Maps a selected saved address to the customer-facing checkout fields.
 Map<String, String> checkoutFieldsFromAddress(Map<String, dynamic> address) => {
-  'name': address['recipient']?.toString() ?? '',
-  'phone': address['phone']?.toString() ?? '',
-  'address': address['address']?.toString() ?? '',
-  'district': address['district']?.toString() ?? '',
-};
+      'name': address['recipient']?.toString() ?? '',
+      'phone': address['phone']?.toString() ?? '',
+      'address': address['address']?.toString() ?? '',
+      'district': address['district']?.toString() ?? '',
+    };

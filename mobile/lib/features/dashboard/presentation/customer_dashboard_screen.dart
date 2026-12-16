@@ -91,12 +91,12 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   int get _cartTotal => _cart.entries.fold(0, (sum, entry) {
-    final product = _knownProducts[entry.key.split('::').first];
-    return sum +
-        (product == null
-            ? 0
-            : _cartUnitPrice(entry.key, product) * entry.value);
-  });
+        final product = _knownProducts[entry.key.split('::').first];
+        return sum +
+            (product == null
+                ? 0
+                : _cartUnitPrice(entry.key, product) * entry.value);
+      });
 
   int _number(dynamic value) =>
       value is num ? value.toInt() : int.tryParse('$value') ?? 0;
@@ -315,15 +315,15 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       final raw = result['products'];
       final batch = raw is List
           ? raw
-                .whereType<Map>()
-                .map((p) => Map<String, dynamic>.from(p))
-                .toList()
+              .whereType<Map>()
+              .map((p) => Map<String, dynamic>.from(p))
+              .toList()
           : <Map<String, dynamic>>[];
       final existingIds = append
           ? _products
-                .map((p) => p['id']?.toString())
-                .whereType<String>()
-                .toSet()
+              .map((p) => p['id']?.toString())
+              .whereType<String>()
+              .toSet()
           : <String>{};
       final uniqueBatch = batch.where((product) {
         final id = product['id']?.toString() ?? '';
@@ -382,17 +382,16 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       final cutoff = DateTime.now().toUtc().subtract(const Duration(days: 30));
       final fresh = raw is List
           ? raw
-                .whereType<Map>()
-                .map((item) => Map<String, dynamic>.from(item))
-                .where((product) {
-                  final createdAt = DateTime.tryParse(
-                    product['createdAt']?.toString() ?? '',
-                  );
-                  return createdAt != null &&
-                      !createdAt.toUtc().isBefore(cutoff);
-                })
-                .take(6)
-                .toList()
+              .whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .where((product) {
+                final createdAt = DateTime.tryParse(
+                  product['createdAt']?.toString() ?? '',
+                );
+                return createdAt != null && !createdAt.toUtc().isBefore(cutoff);
+              })
+              .take(6)
+              .toList()
           : <Map<String, dynamic>>[];
       if (!mounted) {
         return;
@@ -447,9 +446,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       setState(() {
         _orders = raw is List
             ? raw
-                  .whereType<Map>()
-                  .map((p) => Map<String, dynamic>.from(p))
-                  .toList()
+                .whereType<Map>()
+                .map((p) => Map<String, dynamic>.from(p))
+                .toList()
             : [];
         _loadingOrders = false;
       });
@@ -482,9 +481,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         if (item['id']?.toString() == variantId) variant = item;
       }
     }
-    final stock = variant == null
-        ? _number(product['stock'])
-        : _number(variant['stock']);
+    final stock =
+        variant == null ? _number(product['stock']) : _number(variant['stock']);
     final key = '$id::${variantId ?? ''}';
     if (!_cart.containsKey(key) && _cart.length >= 30) {
       _message(
@@ -536,9 +534,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         if (item['id']?.toString() == variantId) variant = item;
       }
     }
-    final stock = variant == null
-        ? _number(product['stock'])
-        : _number(variant['stock']);
+    final stock =
+        variant == null ? _number(product['stock']) : _number(variant['stock']);
     final next = (_cart[key] ?? 0) + delta;
     if (next <= 0) {
       setState(() {
@@ -564,9 +561,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         if (item['id']?.toString() == variantId) variant = item;
       }
     }
-    final stock = variant == null
-        ? _number(product['stock'])
-        : _number(variant['stock']);
+    final stock =
+        variant == null ? _number(product['stock']) : _number(variant['stock']);
     final controller = TextEditingController(text: current.toString());
     String? error;
     final quantity = await showDialog<int>(
@@ -710,16 +706,13 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           '/api/customer/profile',
           body: {
             'name': name.text.trim(),
-            'shippingAddress': address.text.trim().isEmpty
-                ? null
-                : address.text.trim(),
+            'shippingAddress':
+                address.text.trim().isEmpty ? null : address.text.trim(),
             'shippingCity': city.text.trim().isEmpty ? null : city.text.trim(),
-            'shippingPostalCode': postal.text.trim().isEmpty
-                ? null
-                : postal.text.trim(),
-            'shippingCountry': country.text.trim().isEmpty
-                ? null
-                : country.text.trim(),
+            'shippingPostalCode':
+                postal.text.trim().isEmpty ? null : postal.text.trim(),
+            'shippingCountry':
+                country.text.trim().isEmpty ? null : country.text.trim(),
             'dateOfBirth': dob.text.trim().isEmpty ? null : dob.text.trim(),
             'gender': _profile?['gender'],
           },
@@ -752,23 +745,24 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     bool required = false,
     int maxLines = 1,
     ValueChanged<String>? onChanged,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: TextFormField(
-      controller: controller,
-      maxLines: maxLines,
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
-      ),
-      validator: required
-          ? (v) => (v == null || v.trim().isEmpty)
-                ? tr('Required', 'আবশ্যক')
-                : null
-          : null,
-    ),
-  );
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextFormField(
+          controller: controller,
+          maxLines: maxLines,
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            labelText: label,
+            border: const OutlineInputBorder(),
+          ),
+          validator: required
+              ? (v) => (v == null || v.trim().isEmpty)
+                  ? tr('Required', 'আবশ্যক')
+                  : null
+              : null,
+        ),
+      );
 
   Future<void> _openAddressBook() async {
     if (!await _ensureSignedIn() || !mounted) {
@@ -989,19 +983,19 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                             setDialogState(() {
                               savedAddresses = refreshed;
                               selectedAddress = defaultAddress;
-                              selectedAddressId = defaultAddress?['id']
-                                  ?.toString();
+                              selectedAddressId =
+                                  defaultAddress?['id']?.toString();
                               if (defaultAddress != null) {
                                 name.text =
                                     defaultAddress['recipient']?.toString() ??
-                                    '';
+                                        '';
                                 phone.text =
                                     defaultAddress['phone']?.toString() ?? '';
                                 address.text =
                                     defaultAddress['address']?.toString() ?? '';
                                 district.text =
                                     defaultAddress['district']?.toString() ??
-                                    '';
+                                        '';
                               }
                             });
                           } catch (_) {
@@ -1379,221 +1373,221 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _overview() => RefreshIndicator(
-    onRefresh: () async {
-      if (!_isGuest) await _loadProfile();
-      await _loadProducts();
-      await _loadNewArrivals();
-      if (!_isGuest) await _loadOrders();
-    },
-    child: ListView(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-      children: [
-        Row(
+        onRefresh: () async {
+          if (!_isGuest) await _loadProfile();
+          await _loadProducts();
+          await _loadNewArrivals();
+          if (!_isGuest) await _loadOrders();
+        },
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
           children: [
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (value) {
-                  setState(() {
-                    _tab = 1;
-                    _activeNewOnly = false;
-                  });
-                  _loadProducts(query: value);
-                },
-                decoration: InputDecoration(
-                  hintText: tr('Search products', 'পণ্য খুঁজুন'),
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.camera_alt_outlined),
-                    onPressed: () => _message(
-                      tr(
-                        'Visual search is coming soon.',
-                        'ছবি দিয়ে পণ্য খোঁজা শিগগিরই আসছে।',
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (value) {
+                      setState(() {
+                        _tab = 1;
+                        _activeNewOnly = false;
+                      });
+                      _loadProducts(query: value);
+                    },
+                    decoration: InputDecoration(
+                      hintText: tr('Search products', 'পণ্য খুঁজুন'),
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.camera_alt_outlined),
+                        onPressed: () => _message(
+                          tr(
+                            'Visual search is coming soon.',
+                            'ছবি দিয়ে পণ্য খোঁজা শিগগিরই আসছে।',
+                          ),
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide.none,
                       ),
                     ),
                   ),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide.none,
+                ),
+                const SizedBox(width: 8),
+                IconButton.filledTonal(
+                  onPressed: () => _selectTab(4),
+                  icon: const Icon(Icons.person_outline),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 42,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _categoryChip(null, tr('All', 'সব')),
+                  ..._availableCategories.map(
+                    (category) =>
+                        _categoryChip(category['slug']!, category['name']!),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppTheme.navy, AppTheme.navySoft],
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr('DISCOVER MORE', 'আরও আবিষ্কার করুন'),
+                          style: const TextStyle(
+                            color: AppTheme.gold,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          tr(
+                            'Everything you need, in one place.',
+                            'আপনার প্রয়োজনীয় সবকিছু, এক জায়গায়।',
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            height: 1.2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          tr(
+                            'Shop across every category',
+                            'সব ক্যাটাগরিতে কেনাকাটা করুন',
+                          ),
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.shopping_bag_outlined,
+                    color: AppTheme.gold,
+                    size: 48,
+                  ),
+                ],
+              ),
+            ),
+            if (!_isGuest && _profileError != null)
+              _errorTile(_profileError!, _loadProfile),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tr('New Arrivals', 'নতুন পণ্য'),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppTheme.navy,
+                          fontWeight: FontWeight.w800,
+                        ),
                   ),
                 ),
-              ),
+                TextButton(
+                  onPressed: _openNewArrivals,
+                  child: Text(tr('See all', 'সব দেখুন')),
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            IconButton.filledTonal(
-              onPressed: () => _selectTab(4),
-              icon: const Icon(Icons.person_outline),
+            if (_loadingNewArrivals)
+              const Padding(
+                padding: EdgeInsets.all(18),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_newArrivalsError != null)
+              _errorTile(_newArrivalsError!, _loadNewArrivals)
+            else if (_newArrivals.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  tr(
+                    'No new arrivals in the last 30 days.',
+                    'গত ৩০ দিনে নতুন কোনো পণ্য যোগ হয়নি।',
+                  ),
+                ),
+              )
+            else
+              _productGrid(_newArrivals),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tr('Explore products', 'পণ্য দেখুন'),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: AppTheme.navy,
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                ),
+                Text(
+                  '৳ BDT',
+                  style: TextStyle(
+                    color: AppTheme.navySoft,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (_loadingProducts)
+              const Padding(
+                padding: EdgeInsets.all(30),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_productError != null)
+              _errorTile(_productError!, _loadProducts)
+            else if (_products.isEmpty)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    tr(
+                      'Products will appear here when published by XEVRONA.',
+                      'XEVRONA থেকে পণ্য প্রকাশ হলে এখানে দেখা যাবে।',
+                    ),
+                  ),
+                ),
+              )
+            else
+              _productGrid(_products),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () {
+                setState(() => _activeNewOnly = false);
+                _selectTab(1);
+                _loadProducts();
+              },
+              child: Text(tr('Browse all products', 'সব পণ্য দেখুন')),
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 42,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              _categoryChip(null, tr('All', 'সব')),
-              ..._availableCategories.map(
-                (category) =>
-                    _categoryChip(category['slug']!, category['name']!),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppTheme.navy, AppTheme.navySoft],
-            ),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr('DISCOVER MORE', 'আরও আবিষ্কার করুন'),
-                      style: const TextStyle(
-                        color: AppTheme.gold,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
-                        fontSize: 11,
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      tr(
-                        'Everything you need, in one place.',
-                        'আপনার প্রয়োজনীয় সবকিছু, এক জায়গায়।',
-                      ),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        height: 1.2,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      tr(
-                        'Shop across every category',
-                        'সব ক্যাটাগরিতে কেনাকাটা করুন',
-                      ),
-                      style: const TextStyle(color: Colors.white70),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.shopping_bag_outlined,
-                color: AppTheme.gold,
-                size: 48,
-              ),
-            ],
-          ),
-        ),
-        if (!_isGuest && _profileError != null)
-          _errorTile(_profileError!, _loadProfile),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                tr('New Arrivals', 'নতুন পণ্য'),
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppTheme.navy,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: _openNewArrivals,
-              child: Text(tr('See all', 'সব দেখুন')),
-            ),
-          ],
-        ),
-        if (_loadingNewArrivals)
-          const Padding(
-            padding: EdgeInsets.all(18),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (_newArrivalsError != null)
-          _errorTile(_newArrivalsError!, _loadNewArrivals)
-        else if (_newArrivals.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(
-              tr(
-                'No new arrivals in the last 30 days.',
-                'গত ৩০ দিনে নতুন কোনো পণ্য যোগ হয়নি।',
-              ),
-            ),
-          )
-        else
-          _productGrid(_newArrivals),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                tr('Explore products', 'পণ্য দেখুন'),
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppTheme.navy,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            Text(
-              '৳ BDT',
-              style: TextStyle(
-                color: AppTheme.navySoft,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (_loadingProducts)
-          const Padding(
-            padding: EdgeInsets.all(30),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (_productError != null)
-          _errorTile(_productError!, _loadProducts)
-        else if (_products.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                tr(
-                  'Products will appear here when published by XEVRONA.',
-                  'XEVRONA থেকে পণ্য প্রকাশ হলে এখানে দেখা যাবে।',
-                ),
-              ),
-            ),
-          )
-        else
-          _productGrid(_products),
-        const SizedBox(height: 12),
-        OutlinedButton(
-          onPressed: () {
-            setState(() => _activeNewOnly = false);
-            _selectTab(1);
-            _loadProducts();
-          },
-          child: Text(tr('Browse all products', 'সব পণ্য দেখুন')),
-        ),
-      ],
-    ),
-  );
+      );
 
   List<Map<String, String>> get _availableCategories {
     final bySlug = <String, String>{};
@@ -1615,226 +1609,233 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _categoryChip(String? slug, String label) => Padding(
-    padding: const EdgeInsets.only(right: 8),
-    child: ActionChip(
-      avatar: Icon(
-        slug == null ? Icons.grid_view_rounded : Icons.category_outlined,
-        size: 17,
-        color: AppTheme.navy,
-      ),
-      label: Text(label),
-      onPressed: () {
-        setState(() {
-          _tab = 1;
-          _selectedCategorySlug = slug;
-          _activeNewOnly = false;
-        });
-        _loadProducts(category: slug, query: _searchController.text);
-      },
-      backgroundColor: _selectedCategorySlug == slug
-          ? const Color(0xFFE8D8C2)
-          : Colors.white,
-      side: BorderSide(color: AppTheme.navy.withValues(alpha: .10)),
-    ),
-  );
-
-  Widget _productGrid(List<Map<String, dynamic>> products) => GridView.builder(
-    shrinkWrap: true,
-    physics: const NeverScrollableScrollPhysics(),
-    itemCount: products.length,
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 2,
-      crossAxisSpacing: 10,
-      mainAxisSpacing: 10,
-      childAspectRatio: .68,
-    ),
-    itemBuilder: (context, index) {
-      final p = products[index];
-      final images = p['images'] is List ? (p['images'] as List) : const [];
-      final imageUrl = images.isNotEmpty ? images.first.toString() : '';
-      final stock = _number(p['stock']);
-      return Card(
-        clipBehavior: Clip.antiAlias,
-        margin: EdgeInsets.zero,
-        child: InkWell(
-          onTap: () => _openProduct(p),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: imageUrl.isEmpty
-                      ? const ColoredBox(
-                          color: Color(0xFFECEAE3),
-                          child: Icon(
-                            Icons.image_outlined,
-                            color: AppTheme.navy,
-                            size: 42,
-                          ),
-                        )
-                      : Image.network(
-                          imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const ColoredBox(
-                            color: Color(0xFFECEAE3),
-                            child: Icon(Icons.broken_image_outlined),
-                          ),
-                        ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p['name']?.toString() ?? '',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.navy,
-                        height: 1.15,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '৳${_number(p['price'])} BDT',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFFB83B32),
-                        fontSize: 16,
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            stock > 0
-                                ? tr('Available', 'পাওয়া যাচ্ছে')
-                                : tr('Sold out', 'স্টক শেষ'),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                        IconButton.filledTonal(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: stock > 0 && !_busy
-                              ? () => _addToCart(p)
-                              : null,
-                          icon: const Icon(Icons.add_shopping_cart, size: 18),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        padding: const EdgeInsets.only(right: 8),
+        child: ActionChip(
+          avatar: Icon(
+            slug == null ? Icons.grid_view_rounded : Icons.category_outlined,
+            size: 17,
+            color: AppTheme.navy,
           ),
+          label: Text(label),
+          onPressed: () {
+            setState(() {
+              _tab = 1;
+              _selectedCategorySlug = slug;
+              _activeNewOnly = false;
+            });
+            _loadProducts(category: slug, query: _searchController.text);
+          },
+          backgroundColor: _selectedCategorySlug == slug
+              ? const Color(0xFFE8D8C2)
+              : Colors.white,
+          side: BorderSide(color: AppTheme.navy.withValues(alpha: .10)),
         ),
       );
-    },
-  );
 
-  Widget _shop() => Column(
-    children: [
-      SizedBox(
-        height: 42,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          children: [
-            _categoryChip(null, tr('All', 'সব')),
-            ..._availableCategories.map(
-              (category) => _categoryChip(category['slug']!, category['name']!),
-            ),
-          ],
+  Widget _productGrid(List<Map<String, dynamic>> products) => GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: products.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          childAspectRatio: .68,
         ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-        child: Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (v) {
-                  setState(() => _activeNewOnly = false);
-                  _loadProducts(query: v);
-                },
-                decoration: InputDecoration(
-                  hintText: tr('Search products', 'পণ্য খুঁজুন'),
-                  prefixIcon: const Icon(Icons.search),
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            IconButton.filled(
-              onPressed: () {
-                setState(() => _activeNewOnly = false);
-                _loadProducts(query: _searchController.text);
-              },
-              icon: const Icon(Icons.search),
-            ),
-          ],
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            _activeNewOnly
-                ? tr('New Arrivals · Last 30 days', 'নতুন পণ্য · গত ৩০ দিন')
-                : tr('All Products', 'সব পণ্য'),
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              color: AppTheme.navy,
-              fontSize: 16,
-            ),
-          ),
-        ),
-      ),
-      Expanded(
-        child: _loadingProducts
-            ? const Center(child: CircularProgressIndicator())
-            : _productError != null
-            ? _errorTile(
-                _productError!,
-                () => _loadProducts(query: _searchController.text),
-              )
-            : _products.isEmpty
-            ? Center(
-                child: Text(tr('No products found.', 'কোনো পণ্য পাওয়া যায়নি।')),
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: _products.length + (_productsHasMore ? 1 : 0),
-                itemBuilder: (_, i) {
-                  if (i < _products.length) {
-                    return _productTile(_products[i]);
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Center(
-                      child: _loadingMoreProducts
-                          ? const CircularProgressIndicator()
-                          : TextButton(
-                              onPressed: () => _loadProducts(append: true),
-                              child: Text(
-                                tr('Load more products', 'আরও পণ্য দেখুন'),
+        itemBuilder: (context, index) {
+          final p = products[index];
+          final images = p['images'] is List ? (p['images'] as List) : const [];
+          final imageUrl = images.isNotEmpty ? images.first.toString() : '';
+          final stock = _number(p['stock']);
+          return Card(
+            clipBehavior: Clip.antiAlias,
+            margin: EdgeInsets.zero,
+            child: InkWell(
+              onTap: () => _openProduct(p),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: imageUrl.isEmpty
+                          ? const ColoredBox(
+                              color: Color(0xFFECEAE3),
+                              child: Icon(
+                                Icons.image_outlined,
+                                color: AppTheme.navy,
+                                size: 42,
+                              ),
+                            )
+                          : Image.network(
+                              imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const ColoredBox(
+                                color: Color(0xFFECEAE3),
+                                child: Icon(Icons.broken_image_outlined),
                               ),
                             ),
                     ),
-                  );
-                },
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          p['name']?.toString() ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.navy,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          '৳${_number(p['price'])} BDT',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFB83B32),
+                            fontSize: 16,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                stock > 0
+                                    ? tr('Available', 'পাওয়া যাচ্ছে')
+                                    : tr('Sold out', 'স্টক শেষ'),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                            IconButton.filledTonal(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: stock > 0 && !_busy
+                                  ? () => _addToCart(p)
+                                  : null,
+                              icon:
+                                  const Icon(Icons.add_shopping_cart, size: 18),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-      ),
-    ],
-  );
+            ),
+          );
+        },
+      );
+
+  Widget _shop() => Column(
+        children: [
+          SizedBox(
+            height: 42,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                _categoryChip(null, tr('All', 'সব')),
+                ..._availableCategories.map(
+                  (category) =>
+                      _categoryChip(category['slug']!, category['name']!),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (v) {
+                      setState(() => _activeNewOnly = false);
+                      _loadProducts(query: v);
+                    },
+                    decoration: InputDecoration(
+                      hintText: tr('Search products', 'পণ্য খুঁজুন'),
+                      prefixIcon: const Icon(Icons.search),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  onPressed: () {
+                    setState(() => _activeNewOnly = false);
+                    _loadProducts(query: _searchController.text);
+                  },
+                  icon: const Icon(Icons.search),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _activeNewOnly
+                    ? tr('New Arrivals · Last 30 days', 'নতুন পণ্য · গত ৩০ দিন')
+                    : tr('All Products', 'সব পণ্য'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.navy,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: _loadingProducts
+                ? const Center(child: CircularProgressIndicator())
+                : _productError != null
+                    ? _errorTile(
+                        _productError!,
+                        () => _loadProducts(query: _searchController.text),
+                      )
+                    : _products.isEmpty
+                        ? Center(
+                            child: Text(tr('No products found.',
+                                'কোনো পণ্য পাওয়া যায়নি।')),
+                          )
+                        : ListView.builder(
+                            padding: const EdgeInsets.all(12),
+                            itemCount:
+                                _products.length + (_productsHasMore ? 1 : 0),
+                            itemBuilder: (_, i) {
+                              if (i < _products.length) {
+                                return _productTile(_products[i]);
+                              }
+                              return Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                child: Center(
+                                  child: _loadingMoreProducts
+                                      ? const CircularProgressIndicator()
+                                      : TextButton(
+                                          onPressed: () =>
+                                              _loadProducts(append: true),
+                                          child: Text(
+                                            tr('Load more products',
+                                                'আরও পণ্য দেখুন'),
+                                          ),
+                                        ),
+                                ),
+                              );
+                            },
+                          ),
+          ),
+        ],
+      );
 
   Widget _productTile(Map<String, dynamic> p) {
     final images = p['images'] is List ? (p['images'] as List) : const [];
@@ -1974,8 +1975,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           final option = variant == null
               ? ''
               : [variant['color'], variant['size']]
-                    .where((v) => v != null && v.toString().isNotEmpty)
-                    .join(' / ');
+                  .where((v) => v != null && v.toString().isNotEmpty)
+                  .join(' / ');
           final unavailable = p.isEmpty;
           return Card(
             child: ListTile(
@@ -2138,18 +2139,18 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
               childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
                 ...items.whereType<Map>().map(
-                  (i) => ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(i['name']?.toString() ?? ''),
-                    subtitle: Text(
-                      '${(i['variantLabel'] ?? '').toString().isEmpty ? '' : '${i['variantLabel']} • '}× ${i['qty']}',
+                      (i) => ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(i['name']?.toString() ?? ''),
+                        subtitle: Text(
+                          '${(i['variantLabel'] ?? '').toString().isEmpty ? '' : '${i['variantLabel']} • '}× ${i['qty']}',
+                        ),
+                        trailing: Text(
+                          '৳${_number(i['price']) * _number(i['qty'])}',
+                        ),
+                      ),
                     ),
-                    trailing: Text(
-                      '৳${_number(i['price']) * _number(i['qty'])}',
-                    ),
-                  ),
-                ),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
@@ -2236,9 +2237,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 CircleAvatar(
                   radius: 34,
                   backgroundColor: const Color(0xFFF5EBDD),
-                  foregroundImage: avatar.isNotEmpty
-                      ? NetworkImage(avatar)
-                      : null,
+                  foregroundImage:
+                      avatar.isNotEmpty ? NetworkImage(avatar) : null,
                   child: avatar.isEmpty
                       ? const Icon(Icons.person, color: AppTheme.navy, size: 38)
                       : null,
@@ -2296,7 +2296,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           const SizedBox(height: 18),
           Text(
             tr('My account', 'আমার অ্যাকাউন্ট'),
-            style: Theme.of(context).textTheme.titleLarge
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
                 ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 9),
@@ -2361,7 +2363,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           const SizedBox(height: 18),
           Text(
             tr('Personal details', 'ব্যক্তিগত বিবরণ'),
-            style: Theme.of(context).textTheme.titleLarge
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
                 ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -2411,7 +2415,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           const SizedBox(height: 18),
           Text(
             tr('Settings', 'সেটিংস'),
-            style: Theme.of(context).textTheme.titleLarge
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
                 ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -2488,29 +2494,30 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Widget _infoRow(IconData icon, String label, String value) => Card(
-    child: ListTile(
-      leading: Icon(icon, color: AppTheme.navySoft),
-      title: Text(label),
-      subtitle: Text(value.isEmpty ? tr('Not added', 'যোগ করা হয়নি') : value),
-    ),
-  );
+        child: ListTile(
+          leading: Icon(icon, color: AppTheme.navySoft),
+          title: Text(label),
+          subtitle:
+              Text(value.isEmpty ? tr('Not added', 'যোগ করা হয়নি') : value),
+        ),
+      );
 
   Widget _errorTile(String message, VoidCallback retry) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.cloud_off, size: 42, color: AppTheme.navySoft),
-          const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: retry,
-            child: Text(tr('Try again', 'আবার চেষ্টা করুন')),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off, size: 42, color: AppTheme.navySoft),
+              const SizedBox(height: 12),
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: retry,
+                child: Text(tr('Try again', 'আবার চেষ্টা করুন')),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }

@@ -13,7 +13,7 @@ class ProductDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> product;
   final bool isBangla;
   final void Function(int quantity, String? variantId, int unitPrice)
-  onAddToCart;
+      onAddToCart;
 
   @override
   State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
@@ -108,8 +108,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final selectedImage = variantImage.isNotEmpty
         ? variantImage
         : (images.isEmpty
-              ? ''
-              : images[_imageIndex.clamp(0, images.length - 1)]);
+            ? ''
+            : images[_imageIndex.clamp(0, images.length - 1)]);
     return Scaffold(
       appBar: AppBar(title: const Text('XEVRONA')),
       body: SafeArea(
@@ -179,9 +179,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   Text(
                     name,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.navy,
-                    ),
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.navy,
+                        ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -224,9 +224,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               selected: _selectedColor == c,
                               onSelected: (_) => setState(() {
                                 _selectedColor = c;
-                                _selectedSize = sizes.isEmpty
-                                    ? null
-                                    : sizes.first;
+                                _selectedSize =
+                                    sizes.isEmpty ? null : sizes.first;
                                 _imageIndex = 0;
                               }),
                             ),

@@ -45,9 +45,8 @@ class _XevronaAppState extends State<XevronaApp> {
   }
 
   Future<void> _changeLocale(Locale locale) async {
-    final normalized = locale.languageCode == 'bn'
-        ? const Locale('bn')
-        : const Locale('en');
+    final normalized =
+        locale.languageCode == 'bn' ? const Locale('bn') : const Locale('en');
     setState(() => _locale = normalized);
     await _settingsStorage.write(
       key: 'settings_locale',

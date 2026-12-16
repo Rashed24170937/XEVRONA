@@ -147,7 +147,9 @@ class _SignInScreenState extends State<SignInScreen> {
               _secondFactor
                   ? tr('Extra verification', 'অতিরিক্ত যাচাইকরণ')
                   : tr('Sign in to XEVRONA', 'XEVRONA-তে লগইন করুন'),
-              style: Theme.of(context).textTheme.headlineSmall
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineSmall
                   ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
@@ -227,9 +229,8 @@ class _SignInScreenState extends State<SignInScreen> {
             ],
             const SizedBox(height: 20),
             FilledButton(
-              onPressed: _loading
-                  ? null
-                  : (!_codeSent ? _requestCode : _verifyCode),
+              onPressed:
+                  _loading ? null : (!_codeSent ? _requestCode : _verifyCode),
               child: _loading
                   ? const SizedBox(
                       width: 20,
@@ -247,11 +248,11 @@ class _SignInScreenState extends State<SignInScreen> {
                 onPressed: _loading
                     ? null
                     : () => setState(() {
-                        _passwordMode = !_passwordMode;
-                        _passwordController.clear();
-                        _nameController.clear();
-                        _error = null;
-                      }),
+                          _passwordMode = !_passwordMode;
+                          _passwordController.clear();
+                          _nameController.clear();
+                          _error = null;
+                        }),
                 child: Text(
                   _passwordMode
                       ? tr(
@@ -268,11 +269,11 @@ class _SignInScreenState extends State<SignInScreen> {
                 onPressed: _loading
                     ? null
                     : () => setState(() {
-                        _codeSent = false;
-                        _secondFactor = false;
-                        _codeController.clear();
-                        _error = null;
-                      }),
+                          _codeSent = false;
+                          _secondFactor = false;
+                          _codeController.clear();
+                          _error = null;
+                        }),
                 child: Text(tr('Use another email', 'অন্য ইমেইল ব্যবহার করুন')),
               ),
               TextButton(

@@ -74,17 +74,17 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
       if (!mounted) return;
       final incoming = result['products'] is List
           ? (result['products'] as List)
-                .whereType<Map>()
-                .map((v) => Map<String, dynamic>.from(v))
-                .toList()
+              .whereType<Map>()
+              .map((v) => Map<String, dynamic>.from(v))
+              .toList()
           : <Map<String, dynamic>>[];
       setState(() {
         _products = loadMore ? [..._products, ...incoming] : incoming;
         _categories = result['categories'] is List
             ? (result['categories'] as List)
-                  .whereType<Map>()
-                  .map((v) => Map<String, dynamic>.from(v))
-                  .toList()
+                .whereType<Map>()
+                .map((v) => Map<String, dynamic>.from(v))
+                .toList()
             : _categories;
         _page = requestedPage;
         _hasMore = result['hasMore'] == true;
@@ -248,10 +248,9 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                           return tr('Maximum 8 images.', 'সর্বোচ্চ ৮টি ছবি।');
                         }
                         if (list.any(
-                          (s) =>
-                              !(s.startsWith('/') ||
-                                  s.startsWith('https://') ||
-                                  s.startsWith('http://')),
+                          (s) => !(s.startsWith('/') ||
+                              s.startsWith('https://') ||
+                              s.startsWith('http://')),
                         )) {
                           return tr(
                             'Use valid image URLs.',
@@ -278,9 +277,8 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: _saving
-                  ? null
-                  : () => Navigator.pop(dialogContext, false),
+              onPressed:
+                  _saving ? null : () => Navigator.pop(dialogContext, false),
               child: Text(tr('Cancel', 'বাতিল')),
             ),
             FilledButton(
@@ -302,9 +300,8 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                         'price': int.parse(price.text.trim()),
                         'description': description.text.trim(),
                         'images': imageList,
-                        'categoryId': categoryId?.isNotEmpty == true
-                            ? categoryId
-                            : null,
+                        'categoryId':
+                            categoryId?.isNotEmpty == true ? categoryId : null,
                         if (can('canManageInventory'))
                           'stock': int.parse(stock.text.trim()),
                         if (can('canPublishProducts')) 'active': publish,
@@ -489,143 +486,151 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(_error!),
-                  OutlinedButton(
-                    onPressed: _load,
-                    child: Text(tr('Retry', 'আবার চেষ্টা করুন')),
-                  ),
-                ],
-              ),
-            )
-          : _products.isEmpty
-          ? Center(
-              child: Text(tr('No products found.', 'কোনো পণ্য পাওয়া যায়নি।')),
-            )
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: _products.length + (_hasMore ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index == _products.length) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(
-                        child: OutlinedButton(
-                          onPressed: _loadingMore
-                              ? null
-                              : () => _load(loadMore: true),
-                          child: _loadingMore
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(
-                                  tr('Load more products', 'আরও পণ্য দেখুন'),
-                                ),
-                        ),
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_error!),
+                      OutlinedButton(
+                        onPressed: _load,
+                        child: Text(tr('Retry', 'আবার চেষ্টা করুন')),
                       ),
-                    );
-                  }
-                  final p = _products[index];
-                  final active = p['active'] == true;
-                  final category = p['category'] is Map
-                      ? p['category']['name']?.toString()
-                      : '';
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  p['name']?.toString() ?? '',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              Chip(
-                                label: Text(
-                                  active
-                                      ? tr('Published', 'প্রকাশিত')
-                                      : tr(
-                                          'Draft / Archived',
-                                          'ড্রাফট / আর্কাইভ',
+                    ],
+                  ),
+                )
+              : _products.isEmpty
+                  ? Center(
+                      child: Text(
+                          tr('No products found.', 'কোনো পণ্য পাওয়া যায়নি।')),
+                    )
+                  : RefreshIndicator(
+                      onRefresh: _load,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(12),
+                        itemCount: _products.length + (_hasMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index == _products.length) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              child: Center(
+                                child: OutlinedButton(
+                                  onPressed: _loadingMore
+                                      ? null
+                                      : () => _load(loadMore: true),
+                                  child: _loadingMore
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Text(
+                                          tr('Load more products',
+                                              'আরও পণ্য দেখুন'),
                                         ),
                                 ),
-                                avatar: Icon(
-                                  active ? Icons.check_circle : Icons.edit_note,
-                                  size: 16,
-                                  color: active
-                                      ? AppTheme.success
-                                      : AppTheme.navySoft,
-                                ),
                               ),
-                            ],
-                          ),
-                          Text(
-                            '৳${number(p['price'])} BDT • ${category ?? ''}',
-                          ),
-                          Text(
-                            '${tr('Stock: ', 'স্টক: ')}${number(p['stock'])}',
-                          ),
-                          Wrap(
-                            spacing: 4,
-                            children: [
-                              if (can('canEditProducts'))
-                                TextButton.icon(
-                                  onPressed: () => _editProduct(p),
-                                  icon: const Icon(Icons.edit_outlined),
-                                  label: Text(tr('Edit', 'সম্পাদনা')),
-                                ),
-                              if ((active && can('canArchiveProducts')) ||
-                                  (!active && can('canPublishProducts')))
-                                TextButton.icon(
-                                  onPressed: () => _visibility(p),
-                                  icon: Icon(
-                                    active
-                                        ? Icons.archive_outlined
-                                        : Icons.publish_outlined,
+                            );
+                          }
+                          final p = _products[index];
+                          final active = p['active'] == true;
+                          final category = p['category'] is Map
+                              ? p['category']['name']?.toString()
+                              : '';
+                          return Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          p['name']?.toString() ?? '',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
+                                      Chip(
+                                        label: Text(
+                                          active
+                                              ? tr('Published', 'প্রকাশিত')
+                                              : tr(
+                                                  'Draft / Archived',
+                                                  'ড্রাফট / আর্কাইভ',
+                                                ),
+                                        ),
+                                        avatar: Icon(
+                                          active
+                                              ? Icons.check_circle
+                                              : Icons.edit_note,
+                                          size: 16,
+                                          color: active
+                                              ? AppTheme.success
+                                              : AppTheme.navySoft,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  label: Text(
-                                    active
-                                        ? tr('Archive', 'আর্কাইভ')
-                                        : tr('Publish', 'প্রকাশ'),
+                                  Text(
+                                    '৳${number(p['price'])} BDT • ${category ?? ''}',
                                   ),
-                                ),
-                              if (can('canManageInventory'))
-                                TextButton.icon(
-                                  onPressed: () => _inventory(p),
-                                  icon: const Icon(Icons.inventory_outlined),
-                                  label: Text(tr('Stock', 'স্টক')),
-                                ),
-                              if (can('canDeleteProducts') ||
-                                  can('canArchiveProducts'))
-                                TextButton.icon(
-                                  onPressed: () => _delete(p),
-                                  icon: const Icon(Icons.delete_outline),
-                                  label: Text(tr('Remove', 'সরান')),
-                                ),
-                            ],
-                          ),
-                        ],
+                                  Text(
+                                    '${tr('Stock: ', 'স্টক: ')}${number(p['stock'])}',
+                                  ),
+                                  Wrap(
+                                    spacing: 4,
+                                    children: [
+                                      if (can('canEditProducts'))
+                                        TextButton.icon(
+                                          onPressed: () => _editProduct(p),
+                                          icon: const Icon(Icons.edit_outlined),
+                                          label: Text(tr('Edit', 'সম্পাদনা')),
+                                        ),
+                                      if ((active &&
+                                              can('canArchiveProducts')) ||
+                                          (!active &&
+                                              can('canPublishProducts')))
+                                        TextButton.icon(
+                                          onPressed: () => _visibility(p),
+                                          icon: Icon(
+                                            active
+                                                ? Icons.archive_outlined
+                                                : Icons.publish_outlined,
+                                          ),
+                                          label: Text(
+                                            active
+                                                ? tr('Archive', 'আর্কাইভ')
+                                                : tr('Publish', 'প্রকাশ'),
+                                          ),
+                                        ),
+                                      if (can('canManageInventory'))
+                                        TextButton.icon(
+                                          onPressed: () => _inventory(p),
+                                          icon: const Icon(
+                                              Icons.inventory_outlined),
+                                          label: Text(tr('Stock', 'স্টক')),
+                                        ),
+                                      if (can('canDeleteProducts') ||
+                                          can('canArchiveProducts'))
+                                        TextButton.icon(
+                                          onPressed: () => _delete(p),
+                                          icon:
+                                              const Icon(Icons.delete_outline),
+                                          label: Text(tr('Remove', 'সরান')),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
       floatingActionButton: can('canCreateProducts')
           ? FloatingActionButton.extended(
               onPressed: _saving ? null : () => _editProduct(),

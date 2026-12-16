@@ -173,7 +173,9 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
             const SizedBox(height: 16),
             Text(
               tr('XEVRONA Staff Portal', 'XEVRONA স্টাফ পোর্টাল'),
-              style: Theme.of(context).textTheme.headlineSmall
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineSmall
                   ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 16),
@@ -238,9 +240,8 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
             ],
             const SizedBox(height: 18),
             FilledButton(
-              onPressed: _loading
-                  ? null
-                  : (_codeSent ? _verifyCode : _requestCode),
+              onPressed:
+                  _loading ? null : (_codeSent ? _verifyCode : _requestCode),
               child: _loading
                   ? const SizedBox(
                       width: 20,
@@ -258,11 +259,11 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
                 onPressed: _loading
                     ? null
                     : () => setState(() {
-                        _codeSent = false;
-                        _code.clear();
-                        _password.clear();
-                        _error = null;
-                      }),
+                          _codeSent = false;
+                          _code.clear();
+                          _password.clear();
+                          _error = null;
+                        }),
                 child: Text(tr('Start again', 'আবার শুরু করুন')),
               ),
           ],

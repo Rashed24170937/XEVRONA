@@ -65,9 +65,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = _isBangla
-        ? 'বিশ্বজুড়ে কেনাকাটা, সহজে'
-        : 'Shop the world, with ease';
+    final title =
+        _isBangla ? 'বিশ্বজুড়ে কেনাকাটা, সহজে' : 'Shop the world, with ease';
     final subtitle = _isBangla
         ? 'XEVRONA-এর নতুন মোবাইল অভিজ্ঞতা তৈরি হচ্ছে।'
         : 'The new XEVRONA mobile experience is taking shape.';
@@ -118,18 +117,18 @@ class HomeScreen extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                    ),
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                        ),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.82),
-                      height: 1.5,
-                    ),
+                          color: Colors.white.withValues(alpha: 0.82),
+                          height: 1.5,
+                        ),
                   ),
                   const SizedBox(height: 24),
                   Container(
@@ -222,7 +221,9 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 22),
             Text(
               _isBangla ? 'পরবর্তী ধাপ' : 'What comes next',
-              style: Theme.of(context).textTheme.titleLarge
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
                   ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 10),
@@ -258,8 +259,8 @@ class _RoadmapTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-    leading: Icon(icon, color: AppTheme.navySoft),
-    title: Text(title, style: const TextStyle(color: AppTheme.navy)),
-  );
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        leading: Icon(icon, color: AppTheme.navySoft),
+        title: Text(title, style: const TextStyle(color: AppTheme.navy)),
+      );
 }

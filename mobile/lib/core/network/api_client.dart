@@ -17,8 +17,8 @@ class ApiException implements Exception {
 
 class ApiClient {
   ApiClient({http.Client? client, FlutterSecureStorage? storage})
-    : _client = client ?? http.Client(),
-      _storage = storage ?? const FlutterSecureStorage();
+      : _client = client ?? http.Client(),
+        _storage = storage ?? const FlutterSecureStorage();
 
   static const _cookieKey = 'xevrona_customer_cookies';
   static const _sessionCookies = {'xv_customer', 'xv_customer_2fa', 'xv_staff'};
@@ -129,9 +129,8 @@ class ApiClient {
       for (final part in stored.split(';')) {
         final index = part.indexOf('=');
         if (index > 0) {
-          current[part.substring(0, index).trim()] = part
-              .substring(index + 1)
-              .trim();
+          current[part.substring(0, index).trim()] =
+              part.substring(index + 1).trim();
         }
       }
     }
@@ -147,8 +146,7 @@ class ApiClient {
       if (!_sessionCookies.contains(name)) continue;
 
       final value = pair.substring(index + 1).trim();
-      final expired =
-          RegExp(
+      final expired = RegExp(
             r'(?:^|;)\s*max-age=0(?:;|$)',
             caseSensitive: false,
           ).hasMatch(part) ||

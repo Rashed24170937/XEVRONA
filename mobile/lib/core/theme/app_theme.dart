@@ -17,39 +17,40 @@ class AppTheme {
   static const sale = Color(0xFFB9473E);
 
   static ThemeData get dark => ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: navy,
-      brightness: Brightness.dark,
-      primary: champagne,
-      secondary: const Color(0xFF9FB3C8),
-      surface: const Color(0xFF172B3A),
-    ),
-    scaffoldBackgroundColor: const Color(0xFF0D1822),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xFF0D1822),
-      foregroundColor: Colors.white,
-      iconTheme: IconThemeData(color: champagne),
-    ),
-    cardTheme: CardThemeData(
-      color: const Color(0xFF172B3A),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xFF34495E)),
-      ),
-    ),
-    dividerColor: const Color(0xFF34495E),
-    textTheme: Typography.material2021().white,
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: const Color(0xFF0D1822),
-      indicatorColor: champagne.withValues(alpha: 0.24),
-      labelTextStyle: WidgetStateProperty.all(
-        const TextStyle(color: Colors.white70, fontSize: 12),
-      ),
-      iconTheme: WidgetStateProperty.all(const IconThemeData(color: champagne)),
-    ),
-  );
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: navy,
+          brightness: Brightness.dark,
+          primary: champagne,
+          secondary: const Color(0xFF9FB3C8),
+          surface: const Color(0xFF172B3A),
+        ),
+        scaffoldBackgroundColor: const Color(0xFF0D1822),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0D1822),
+          foregroundColor: Colors.white,
+          iconTheme: IconThemeData(color: champagne),
+        ),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF172B3A),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Color(0xFF34495E)),
+          ),
+        ),
+        dividerColor: const Color(0xFF34495E),
+        textTheme: Typography.material2021().white,
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: const Color(0xFF0D1822),
+          indicatorColor: champagne.withValues(alpha: 0.24),
+          labelTextStyle: WidgetStateProperty.all(
+            const TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+          iconTheme:
+              WidgetStateProperty.all(const IconThemeData(color: champagne)),
+        ),
+      );
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
       seedColor: navy,
@@ -94,9 +95,9 @@ class AppTheme {
         ),
       ),
       textTheme: Typography.material2021().black.apply(
-        bodyColor: ink,
-        displayColor: navy,
-      ),
+            bodyColor: ink,
+            displayColor: navy,
+          ),
       iconTheme: const IconThemeData(color: navySoft),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

@@ -98,33 +98,33 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   }
 
   Widget _stat(String label, String value, IconData icon) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Icon(icon, color: AppTheme.navy, size: 25),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    color: AppTheme.navy,
-                    fontSize: 18,
-                  ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Icon(icon, color: AppTheme.navy, size: 25),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 4),
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        color: AppTheme.navy,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -140,15 +140,13 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
     final superStats = _data?['superAdmin'] is Map
         ? Map<String, dynamic>.from(_data!['superAdmin'] as Map)
         : <String, dynamic>{};
-    final lowStock = stats['lowStock'] is List
-        ? stats['lowStock'] as List
-        : const [];
+    final lowStock =
+        stats['lowStock'] is List ? stats['lowStock'] as List : const [];
     final recent = stats['recentOrders'] is List
         ? stats['recentOrders'] as List
         : const [];
-    final role = staff['role']?.toString() == 'SUPER_ADMIN'
-        ? 'Super Admin'
-        : 'Admin';
+    final role =
+        staff['role']?.toString() == 'SUPER_ADMIN' ? 'Super Admin' : 'Admin';
 
     return Scaffold(
       appBar: AppBar(
@@ -164,285 +162,295 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(_error!, textAlign: TextAlign.center),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: _load,
-                      child: Text(tr('Try again', 'আবার চেষ্টা করুন')),
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_error!, textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: _load,
+                          child: Text(tr('Try again', 'আবার চেষ্টা করুন')),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            )
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Card(
-                    color: AppTheme.navy,
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundImage:
-                            (staff['image']?.toString().isNotEmpty == true)
-                            ? NetworkImage(staff['image'].toString())
-                            : null,
-                        child: staff['image']?.toString().isNotEmpty == true
-                            ? null
-                            : const Icon(Icons.person, color: AppTheme.navy),
-                      ),
-                      title: Text(
-                        staff['name']?.toString() ?? 'XEVRONA Staff',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Card(
+                        color: AppTheme.navy,
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundImage:
+                                (staff['image']?.toString().isNotEmpty == true)
+                                    ? NetworkImage(staff['image'].toString())
+                                    : null,
+                            child: staff['image']?.toString().isNotEmpty == true
+                                ? null
+                                : const Icon(Icons.person,
+                                    color: AppTheme.navy),
+                          ),
+                          title: Text(
+                            staff['name']?.toString() ?? 'XEVRONA Staff',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          subtitle: Text(
+                            staff['email']?.toString() ?? '',
+                            style: const TextStyle(color: Colors.white70),
+                          ),
                         ),
                       ),
-                      subtitle: Text(
-                        staff['email']?.toString() ?? '',
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    tr('Business overview', 'ব্যবসার সারসংক্ষেপ'),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppTheme.navy,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  if (permissions['canReadOrders'] == true ||
-                      permissions['canManageOrders'] == true) ...[
-                    _stat(
-                      tr("Today's sales", 'আজকের বিক্রি'),
-                      money(stats['todaySales']),
-                      Icons.today_outlined,
-                    ),
-                    _stat(
-                      tr("Today's orders", 'আজকের অর্ডার'),
-                      '${number(stats['todayCount'])}',
-                      Icons.receipt_long_outlined,
-                    ),
-                    _stat(
-                      tr('Last 30 days sales', 'গত ৩০ দিনের বিক্রি'),
-                      money(stats['monthSales']),
-                      Icons.trending_up,
-                    ),
-                    _stat(
-                      tr('Pending orders', 'অপেক্ষমাণ অর্ডার'),
-                      '${number(stats['pending'])}',
-                      Icons.pending_actions_outlined,
-                    ),
-                  ],
-                  if (permissions['canReadProducts'] == true)
-                    _stat(
-                      tr('Active products', 'সক্রিয় পণ্য'),
-                      '${number(stats['activeProducts'])}',
-                      Icons.inventory_2_outlined,
-                    ),
-                  if (staff['role'] == 'SUPER_ADMIN') ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      tr('Super Admin overview', 'সুপার অ্যাডমিন সারসংক্ষেপ'),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppTheme.navy,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    _stat(
-                      tr('Total sales', 'মোট বিক্রি'),
-                      money(superStats['totalSales']),
-                      Icons.account_balance_wallet_outlined,
-                    ),
-                    _stat(
-                      tr('Collected payments', 'আদায়কৃত পেমেন্ট'),
-                      money(superStats['collected']),
-                      Icons.payments_outlined,
-                    ),
-                    _stat(
-                      tr('Active staff', 'সক্রিয় স্টাফ'),
-                      '${number(superStats['activeStaff'])}',
-                      Icons.groups_outlined,
-                    ),
-                    _stat(
-                      tr('Customers', 'গ্রাহক'),
-                      '${number(superStats['customerCount'])}',
-                      Icons.people_outline,
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Text(
-                    tr('Product permissions', 'পণ্য ব্যবস্থাপনার অনুমতি'),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppTheme.navy,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final entry in {
-                            'canReadProducts': tr('View', 'দেখা'),
-                            'canCreateProducts': tr('Create', 'তৈরি'),
-                            'canEditProducts': tr('Edit', 'সম্পাদনা'),
-                            'canPublishProducts': tr('Publish', 'প্রকাশ'),
-                            'canArchiveProducts': tr('Archive', 'আর্কাইভ'),
-                            'canDeleteProducts': tr('Delete', 'মুছে ফেলা'),
-                            'canManageInventory': tr('Inventory', 'ইনভেন্টরি'),
-                          }.entries)
-                            Chip(
-                              avatar: Icon(
-                                permissions[entry.key] == true
-                                    ? Icons.check_circle
-                                    : Icons.lock_outline,
-                                size: 16,
-                                color: permissions[entry.key] == true
-                                    ? AppTheme.success
-                                    : AppTheme.navySoft,
-                              ),
-                              label: Text(entry.value),
+                      const SizedBox(height: 12),
+                      Text(
+                        tr('Business overview', 'ব্যবসার সারসংক্ষেপ'),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: AppTheme.navy,
+                              fontWeight: FontWeight.w800,
                             ),
-                        ],
                       ),
-                    ),
-                  ),
-                  if (permissions['canReadOrders'] == true ||
-                      permissions['canManageOrders'] == true)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(
+                      if (permissions['canReadOrders'] == true ||
+                          permissions['canManageOrders'] == true) ...[
+                        _stat(
+                          tr("Today's sales", 'আজকের বিক্রি'),
+                          money(stats['todaySales']),
+                          Icons.today_outlined,
+                        ),
+                        _stat(
+                          tr("Today's orders", 'আজকের অর্ডার'),
+                          '${number(stats['todayCount'])}',
                           Icons.receipt_long_outlined,
-                          color: AppTheme.navy,
                         ),
-                        title: Text(
-                          tr('Order management', 'অর্ডার ব্যবস্থাপনা'),
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        _stat(
+                          tr('Last 30 days sales', 'গত ৩০ দিনের বিক্রি'),
+                          money(stats['monthSales']),
+                          Icons.trending_up,
                         ),
-                        subtitle: Text(
-                          tr(
-                            'Review orders and update delivery tracking',
-                            'অর্ডার দেখুন এবং ডেলিভারি ট্র্যাকিং আপডেট করুন',
-                          ),
+                        _stat(
+                          tr('Pending orders', 'অপেক্ষমাণ অর্ডার'),
+                          '${number(stats['pending'])}',
+                          Icons.pending_actions_outlined,
                         ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => StaffOrdersScreen(
-                              apiClient: widget.apiClient,
-                              locale: widget.locale,
-                              canManageOrders:
-                                  permissions['canManageOrders'] == true,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  if (permissions['canReadProducts'] == true ||
-                      permissions['canCreateProducts'] == true) ...[
-                    const SizedBox(height: 12),
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(
+                      ],
+                      if (permissions['canReadProducts'] == true)
+                        _stat(
+                          tr('Active products', 'সক্রিয় পণ্য'),
+                          '${number(stats['activeProducts'])}',
                           Icons.inventory_2_outlined,
-                          color: AppTheme.navy,
                         ),
-                        title: Text(
-                          tr('Product management', 'পণ্য ব্যবস্থাপনা'),
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+                      if (staff['role'] == 'SUPER_ADMIN') ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          tr('Super Admin overview',
+                              'সুপার অ্যাডমিন সারসংক্ষেপ'),
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    color: AppTheme.navy,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                         ),
-                        subtitle: Text(
-                          tr(
-                            'View, add, edit and manage inventory',
-                            'পণ্য দেখা, যোগ, সম্পাদনা ও স্টক ব্যবস্থাপনা',
-                          ),
+                        _stat(
+                          tr('Total sales', 'মোট বিক্রি'),
+                          money(superStats['totalSales']),
+                          Icons.account_balance_wallet_outlined,
                         ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => ProductManagementScreen(
-                              apiClient: widget.apiClient,
-                              locale: widget.locale,
-                              permissions: permissions,
+                        _stat(
+                          tr('Collected payments', 'আদায়কৃত পেমেন্ট'),
+                          money(superStats['collected']),
+                          Icons.payments_outlined,
+                        ),
+                        _stat(
+                          tr('Active staff', 'সক্রিয় স্টাফ'),
+                          '${number(superStats['activeStaff'])}',
+                          Icons.groups_outlined,
+                        ),
+                        _stat(
+                          tr('Customers', 'গ্রাহক'),
+                          '${number(superStats['customerCount'])}',
+                          Icons.people_outline,
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      Text(
+                        tr('Product permissions', 'পণ্য ব্যবস্থাপনার অনুমতি'),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: AppTheme.navy,
+                              fontWeight: FontWeight.w800,
                             ),
+                      ),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final entry in {
+                                'canReadProducts': tr('View', 'দেখা'),
+                                'canCreateProducts': tr('Create', 'তৈরি'),
+                                'canEditProducts': tr('Edit', 'সম্পাদনা'),
+                                'canPublishProducts': tr('Publish', 'প্রকাশ'),
+                                'canArchiveProducts': tr('Archive', 'আর্কাইভ'),
+                                'canDeleteProducts': tr('Delete', 'মুছে ফেলা'),
+                                'canManageInventory':
+                                    tr('Inventory', 'ইনভেন্টরি'),
+                              }.entries)
+                                Chip(
+                                  avatar: Icon(
+                                    permissions[entry.key] == true
+                                        ? Icons.check_circle
+                                        : Icons.lock_outline,
+                                    size: 16,
+                                    color: permissions[entry.key] == true
+                                        ? AppTheme.success
+                                        : AppTheme.navySoft,
+                                  ),
+                                  label: Text(entry.value),
+                                ),
+                            ],
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                  if (permissions['canReadOrders'] == true ||
-                      permissions['canManageOrders'] == true) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      tr('Recent orders', 'সাম্প্রতিক অর্ডার'),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppTheme.navy,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    if (recent.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          tr('No recent orders.', 'সাম্প্রতিক অর্ডার নেই।'),
-                        ),
-                      )
-                    else
-                      ...recent.whereType<Map>().map(
-                        (order) => Card(
+                      if (permissions['canReadOrders'] == true ||
+                          permissions['canManageOrders'] == true)
+                        Card(
                           child: ListTile(
-                            title: Text(order['number']?.toString() ?? ''),
-                            subtitle: Text(
-                              '${order['name'] ?? ''} • ${order['status'] ?? ''}',
+                            leading: const Icon(
+                              Icons.receipt_long_outlined,
+                              color: AppTheme.navy,
                             ),
-                            trailing: Text(
-                              money(order['total']),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
+                            title: Text(
+                              tr('Order management', 'অর্ডার ব্যবস্থাপনা'),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                            subtitle: Text(
+                              tr(
+                                'Review orders and update delivery tracking',
+                                'অর্ডার দেখুন এবং ডেলিভারি ট্র্যাকিং আপডেট করুন',
+                              ),
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => StaffOrdersScreen(
+                                  apiClient: widget.apiClient,
+                                  locale: widget.locale,
+                                  canManageOrders:
+                                      permissions['canManageOrders'] == true,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
-                  const SizedBox(height: 12),
-                  if (permissions['canManageInventory'] == true) ...[
-                    Text(
-                      tr('Low stock', 'কম স্টক'),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: AppTheme.navy,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    if (lowStock.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          tr('No low-stock products.', 'কম স্টকের পণ্য নেই।'),
+                      const SizedBox(height: 12),
+                      if (permissions['canReadProducts'] == true ||
+                          permissions['canCreateProducts'] == true) ...[
+                        const SizedBox(height: 12),
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.inventory_2_outlined,
+                              color: AppTheme.navy,
+                            ),
+                            title: Text(
+                              tr('Product management', 'পণ্য ব্যবস্থাপনা'),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                            subtitle: Text(
+                              tr(
+                                'View, add, edit and manage inventory',
+                                'পণ্য দেখা, যোগ, সম্পাদনা ও স্টক ব্যবস্থাপনা',
+                              ),
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ProductManagementScreen(
+                                  apiClient: widget.apiClient,
+                                  locale: widget.locale,
+                                  permissions: permissions,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                      )
-                    else
-                      ...lowStock.whereType<Map>().map(
-                        (item) => ListTile(
-                          title: Text(item['name']?.toString() ?? ''),
-                          trailing: Text('${number(item['stock'])}'),
+                      ],
+                      if (permissions['canReadOrders'] == true ||
+                          permissions['canManageOrders'] == true) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          tr('Recent orders', 'সাম্প্রতিক অর্ডার'),
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    color: AppTheme.navy,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                         ),
-                      ),
-                  ],
-                ],
-              ),
-            ),
+                        if (recent.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                              tr('No recent orders.', 'সাম্প্রতিক অর্ডার নেই।'),
+                            ),
+                          )
+                        else
+                          ...recent.whereType<Map>().map(
+                                (order) => Card(
+                                  child: ListTile(
+                                    title:
+                                        Text(order['number']?.toString() ?? ''),
+                                    subtitle: Text(
+                                      '${order['name'] ?? ''} • ${order['status'] ?? ''}',
+                                    ),
+                                    trailing: Text(
+                                      money(order['total']),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                      ],
+                      const SizedBox(height: 12),
+                      if (permissions['canManageInventory'] == true) ...[
+                        Text(
+                          tr('Low stock', 'কম স্টক'),
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    color: AppTheme.navy,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                        ),
+                        if (lowStock.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                              tr('No low-stock products.',
+                                  'কম স্টকের পণ্য নেই।'),
+                            ),
+                          )
+                        else
+                          ...lowStock.whereType<Map>().map(
+                                (item) => ListTile(
+                                  title: Text(item['name']?.toString() ?? ''),
+                                  trailing: Text('${number(item['stock'])}'),
+                                ),
+                              ),
+                      ],
+                    ],
+                  ),
+                ),
     );
   }
 }

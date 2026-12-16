@@ -53,18 +53,16 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
     try {
       final info = await PackageInfo.fromPlatform();
       final current = info.version;
-      final response = await http
-          .get(
-            Uri.parse(
-              'https://api.github.com/repos/Rashed24170937/XEVRONA/releases?per_page=20',
-            ),
-            headers: const {
-              'Accept': 'application/vnd.github+json',
-              'X-GitHub-Api-Version': '2022-11-28',
-              'User-Agent': 'XEVRONA-Mobile-App',
-            },
-          )
-          .timeout(const Duration(seconds: 20));
+      final response = await http.get(
+        Uri.parse(
+          'https://api.github.com/repos/Rashed24170937/XEVRONA/releases?per_page=20',
+        ),
+        headers: const {
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          'User-Agent': 'XEVRONA-Mobile-App',
+        },
+      ).timeout(const Duration(seconds: 20));
       if (response.statusCode == 404) {
         if (!mounted) {
           return;
@@ -195,141 +193,141 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(tr('App updates', 'অ্যাপ আপডেট'))),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: AppTheme.navy,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            children: [
-              const Icon(
-                Icons.system_update_alt,
-                color: AppTheme.champagne,
-                size: 44,
+        appBar: AppBar(title: Text(tr('App updates', 'অ্যাপ আপডেট'))),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: AppTheme.navy,
+                borderRadius: BorderRadius.circular(20),
               ),
-              const SizedBox(height: 12),
-              Text(
-                'XEVRONA',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                tr('Keep your app up to date', 'অ্যাপটি সবসময় আপডেট রাখুন'),
-                style: const TextStyle(color: Colors.white70),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        Card(
-          child: Column(
-            children: [
-              ListTile(
-                title: Text(tr('Installed version', 'ইনস্টল করা ভার্সন')),
-                trailing: Text(
-                  _currentVersion,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                title: Text(tr('Latest version', 'সর্বশেষ ভার্সন')),
-                trailing: Text(
-                  _latestVersion ?? '—',
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        if (_checking)
-          const Center(
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(),
-            ),
-          )
-        else if (_error != null)
-          _statusCard(Icons.info_outline, _error!)
-        else if (_hasUpdate)
-          _statusCard(
-            Icons.new_releases_outlined,
-            tr('A new version is available.', 'নতুন ভার্সন পাওয়া গেছে।'),
-            success: true,
-          )
-        else
-          _statusCard(
-            Icons.check_circle_outline,
-            tr(
-              'You are using the latest available version.',
-              'আপনি সর্বশেষ প্রকাশিত ভার্সন ব্যবহার করছেন।',
-            ),
-            success: true,
-          ),
-        if ((_releaseNotes ?? '').isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    tr('What is new', 'নতুন কী আছে'),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  const Icon(
+                    Icons.system_update_alt,
+                    color: AppTheme.champagne,
+                    size: 44,
                   ),
-                  const SizedBox(height: 8),
-                  Text(_releaseNotes!),
+                  const SizedBox(height: 12),
+                  Text(
+                    'XEVRONA',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    tr('Keep your app up to date', 'অ্যাপটি সবসময় আপডেট রাখুন'),
+                    style: const TextStyle(color: Colors.white70),
+                  ),
                 ],
               ),
             ),
-          ),
-        ],
-        const SizedBox(height: 16),
-        if (_hasUpdate && _downloadUrl != null)
-          FilledButton.icon(
-            onPressed: _opening ? null : _openUpdate,
-            icon: const Icon(Icons.download),
-            label: Text(
-              _opening
-                  ? tr('Opening download…', 'ডাউনলোড খুলছে…')
-                  : tr('Download update', 'আপডেট ডাউনলোড করুন'),
+            const SizedBox(height: 20),
+            Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    title: Text(tr('Installed version', 'ইনস্টল করা ভার্সন')),
+                    trailing: Text(
+                      _currentVersion,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    title: Text(tr('Latest version', 'সর্বশেষ ভার্সন')),
+                    trailing: Text(
+                      _latestVersion ?? '—',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        if (_hasUpdate && _downloadUrl == null)
-          _statusCard(
-            Icons.warning_amber_outlined,
-            tr(
-              'The release does not include an Android installer yet.',
-              'এই রিলিজে এখনো Android ইনস্টলার যুক্ত হয়নি।',
+            const SizedBox(height: 16),
+            if (_checking)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (_error != null)
+              _statusCard(Icons.info_outline, _error!)
+            else if (_hasUpdate)
+              _statusCard(
+                Icons.new_releases_outlined,
+                tr('A new version is available.', 'নতুন ভার্সন পাওয়া গেছে।'),
+                success: true,
+              )
+            else
+              _statusCard(
+                Icons.check_circle_outline,
+                tr(
+                  'You are using the latest available version.',
+                  'আপনি সর্বশেষ প্রকাশিত ভার্সন ব্যবহার করছেন।',
+                ),
+                success: true,
+              ),
+            if ((_releaseNotes ?? '').isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr('What is new', 'নতুন কী আছে'),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(_releaseNotes!),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            if (_hasUpdate && _downloadUrl != null)
+              FilledButton.icon(
+                onPressed: _opening ? null : _openUpdate,
+                icon: const Icon(Icons.download),
+                label: Text(
+                  _opening
+                      ? tr('Opening download…', 'ডাউনলোড খুলছে…')
+                      : tr('Download update', 'আপডেট ডাউনলোড করুন'),
+                ),
+              ),
+            if (_hasUpdate && _downloadUrl == null)
+              _statusCard(
+                Icons.warning_amber_outlined,
+                tr(
+                  'The release does not include an Android installer yet.',
+                  'এই রিলিজে এখনো Android ইনস্টলার যুক্ত হয়নি।',
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: _checking ? null : _checkForUpdates,
+              icon: const Icon(Icons.refresh),
+              label: Text(tr('Check again', 'আবার চেক করুন')),
             ),
-          ),
-        OutlinedButton.icon(
-          onPressed: _checking ? null : _checkForUpdates,
-          icon: const Icon(Icons.refresh),
-          label: Text(tr('Check again', 'আবার চেক করুন')),
+            const SizedBox(height: 12),
+            Text(
+              tr(
+                'Updates are downloaded from XEVRONA GitHub Releases. Android may ask you to allow installation from your browser. The app cannot install updates silently.',
+                'আপডেট XEVRONA GitHub Releases থেকে ডাউনলোড হবে। Android ব্রাউজার থেকে ইনস্টল করার অনুমতি চাইতে পারে। অ্যাপ নিজে থেকে নীরবে আপডেট ইনস্টল করতে পারে না।',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        Text(
-          tr(
-            'Updates are downloaded from XEVRONA GitHub Releases. Android may ask you to allow installation from your browser. The app cannot install updates silently.',
-            'আপডেট XEVRONA GitHub Releases থেকে ডাউনলোড হবে। Android ব্রাউজার থেকে ইনস্টল করার অনুমতি চাইতে পারে। অ্যাপ নিজে থেকে নীরবে আপডেট ইনস্টল করতে পারে না।',
-          ),
-          style: Theme.of(context).textTheme.bodySmall,
-          textAlign: TextAlign.center,
-        ),
-      ],
-    ),
-  );
+      );
 
   Widget _statusCard(IconData icon, String message, {bool success = false}) =>
       Card(

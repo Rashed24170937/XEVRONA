@@ -45,9 +45,8 @@ class AuthRepository {
     required String password,
     required String portal,
   }) async {
-    final path = portal == 'super'
-        ? '/api/auth/super-login'
-        : '/api/auth/request';
+    final path =
+        portal == 'super' ? '/api/auth/super-login' : '/api/auth/request';
     await _api.post(
       path,
       body: <String, dynamic>{

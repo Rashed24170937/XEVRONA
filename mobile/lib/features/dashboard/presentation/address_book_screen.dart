@@ -49,9 +49,9 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
       setState(() {
         _addresses = raw is List
             ? raw
-                  .whereType<Map>()
-                  .map((item) => Map<String, dynamic>.from(item))
-                  .toList()
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList()
             : [];
         _loading = false;
       });
@@ -139,17 +139,20 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
         );
       }
       final place = placemarks.first;
-      final addressParts =
-          <String?>[place.street, place.subLocality, place.locality]
-              .where((part) => part != null && part.trim().isNotEmpty)
-              .map((part) => part!.trim())
-              .toSet()
-              .toList();
+      final addressParts = <String?>[
+        place.street,
+        place.subLocality,
+        place.locality
+      ]
+          .where((part) => part != null && part.trim().isNotEmpty)
+          .map((part) => part!.trim())
+          .toSet()
+          .toList();
       final districtValue =
           (place.subAdministrativeArea?.trim().isNotEmpty == true
-              ? place.subAdministrativeArea
-              : place.administrativeArea) ??
-          '';
+                  ? place.subAdministrativeArea
+                  : place.administrativeArea) ??
+              '';
       if (addressParts.isEmpty && districtValue.trim().isEmpty) {
         throw Exception(
           tr(
@@ -249,20 +252,20 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
                           onPressed: _gettingLocation
                               ? null
                               : () => _useCurrentLocation(
-                                  address: address,
-                                  district: district,
-                                  country: country,
-                                  onCoordinates: (lat, lon) =>
-                                      setDialogState(() {
-                                        latitude = lat;
-                                        longitude = lon;
-                                      }),
-                                  updateDialog: (callback) {
-                                    if (context.mounted) {
-                                      setDialogState(callback);
-                                    }
-                                  },
-                                ),
+                                    address: address,
+                                    district: district,
+                                    country: country,
+                                    onCoordinates: (lat, lon) =>
+                                        setDialogState(() {
+                                      latitude = lat;
+                                      longitude = lon;
+                                    }),
+                                    updateDialog: (callback) {
+                                      if (context.mounted) {
+                                        setDialogState(callback);
+                                      }
+                                    },
+                                  ),
                           icon: _gettingLocation
                               ? const SizedBox(
                                   width: 18,
@@ -420,8 +423,8 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
         decoration: InputDecoration(labelText: label),
         validator: required
             ? (value) => value == null || value.trim().isEmpty
-                  ? tr('Required', 'আবশ্যক')
-                  : null
+                ? tr('Required', 'আবশ্যক')
+                : null
             : null,
       ),
     );
@@ -612,73 +615,73 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(_error!, textAlign: TextAlign.center),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: _load,
-                      child: Text(tr('Try again', 'আবার চেষ্টা করুন')),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : _addresses.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      size: 54,
-                      color: AppTheme.navySoft,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      tr(
-                        'No saved addresses yet.',
-                        'এখনো কোনো ঠিকানা যোগ করা হয়নি।',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      tr(
-                        'Add an address for faster checkout.',
-                        'দ্রুত Checkout-এর জন্য ঠিকানা যোগ করুন।',
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 90),
-                children: [
-                  Text(
-                    tr(
-                      'Your saved delivery addresses',
-                      'আপনার সংরক্ষিত ডেলিভারি ঠিকানা',
-                    ),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.navy,
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_error!, textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: _load,
+                          child: Text(tr('Try again', 'আবার চেষ্টা করুন')),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  ..._addresses.map(_addressCard),
-                ],
-              ),
-            ),
+                )
+              : _addresses.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.location_on_outlined,
+                              size: 54,
+                              color: AppTheme.navySoft,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              tr(
+                                'No saved addresses yet.',
+                                'এখনো কোনো ঠিকানা যোগ করা হয়নি।',
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              tr(
+                                'Add an address for faster checkout.',
+                                'দ্রুত Checkout-এর জন্য ঠিকানা যোগ করুন।',
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : RefreshIndicator(
+                      onRefresh: _load,
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 90),
+                        children: [
+                          Text(
+                            tr(
+                              'Your saved delivery addresses',
+                              'আপনার সংরক্ষিত ডেলিভারি ঠিকানা',
+                            ),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.navy,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          ..._addresses.map(_addressCard),
+                        ],
+                      ),
+                    ),
     );
   }
 }

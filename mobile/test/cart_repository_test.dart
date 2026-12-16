@@ -16,7 +16,8 @@ void main() {
 
   test('restores valid product and variant quantities', () async {
     when(() => storage.read(key: CartRepository.storageKey)).thenAnswer(
-      (_) async => '[{"productId":"p1","quantity":2},{"productId":"p2","variantId":"v2","quantity":3}]',
+      (_) async =>
+          '[{"productId":"p1","quantity":2},{"productId":"p2","variantId":"v2","quantity":3}]',
     );
 
     final lines = await repository.load();
@@ -30,7 +31,8 @@ void main() {
 
   test('ignores invalid and out-of-range cart entries', () async {
     when(() => storage.read(key: CartRepository.storageKey)).thenAnswer(
-      (_) async => '[{"productId":"p1","quantity":101},{"productId":"","quantity":2},{"productId":"p3","quantity":1}]',
+      (_) async =>
+          '[{"productId":"p1","quantity":101},{"productId":"","quantity":2},{"productId":"p3","quantity":1}]',
     );
 
     final lines = await repository.load();
@@ -64,7 +66,8 @@ void main() {
     verify(
       () => storage.write(
         key: CartRepository.storageKey,
-        value: '[{"productId":"p1","quantity":2},{"productId":"p2","quantity":1,"variantId":"v2"}]',
+        value:
+            '[{"productId":"p1","quantity":2},{"productId":"p2","quantity":1,"variantId":"v2"}]',
       ),
     ).called(1);
   });
