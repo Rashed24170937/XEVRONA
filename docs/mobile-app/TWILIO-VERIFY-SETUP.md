@@ -19,7 +19,7 @@ Before enabling live SMS:
 
 1. In Twilio Console, open **Verify → Services → your service → Rate Limits** (or create the resource through the Verify Service Rate Limits API).
 2. Create a Rate Limit with unique name exactly `xevrona_phone_number`.
-3. Create a bucket for that Rate Limit with **Max = 3** and **Interval = 600 seconds**.
+3. Create a bucket for that Rate Limit with **Max = 10** and **Interval = 600 seconds**.
 4. Keep SMS Fraud Guard enabled and review geographic permissions for the countries you intend to serve.
 5. Confirm the service has the rate limit and bucket before testing.
 
