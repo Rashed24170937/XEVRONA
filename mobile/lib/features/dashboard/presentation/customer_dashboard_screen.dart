@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
@@ -66,6 +67,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   bool _activeNewOnly = false;
   bool _loadingOrders = false;
   bool _busy = false;
+  bool _photoBusy = false;
   late bool _isGuest = widget.guestMode;
   String? _profileError;
   String? _productError;
@@ -623,6 +625,47 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     if (quantity == null || !mounted) return;
     setState(() => _cart[key] = quantity);
     _persistCart();
+  }
+
+  Future<void> _changeProfilePhoto() async {
+    if (_photoBusy) return;
+    final picker = ImagePicker();
+    final selected = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 1600,
+    );
+    if (selected == null || !mounted) return;
+
+    setState(() => _photoBusy = true);
+    try {
+      final result = await widget.apiClient.uploadFile(
+        '/api/customer/profile/photo',
+        filePath: selected.path,
+      );
+      if (!mounted) return;
+      setState(() {
+        _profile = {...?_profile, 'image': result['image']?.toString() ?? ''};
+        _photoBusy = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Profile photo updated.', 'প্রোফাইল ছবি পরিবর্তন হয়েছে।'))),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _photoBusy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _photoBusy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(tr('Could not upload the photo. Try again.', 'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।')),
+        ),
+      );
+    }
   }
 
   Future<void> _editProfile() async {
@@ -2234,14 +2277,38 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                CircleAvatar(
-                  radius: 34,
-                  backgroundColor: const Color(0xFFF5EBDD),
-                  foregroundImage:
-                      avatar.isNotEmpty ? NetworkImage(avatar) : null,
-                  child: avatar.isEmpty
-                      ? const Icon(Icons.person, color: AppTheme.navy, size: 38)
-                      : null,
+                InkWell(
+                  onTap: _photoBusy ? null : _changeProfilePhoto,
+                  customBorder: const CircleBorder(),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      CircleAvatar(
+                        radius: 34,
+                        backgroundColor: const Color(0xFFF5EBDD),
+                        foregroundImage:
+                            avatar.isNotEmpty ? NetworkImage(avatar) : null,
+                        child: avatar.isEmpty
+                            ? const Icon(Icons.person, color: AppTheme.navy, size: 38)
+                            : null,
+                      ),
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: CircleAvatar(
+                          radius: 12,
+                          backgroundColor: AppTheme.gold,
+                          child: _photoBusy
+                              ? const SizedBox(
+                                  width: 13,
+                                  height: 13,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.camera_alt, size: 13, color: AppTheme.navy),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
