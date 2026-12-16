@@ -221,7 +221,7 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
       // Keep the installed version visible even when GitHub is unavailable.
       if (mounted) {
         setState(() {
-          if (current != null) _currentVersion = current!;
+          if (current != null) _currentVersion = current;
           _checking = false;
         });
       }
