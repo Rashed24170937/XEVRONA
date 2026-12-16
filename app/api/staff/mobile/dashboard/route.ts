@@ -11,6 +11,8 @@ export async function GET() {
     return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
   }
 
+  const canReadOrders = staff.role === 'SUPER_ADMIN' || staff.canReadOrders || staff.canManageOrders;
+
   try {
     const stats = await getStats();
     const payload: Record<string, unknown> = {
@@ -29,23 +31,27 @@ export async function GET() {
         canArchiveProducts: staff.role === 'SUPER_ADMIN' || staff.canArchiveProducts,
         canDeleteProducts: staff.role === 'SUPER_ADMIN' || staff.canDeleteProducts,
         canManageInventory: staff.role === 'SUPER_ADMIN' || staff.canManageInventory,
+        canReadOrders,
+        canManageOrders: staff.role === 'SUPER_ADMIN' || staff.canManageOrders,
       },
       stats: {
-        todaySales: stats.todaySales,
-        todayCount: stats.todayCount,
-        monthSales: stats.monthSales,
-        monthCount: stats.monthCount,
-        pending: stats.pending,
+        ...(canReadOrders ? {
+          todaySales: stats.todaySales,
+          todayCount: stats.todayCount,
+          monthSales: stats.monthSales,
+          monthCount: stats.monthCount,
+          pending: stats.pending,
+          recentOrders: stats.recent.map((order) => ({
+            id: order.id,
+            number: order.number,
+            name: order.name,
+            total: order.total,
+            status: order.status,
+            createdAt: order.createdAt,
+          })),
+        } : {}),
         activeProducts: stats.activeProducts,
         lowStock: stats.lowStock.map(({ id, name, stock }) => ({ id, name, stock })),
-        recentOrders: stats.recent.map((order) => ({
-          id: order.id,
-          number: order.number,
-          name: order.name,
-          total: order.total,
-          status: order.status,
-          createdAt: order.createdAt,
-        })),
       },
     };
 
