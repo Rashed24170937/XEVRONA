@@ -120,7 +120,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _divider() => const Divider(height: 1, indent: 16, endIndent: 16);
 
-
   Future<void> _loadProfilePhoto() async {
     try {
       final profile = await widget.apiClient.get('/api/customer/profile');
@@ -164,7 +163,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
       setState(() => _profileImage = result['image']?.toString());
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(tr('Profile photo updated.', 'প্রোফাইল ছবি পরিবর্তন হয়েছে।')),
+        content:
+            Text(tr('Profile photo updated.', 'প্রোফাইল ছবি পরিবর্তন হয়েছে।')),
       ));
     } on ApiException catch (error) {
       if (mounted) {
@@ -1472,14 +1472,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.fromLTRB(14, 16, 14, 28),
           children: [
             _group([
-
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: AppTheme.cream,
-                  backgroundImage: _profileImage == null ||
-                          _profileImage!.isEmpty
-                      ? null
-                      : NetworkImage(_profileImage!),
+                  backgroundImage:
+                      _profileImage == null || _profileImage!.isEmpty
+                          ? null
+                          : NetworkImage(_profileImage!),
                   child: _profileImage == null || _profileImage!.isEmpty
                       ? const Icon(Icons.person_outline, color: AppTheme.navy)
                       : null,
