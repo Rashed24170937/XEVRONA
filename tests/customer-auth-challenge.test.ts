@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { SignJWT } from 'jose';
 import {
   createCustomerChallenge,
+  createCustomerSessionToken,
   getCustomerChallengeId,
+  getCustomerSessionId,
 } from '../lib/customer-auth';
 
 const secretValue = 'xevrona-ci-auth-secret-with-more-than-32-characters';
@@ -40,4 +42,29 @@ test('customer 2FA challenge rejects expired tokens and missing values', async (
     .sign(signingKey);
   assert.equal(await getCustomerChallengeId(expired), null);
   assert.equal(await getCustomerChallengeId(undefined), null);
+});
+
+test('customer session token is signed and bound to the customer ID', async () => {
+  const token = await createCustomerSessionToken('customer-456');
+  assert.equal(await getCustomerSessionId(token), 'customer-456');
+});
+
+test('customer session rejects tampered signatures and 2FA challenge tokens', async () => {
+  const session = await createCustomerSessionToken('customer-456');
+  const tampered = session.slice(0, -1) + (session.endsWith('a') ? 'b' : 'a');
+  assert.equal(await getCustomerSessionId(tampered), null);
+
+  const challenge = await createCustomerChallenge('customer-456');
+  assert.equal(await getCustomerSessionId(challenge), null);
+});
+
+test('customer session rejects expired tokens and missing values', async () => {
+  const expired = await new SignJWT({ typ: 'customer' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject('customer-456')
+    .setIssuedAt()
+    .setExpirationTime('0s')
+    .sign(signingKey);
+  assert.equal(await getCustomerSessionId(expired), null);
+  assert.equal(await getCustomerSessionId(undefined), null);
 });
