@@ -4,6 +4,13 @@ on:
   push:
     tags:
       - "mobile-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App version to release (must match mobile/pubspec.yaml)"
+        required: true
+        default: "1.0.3"
+        type: string
 
 permissions:
   contents: write
@@ -54,7 +61,7 @@ jobs:
 
       - name: Verify release tag matches app version
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.version != '' && format('mobile-v{0}', inputs.version) || github.ref_name }}
         run: |
           APP_VERSION="$(sed -n 's/^version: \([^+]*\)+.*/\1/p' pubspec.yaml)"
           TAG_VERSION="${RELEASE_TAG#mobile-v}"
@@ -112,7 +119,9 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: XEVRONA Android ${{ github.ref_name }}
+          name: XEVRONA Android ${{ inputs.version != '' && format('mobile-v{0}', inputs.version) || github.ref_name }}
+          tag_name: ${{ inputs.version != '' && format('mobile-v{0}', inputs.version) || github.ref_name }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           body: |
             [minimum-supported-version: 1.0.2]
