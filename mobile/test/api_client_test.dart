@@ -293,4 +293,30 @@ void main() {
     verify(() => storage.delete(key: 'xevrona_customer_cookies')).called(1);
     api.close();
   });
+
+  test('staff logout clears only the staff cookie when offline', () async {
+    when(() => storage.read(key: 'xevrona_customer_cookies')).thenAnswer(
+      (_) async => 'xv_customer=customer-session; xv_staff=staff-session',
+    );
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/auth/logout');
+      expect(request.followRedirects, isFalse);
+      throw http.ClientException('offline');
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    await expectLater(
+      api.logoutStaff(portal: 'admin'),
+      throwsA(isA<http.ClientException>()),
+    );
+
+    verify(
+      () => storage.write(
+        key: 'xevrona_customer_cookies',
+        value: 'xv_customer=customer-session',
+      ),
+    ).called(1);
+    api.close();
+  });
 }
