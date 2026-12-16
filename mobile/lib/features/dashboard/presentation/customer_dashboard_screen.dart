@@ -1339,17 +1339,18 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         }
       }
     } finally {
-      if (!mounted) return;
-      setState(() {
-        _profile = null;
-        _orders = [];
-        _isGuest = true;
-        _loadingProfile = false;
-        _profileError = null;
-        _tab = 0;
-        _busy = false;
-      });
-      _message(tr('You have been signed out.', 'আপনি সফলভাবে লগআউট করেছেন।'));
+      if (mounted) {
+        setState(() {
+          _profile = null;
+          _orders = [];
+          _isGuest = true;
+          _loadingProfile = false;
+          _profileError = null;
+          _tab = 0;
+          _busy = false;
+        });
+        _message(tr('You have been signed out.', 'আপনি সফলভাবে লগআউট করেছেন।'));
+      }
     }
   }
 
