@@ -1001,7 +1001,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                           setDialogState(() {
                             selectedAddressId = id;
                             selectedAddress = chosen;
-                            area = _deliveryAreaForDistrict(chosen?['district']);
+                            area = _deliveryAreaForDistrict(
+                              chosen?['district'],
+                            );
                             if (chosen != null) {
                               name.text = chosen['recipient']?.toString() ?? '';
                               phone.text = chosen['phone']?.toString() ?? '';
@@ -1043,7 +1045,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                               selectedAddress = defaultAddress;
                               selectedAddressId =
                                   defaultAddress?['id']?.toString();
-                              area = _deliveryAreaForDistrict(defaultAddress?['district']);
+                              area = _deliveryAreaForDistrict(
+                                defaultAddress?['district'],
+                              );
                               if (defaultAddress != null) {
                                 name.text =
                                     defaultAddress['recipient']?.toString() ??
