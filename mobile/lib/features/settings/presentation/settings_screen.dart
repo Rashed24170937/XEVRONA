@@ -141,7 +141,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             FilledButton(
               onPressed: () {
                 final value = phoneController.text.trim();
-                if (value.isEmpty || RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(value)) {
+                if (value.isEmpty ||
+                    RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(value)) {
                   Navigator.pop(dialogContext, value);
                 }
               },
@@ -158,16 +159,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
       setState(() => _phone = targetPhone);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Phone number saved. It is not verified.', 'ফোন নম্বর সংরক্ষিত হয়েছে। এটি যাচাইকৃত নয়।'))),
+        SnackBar(
+            content: Text(tr('Phone number saved. It is not verified.',
+                'ফোন নম্বর সংরক্ষিত হয়েছে। এটি যাচাইকৃত নয়।'))),
       );
     } on ApiException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Could not save the phone number. Please try again.', 'ফোন নম্বর সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'))),
+          SnackBar(
+              content: Text(tr(
+                  'Could not save the phone number. Please try again.',
+                  'ফোন নম্বর সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'))),
         );
       }
     } finally {
