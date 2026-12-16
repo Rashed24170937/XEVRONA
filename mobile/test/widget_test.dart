@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xevrona_mobile/app.dart';
@@ -46,11 +48,13 @@ void main() {
     await tester.pumpWidget(const XevronaApp());
     await tester.pump();
     final context = tester.element(find.text('Overview').first);
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const LegalInformationScreen(
-          kind: LegalInformationKind.terms,
-          isBangla: false,
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const LegalInformationScreen(
+            kind: LegalInformationKind.terms,
+            isBangla: false,
+          ),
         ),
       ),
     );
@@ -65,11 +69,13 @@ void main() {
     await tester.pumpWidget(const XevronaApp());
     await tester.pump();
     final context = tester.element(find.text('Overview').first);
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const LegalInformationScreen(
-          kind: LegalInformationKind.privacy,
-          isBangla: false,
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const LegalInformationScreen(
+            kind: LegalInformationKind.privacy,
+            isBangla: false,
+          ),
         ),
       ),
     );
@@ -84,11 +90,13 @@ void main() {
     await tester.pumpWidget(const XevronaApp());
     await tester.pump();
     final context = tester.element(find.text('Overview').first);
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const LegalInformationScreen(
-          kind: LegalInformationKind.licenses,
-          isBangla: false,
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const LegalInformationScreen(
+            kind: LegalInformationKind.licenses,
+            isBangla: false,
+          ),
         ),
       ),
     );
