@@ -8,6 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import 'app_update_screen.dart';
@@ -98,7 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final linkToken = response['linkToken']?.toString();
       if (linkToken == null || linkToken.isEmpty) throw const ApiException('Could not start account linking.');
       await _storage.write(key: _oauthStateKey, value: state);
-      final uri = Uri.parse('https://xevrona.shop/api/customer/oauth/start/$provider').replace(queryParameters: {
+      final uri = Uri.parse(AppConfig.apiBaseUrl).resolve('/api/customer/oauth/start/$provider').replace(queryParameters: {
         'mobile': '1', 'app_state': state, 'code_challenge': challenge, 'link_token': linkToken,
       });
       final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);

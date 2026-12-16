@@ -63,5 +63,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
     res.cookies.set(`xv_oauth_pkce_${provider}`, codeChallenge, cookieOptions);
   }
   if (linkToken) res.cookies.set(`xv_oauth_link_${provider}`, linkToken, cookieOptions);
+  else res.cookies.delete(`xv_oauth_link_${provider}`);
   return res;
 }

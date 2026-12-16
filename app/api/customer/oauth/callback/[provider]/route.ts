@@ -59,7 +59,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
       const response = NextResponse.redirect(
         `xevrona://oauth/callback?error=${encodeURIComponent(reason)}&state=${encodeURIComponent(appState)}`,
       );
-      for (const name of ['xv_oauth_google', 'xv_oauth_facebook', 'xv_oauth_mobile_google', 'xv_oauth_mobile_facebook', 'xv_oauth_app_state_google', 'xv_oauth_app_state_facebook', 'xv_oauth_pkce_google', 'xv_oauth_pkce_facebook']) {
+      for (const name of ['xv_oauth_google', 'xv_oauth_facebook', 'xv_oauth_mobile_google', 'xv_oauth_mobile_facebook', 'xv_oauth_app_state_google', 'xv_oauth_app_state_facebook', 'xv_oauth_pkce_google', 'xv_oauth_pkce_facebook', 'xv_oauth_link_google', 'xv_oauth_link_facebook']) {
         response.cookies.delete(name);
       }
       return response;
