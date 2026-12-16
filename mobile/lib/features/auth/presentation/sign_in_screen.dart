@@ -24,6 +24,9 @@ class _SignInScreenState extends State<SignInScreen> {
   final _codeController = TextEditingController();
   bool _codeSent = false;
   bool _passwordMode = true;
+  bool _registerMode = false;
+  bool _forgotMode = false;
+  final _confirmPasswordController = TextEditingController();
   bool _secondFactor = false;
   bool _loading = false;
   bool _signedIn = false;
@@ -106,6 +109,7 @@ class _SignInScreenState extends State<SignInScreen> {
     _emailController.dispose();
     _nameController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     _codeController.dispose();
     _oauthSubscription?.cancel();
     super.dispose();
@@ -118,7 +122,20 @@ class _SignInScreenState extends State<SignInScreen> {
       _error = null;
     });
     try {
-      if (isSecondFactor) {
+      if (_registerMode) {
+        final password = _passwordController.text;
+        if (_nameController.text.trim().isEmpty ||
+            _emailController.text.trim().isEmpty ||
+            password.length < 6 || password.length > 15 ||
+            password != _confirmPasswordController.text) {
+          throw const ApiException('Enter your name and valid email. Passwords must match and be 6–15 characters.');
+        }
+        await widget.repository.requestRegistrationCode(
+          name: _nameController.text,
+          email: _emailController.text,
+          password: password,
+        );
+      } else if (isSecondFactor) {
         // The OTP verification API has already sent the second-factor code.
         // Requesting a normal sign-in OTP here would invalidate that code.
       } else if (_passwordMode) {
@@ -153,11 +170,18 @@ class _SignInScreenState extends State<SignInScreen> {
       _error = null;
     });
     try {
-      final result = await widget.repository.verifyEmailCode(
-        email: _emailController.text,
-        code: _codeController.text,
-        name: _nameController.text,
-      );
+      final result = _registerMode
+          ? await widget.repository.completeRegistration(
+              name: _nameController.text,
+              email: _emailController.text,
+              password: _passwordController.text,
+              code: _codeController.text,
+            )
+          : await widget.repository.verifyEmailCode(
+              email: _emailController.text,
+              code: _codeController.text,
+              name: _nameController.text,
+            );
       if (!mounted) return;
       if (result['secondFactorRequired'] == true) {
         // The server sent the second code as part of this response.
@@ -277,12 +301,12 @@ class _SignInScreenState extends State<SignInScreen> {
             ),
             const SizedBox(height: 24),
             if (!_codeSent) ...[
-              if (!_passwordMode)
+              if (!_passwordMode || _registerMode)
                 TextField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                    labelText: tr('Name (optional)', 'নাম (ঐচ্ছিক)'),
+                    labelText: tr('Full name', 'পূর্ণ নাম'),
                     border: const OutlineInputBorder(),
                   ),
                 ),
@@ -296,21 +320,35 @@ class _SignInScreenState extends State<SignInScreen> {
                   border: const OutlineInputBorder(),
                 ),
               ),
-              if (_passwordMode) ...[
+              if (_passwordMode || _registerMode) ...[
                 const SizedBox(height: 14),
                 TextField(
                   controller: _passwordController,
                   obscureText: true,
                   autofillHints: const [AutofillHints.password],
                   decoration: InputDecoration(
-                    labelText: tr('Password', 'পাসওয়ার্ড'),
+                    labelText: tr('Password (6–15 characters)', 'পাসওয়ার্ড (৬–১৫ অক্ষর)'),
                     border: const OutlineInputBorder(),
                   ),
                 ),
+                if (_registerMode) ...[
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _confirmPasswordController,
+                    obscureText: true,
+                    autofillHints: const [AutofillHints.newPassword],
+                    decoration: InputDecoration(
+                      labelText: tr('Retype password', 'পাসওয়ার্ড আবার লিখুন'),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Text(
                   tr(
-                    'A one-time email code will be required after your password.',
+                    _registerMode
+                        ? 'Verify your email to finish creating your account.'
+                        : 'A one-time email code will be required after your password.',
                     'পাসওয়ার্ডের পর ইমেইলে পাঠানো OTP যাচাই করতে হবে।',
                   ),
                   style: Theme.of(context).textTheme.bodySmall,
@@ -351,7 +389,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   : Text(
                       _codeSent
                           ? tr('Verify code', 'কোড যাচাই করুন')
-                          : tr('Send code', 'কোড পাঠান'),
+                          : tr(_registerMode ? 'Create account and send code' : 'Send code', _registerMode ? 'অ্যাকাউন্ট তৈরি ও কোড পাঠান' : 'কোড পাঠান'),
                     ),
             ),
             if (!_codeSent) ...[
@@ -359,19 +397,24 @@ class _SignInScreenState extends State<SignInScreen> {
                 onPressed: _loading
                     ? null
                     : () => setState(() {
-                          _passwordMode = !_passwordMode;
+                          _registerMode = !_registerMode;
+                          _passwordMode = !_registerMode;
                           _passwordController.clear();
+                          _confirmPasswordController.clear();
                           _nameController.clear();
                           _error = null;
                         }),
                 child: Text(
-                  _passwordMode
-                      ? tr(
-                          'Create account / use email code',
-                          'অ্যাকাউন্ট তৈরি / ইমেইল OTP ব্যবহার',
-                        )
-                      : tr('Sign in with password', 'পাসওয়ার্ড দিয়ে লগইন'),
+                  _registerMode
+                      ? tr('Back to sign in', 'লগইনে ফিরে যান')
+                      : tr('Create account', 'নতুন অ্যাকাউন্ট তৈরি করুন'),
                 ),
+              ),
+            ],
+            if (!_codeSent && !_registerMode && _passwordMode) ...[
+              TextButton(
+                onPressed: _loading ? null : _openForgotPassword,
+                child: Text(tr('Forgot password?', 'পাসওয়ার্ড ভুলে গেছেন?')),
               ),
             ],
             if (_codeSent && !_secondFactor) ...[
