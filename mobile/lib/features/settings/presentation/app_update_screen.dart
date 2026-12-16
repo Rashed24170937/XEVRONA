@@ -162,7 +162,16 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
       if (!mounted) return;
       setState(() {
         _latestVersion = latest;
-        _releaseNotes = (release?['body'] ?? '').toString().trim();
+        _releaseNotes = (release?['body'] ?? '')
+            .toString()
+            .replaceAll(
+              RegExp(
+                r'\[minimum-supported-version:\s*\d+\.\d+\.\d+\]',
+                caseSensitive: false,
+              ),
+              '',
+            )
+            .trim();
         _downloadUrl = apk;
         _checking = false;
       });
