@@ -50,6 +50,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _loading = true;
   bool _twoFactorEnabled = false;
   late String _email;
+  late String _phone;
 
   bool get _bn => widget.locale.languageCode == 'bn';
   String tr(String en, String bn) => _bn ? bn : en;
@@ -59,6 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _twoFactorEnabled = widget.twoFactorEnabled;
     _email = widget.email;
+    _phone = widget.phone;
     _loadPreferences();
   }
 
@@ -112,28 +114,167 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _divider() => const Divider(height: 1, indent: 16, endIndent: 16);
 
-  void _openLinkedPhone() {
-    _push(tr('Linked Phone', 'সংযুক্ত ফোন'), [
-      ListTile(
-        leading: const Icon(Icons.phone_android, color: AppTheme.navy),
-        title: Text(tr('Current phone number', 'বর্তমান ফোন নম্বর')),
-        subtitle: Text(
-          widget.phone.isEmpty
-              ? tr(
-                  'No phone number is linked to this profile.',
-                  'এই প্রোফাইলে কোনো ফোন নম্বর যুক্ত নেই।',
-                )
-              : widget.phone,
+  Future<void> _openLinkedPhone() async {
+    final phoneController = TextEditingController();
+    final codeController = TextEditingController();
+    try {
+      final targetPhone = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr('Change linked phone', 'সংযুক্ত ফোন পরিবর্তন')),
+          content: TextField(
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+            decoration: InputDecoration(
+              labelText: tr('New phone number', 'নতুন ফোন নম্বর'),
+              hintText: '+8801XXXXXXXXX',
+              helperText: tr(
+                'Use international format, including country code.',
+                'দেশের কোডসহ আন্তর্জাতিক ফরম্যাটে লিখুন।',
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(tr('Cancel', 'বাতিল')),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = phoneController.text.trim();
+                if (RegExp(r'^\\+[1-9]\\d{7,14}$').hasMatch(value)) {
+                  Navigator.pop(dialogContext, value);
+                }
+              },
+              child: Text(tr('Send SMS code', 'SMS কোড পাঠান')),
+            ),
+          ],
         ),
-      ),
-      const SizedBox(height: 8),
-      Text(
-        tr(
-          'Changing a linked number must be completed through a verified OTP process. This option will be enabled when that secure flow is connected.',
-          'ফোন নম্বর পরিবর্তন করতে OTP যাচাই সম্পন্ন করতে হবে। নিরাপদ যাচাই ব্যবস্থা যুক্ত হলে এই সুবিধা চালু হবে।',
-        ),
-      ),
-    ]);
+      );
+      if (targetPhone == null || !mounted) return;
+
+      await widget.apiClient.post(
+        '/api/customer/phone-change/request',
+        body: {'phone': targetPhone},
+      );
+      if (!mounted) return;
+
+      final messenger = ScaffoldMessenger.of(context);
+      final verified = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          var saving = false;
+          String? error;
+          return StatefulBuilder(
+            builder: (context, setDialogState) => AlertDialog(
+              title: Text(tr('Verify new phone', 'নতুন ফোন যাচাই')),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tr(
+                    'Enter the SMS verification code sent to:',
+                    'এই নম্বরে পাঠানো SMS যাচাইকরণ কোড লিখুন:',
+                  )),
+                  const SizedBox(height: 6),
+                  Text(targetPhone, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: codeController,
+                    keyboardType: TextInputType.number,
+                    maxLength: 10,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    decoration: InputDecoration(
+                      labelText: tr('Verification code', 'যাচাইকরণ কোড'),
+                      counterText: '',
+                    ),
+                  ),
+                  if (error != null) ...[
+                    const SizedBox(height: 8),
+                    Text(error!, style: const TextStyle(color: AppTheme.sale)),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
+                  child: Text(tr('Cancel', 'বাতিল')),
+                ),
+                FilledButton(
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final code = codeController.text.trim();
+                          if (!RegExp(r'^\\d{4,10}$').hasMatch(code)) {
+                            setDialogState(() => error = tr(
+                              'Enter the verification code.',
+                              'যাচাইকরণ কোড লিখুন।',
+                            ));
+                            return;
+                          }
+                          setDialogState(() {
+                            saving = true;
+                            error = null;
+                          });
+                          try {
+                            await widget.apiClient.post(
+                              '/api/customer/phone-change/verify',
+                              body: {'phone': targetPhone, 'code': code},
+                            );
+                            if (dialogContext.mounted) {
+                              Navigator.pop(dialogContext, true);
+                            }
+                          } on ApiException catch (e) {
+                            if (dialogContext.mounted) {
+                              setDialogState(() {
+                                error = e.message;
+                                saving = false;
+                              });
+                            }
+                          } catch (_) {
+                            if (dialogContext.mounted) {
+                              setDialogState(() {
+                                error = tr(
+                                  'Could not verify the code. Try again.',
+                                  'কোড যাচাই করা যায়নি। আবার চেষ্টা করুন।',
+                                );
+                                saving = false;
+                              });
+                            }
+                          }
+                        },
+                  child: Text(tr('Verify and update', 'যাচাই করে পরিবর্তন করুন')),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+
+      if (verified == true && mounted) {
+        setState(() => _phone = targetPhone);
+        messenger.showSnackBar(SnackBar(
+          content: Text(tr('Phone number updated.', 'ফোন নম্বর পরিবর্তন হয়েছে।')),
+        ));
+      }
+    } on ApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(tr(
+            'Could not start phone verification. Please try again.',
+            'ফোন যাচাই শুরু করা যায়নি। আবার চেষ্টা করুন।',
+          )),
+        ));
+      }
+    } finally {
+      phoneController.dispose();
+      codeController.dispose();
+    }
   }
 
   Future<void> _openChangeEmail() async {
@@ -1255,9 +1396,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 tr('Linked Phone', 'সংযুক্ত ফোন'),
                 Icons.phone_android,
                 _openLinkedPhone,
-                subtitle: widget.phone.isEmpty
+                subtitle: _phone.isEmpty
                     ? tr('View linked number', 'সংযুক্ত নম্বর দেখুন')
-                    : widget.phone,
+                    : _phone,
               ),
               _divider(),
               _tile(
