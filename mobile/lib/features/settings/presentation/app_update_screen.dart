@@ -144,9 +144,8 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
         throw const FormatException('Invalid mobile release tag');
       }
 
-      final assets = release['assets'] is List
-          ? release['assets'] as List
-          : const [];
+      final assets =
+          release['assets'] is List ? release['assets'] as List : const [];
       String? apk;
       for (final item in assets.whereType<Map>()) {
         final name = (item['name'] ?? '').toString().toLowerCase();
