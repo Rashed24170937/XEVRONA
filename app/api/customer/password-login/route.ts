@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { customerCodeHash, normalizeEmail } from '@/lib/customer-auth';
+import { createCustomerChallenge, customerCodeHash, normalizeEmail } from '@/lib/customer-auth';
 import { verifyPassword } from '@/lib/password';
 import { mailLayout, sendMail } from '@/lib/mail';
 
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
 
   const response = NextResponse.json({ ok: true, email });
   // The email OTP is the required second factor for this password sign-in.
-  response.cookies.set('xv_customer_2fa', customer.id, {
+  response.cookies.set('xv_customer_2fa', await createCustomerChallenge(customer.id), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
