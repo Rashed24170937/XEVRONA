@@ -384,7 +384,7 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
                 label: Text(
                   _opening
                       ? tr('Opening download…', 'ডাউনলোড খুলছে…')
-                      : tr('Download update', 'আপডেট ডাউনলোড করুন'),
+                      : tr('Update Now', 'এখনই আপডেট করুন'),
                 ),
               ),
             if (_hasUpdate &&
