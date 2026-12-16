@@ -7,11 +7,13 @@ class StaffOrdersScreen extends StatefulWidget {
   const StaffOrdersScreen({
     required this.apiClient,
     required this.locale,
+    required this.canManageOrders,
     super.key,
   });
 
   final ApiClient apiClient;
   final Locale locale;
+  final bool canManageOrders;
 
   @override
   State<StaffOrdersScreen> createState() => _StaffOrdersScreenState();
@@ -158,14 +160,14 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
                     value: e.key,
                     child: Text(_bn ? statusLabel(e.key) : e.value),
                   )).toList(),
-                  onChanged: (v) => setDialogState(() => status = v ?? status),
+                  onChanged: widget.canManageOrders ? (v) => setDialogState(() => status = v ?? status) : null,
                 ),
                 const SizedBox(height: 10),
                 Text('${tr('Payment status', 'পেমেন্ট অবস্থা')}: ${order['paymentStatus'] ?? 'UNPAID'}'),
                 const SizedBox(height: 10),
-                TextField(controller: courier, decoration: InputDecoration(labelText: tr('Courier', 'কুরিয়ার'))),
-                TextField(controller: tracking, decoration: InputDecoration(labelText: tr('Tracking code', 'ট্র্যাকিং কোড'))),
-                TextField(controller: note, maxLines: 3, decoration: InputDecoration(labelText: tr('Internal admin note', 'অভ্যন্তরীণ অ্যাডমিন নোট'))),
+                TextField(controller: courier, readOnly: !widget.canManageOrders, decoration: InputDecoration(labelText: tr('Courier', 'কুরিয়ার'))),
+                TextField(controller: tracking, readOnly: !widget.canManageOrders, decoration: InputDecoration(labelText: tr('Tracking code', 'ট্র্যাকিং কোড'))),
+                TextField(controller: note, readOnly: !widget.canManageOrders, maxLines: 3, decoration: InputDecoration(labelText: tr('Internal admin note', 'অভ্যন্তরীণ অ্যাডমিন নোট'))),
                 if (status == 'DELIVERED' && order['paymentMethod'] == 'COD')
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -176,8 +178,8 @@ class _StaffOrdersScreenState extends State<StaffOrdersScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: _saving ? null : () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel', 'বাতিল'))),
-            FilledButton(
+            TextButton(onPressed: _saving ? null : () => Navigator.pop(dialogContext, false), child: Text(widget.canManageOrders ? tr('Cancel', 'বাতিল') : tr('Close', 'বন্ধ করুন'))),
+            if (widget.canManageOrders) FilledButton(
               onPressed: _saving ? null : () async {
                 setDialogState(() => _saving = true);
                 try {
