@@ -649,7 +649,9 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _photoBusy = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Profile photo updated.', 'প্রোফাইল ছবি পরিবর্তন হয়েছে।'))),
+        SnackBar(
+            content: Text(
+                tr('Profile photo updated.', 'প্রোফাইল ছবি পরিবর্তন হয়েছে।'))),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -662,7 +664,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       setState(() => _photoBusy = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr('Could not upload the photo. Try again.', 'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।')),
+          content: Text(tr('Could not upload the photo. Try again.',
+              'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।')),
         ),
       );
     }
@@ -2289,7 +2292,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                         foregroundImage:
                             avatar.isNotEmpty ? NetworkImage(avatar) : null,
                         child: avatar.isEmpty
-                            ? const Icon(Icons.person, color: AppTheme.navy, size: 38)
+                            ? const Icon(Icons.person,
+                                color: AppTheme.navy, size: 38)
                             : null,
                       ),
                       Positioned(
@@ -2302,9 +2306,11 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                               ? const SizedBox(
                                   width: 13,
                                   height: 13,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Icon(Icons.camera_alt, size: 13, color: AppTheme.navy),
+                              : const Icon(Icons.camera_alt,
+                                  size: 13, color: AppTheme.navy),
                         ),
                       ),
                     ],

@@ -201,9 +201,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: saving
-                      ? null
-                      : () => Navigator.pop(dialogContext, false),
+                  onPressed:
+                      saving ? null : () => Navigator.pop(dialogContext, false),
                   child: Text(tr('Cancel', 'বাতিল')),
                 ),
                 FilledButton(
@@ -249,7 +248,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             }
                           }
                         },
-                  child: Text(tr('Verify and update', 'যাচাই করে পরিবর্তন করুন')),
+                  child:
+                      Text(tr('Verify and update', 'যাচাই করে পরিবর্তন করুন')),
                 ),
               ],
             ),
@@ -260,7 +260,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (verified == true && mounted) {
         setState(() => _phone = targetPhone);
         messenger.showSnackBar(SnackBar(
-          content: Text(tr('Phone number updated.', 'ফোন নম্বর পরিবর্তন হয়েছে।')),
+          content:
+              Text(tr('Phone number updated.', 'ফোন নম্বর পরিবর্তন হয়েছে।')),
         ));
       }
     } on ApiException catch (e) {
