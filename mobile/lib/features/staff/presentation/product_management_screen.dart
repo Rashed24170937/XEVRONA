@@ -41,6 +41,18 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   }
 
   Future<void> _load({bool loadMore = false}) async {
+    if (!can('canReadProducts')) {
+      if (!mounted) return;
+      setState(() {
+        _products = [];
+        _categories = [];
+        _loading = false;
+        _loadingMore = false;
+        _hasMore = false;
+        _error = null;
+      });
+      return;
+    }
     if (loadMore) {
       if (_loadingMore || !_hasMore) return;
       setState(() => _loadingMore = true);
