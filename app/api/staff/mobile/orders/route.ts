@@ -34,6 +34,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
   }
 
+  if (staff.role !== 'SUPER_ADMIN' && !staff.canReadOrders && !staff.canManageOrders) {
+    return NextResponse.json({ error: 'You do not have permission to view orders.' }, { status: 403 });
+  }
+
   const url = new URL(request.url);
   const q = (url.searchParams.get('q') || '').trim().slice(0, 100);
   const status = url.searchParams.get('status') || '';
@@ -94,6 +98,10 @@ export async function PATCH(request: Request) {
   const staff = await getStaff();
   if (!staff) {
     return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
+  }
+
+  if (staff.role !== 'SUPER_ADMIN' && !staff.canManageOrders) {
+    return NextResponse.json({ error: 'You do not have permission to manage orders.' }, { status: 403 });
   }
 
   const parsed = updateSchema.safeParse(await request.json().catch(() => null));
