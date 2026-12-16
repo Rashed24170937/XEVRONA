@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "72559117764",
+    "project_id": "xevrona-7a396",
+    "storage_bucket": "xevrona-7a396.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:72559117764:android:8d5dc450bf0b8a1b519091",
+        "android_client_info": {
+          "package_name": "shop.xevrona.xevrona_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCf4qQG8FxGrsM3b8gA9ysPPTYafooAZE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
