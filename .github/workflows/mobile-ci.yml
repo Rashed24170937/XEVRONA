@@ -88,9 +88,7 @@ jobs:
       - name: Format Dart source
         run: dart format lib test
 
-      - name: Commit formatting and trigger read-only CI
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit formatting fixes when needed
         run: |
           if [[ -n "$(git -C .. status --porcelain -- mobile/lib mobile/test)" ]]; then
             git -C .. config user.name "github-actions[bot]"
@@ -99,7 +97,6 @@ jobs:
             git -C .. commit -m "style(mobile): apply Dart formatter"
             git -C .. push origin "HEAD:$GITHUB_REF_NAME"
           fi
-          gh workflow run mobile-ci.yml --ref "$GITHUB_REF_NAME"
 
   flutter-checks:
     runs-on: ubuntu-latest
