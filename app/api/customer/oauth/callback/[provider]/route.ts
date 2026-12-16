@@ -1,8 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { createCustomerSession, getCustomer, customerCodeHash } from '@/lib/customer-auth';
+import { createCustomerChallenge, createCustomerSession, getCustomer, customerCodeHash } from '@/lib/customer-auth';
 import { prisma } from '@/lib/prisma';
 import { mailLayout, sendMail } from '@/lib/mail';
+
+
+const sha256 = (value: string) => crypto.createHash('sha256').update(value).digest('hex');
+
+async function mobileTicketRedirect(input: {
+  customerId: string;
+  provider: string;
+  appState: string;
+  codeChallenge: string;
+  accountCreated: boolean;
+  secondFactorRequired?: boolean;
+}) {
+  const ticket = crypto.randomBytes(32).toString('base64url');
+  await prisma.mobileOAuthTicket.create({
+    data: {
+      ticketHash: sha256(ticket),
+      customerId: input.customerId,
+      provider: input.provider,
+      appStateHash: sha256(input.appState),
+      codeChallenge: input.codeChallenge,
+      accountCreated: input.accountCreated,
+      secondFactorRequired: input.secondFactorRequired ?? false,
+      expiresAt: new Date(Date.now() + 2 * 60 * 1000),
+    },
+  });
+  const res = NextResponse.redirect(
+    `xevrona://oauth/callback?ticket=${encodeURIComponent(ticket)}&state=${encodeURIComponent(input.appState)}`,
+  );
+  for (const name of ['xv_oauth_google', 'xv_oauth_facebook', 'xv_oauth_mobile_google', 'xv_oauth_mobile_facebook', 'xv_oauth_app_state_google', 'xv_oauth_app_state_facebook', 'xv_oauth_pkce_google', 'xv_oauth_pkce_facebook']) {
+    res.cookies.delete(name);
+  }
+  return res;
+}
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
@@ -16,6 +49,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   const state = req.nextUrl.searchParams.get('state');
   const code = req.nextUrl.searchParams.get('code');
   if (!expected || !state || state !== expected || !code) return fail('oauth-state');
+  const mobile = req.cookies.get(`xv_oauth_mobile_${provider}`)?.value === '1';
+  const appState = req.cookies.get(`xv_oauth_app_state_${provider}`)?.value || '';
+  const codeChallenge = req.cookies.get(`xv_oauth_pkce_${provider}`)?.value || '';
+  if (mobile && (!/^[A-Za-z0-9_-]{32,128}$/.test(appState) || !/^[A-Za-z0-9_-]{43}$/.test(codeChallenge))) return fail('oauth-state');
   const redirectUri = `${base}/api/customer/oauth/callback/${provider}`;
   try {
     let email = '', name = '', image: string | null = null, providerId = '';
@@ -75,10 +112,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
         console.error('OAuth 2FA email failed', e);
         return fail('verification-email-failed');
       }
+      if (mobile) {
+        return mobileTicketRedirect({ customerId: customer.id, provider, appState, codeChallenge, accountCreated, secondFactorRequired: true });
+      }
       const res = NextResponse.redirect(appUrl(`/login?step=second&email=${encodeURIComponent(email)}`));
       res.cookies.set('xv_customer_2fa', await createCustomerChallenge(customer.id), { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 300 });
       res.cookies.delete(`xv_oauth_${provider}`);
       return res;
+    }
+    if (mobile) {
+      return mobileTicketRedirect({ customerId: customer.id, provider, appState, codeChallenge, accountCreated });
     }
     await createCustomerSession(customer.id);
     await prisma.customerAccountLog.create({

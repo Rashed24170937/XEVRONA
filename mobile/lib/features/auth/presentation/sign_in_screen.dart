@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
+import '../data/mobile_oauth_service.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
@@ -24,6 +28,71 @@ class _SignInScreenState extends State<SignInScreen> {
   bool _loading = false;
   bool _signedIn = false;
   String? _error;
+  late final MobileOAuthService _oauthService;
+  StreamSubscription<Uri>? _oauthSubscription;
+  bool _handlingOAuthCallback = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _oauthService = MobileOAuthService(widget.repository);
+    _oauthSubscription = _oauthService.uriLinkStream.listen(_handleOAuthUri);
+    unawaited(_restoreOAuthCallback());
+  }
+
+  Future<void> _restoreOAuthCallback() async {
+    try {
+      final uri = await _oauthService.getInitialLink();
+      if (uri != null) await _handleOAuthUri(uri);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not resume sign-in. Please try again.');
+    }
+  }
+
+  Future<void> _handleOAuthUri(Uri uri) async {
+    if (_handlingOAuthCallback) return;
+    _handlingOAuthCallback = true;
+    try {
+      final result = await _oauthService.complete(uri);
+      if (result == null || !mounted) return;
+      if (result['secondFactorRequired'] == true) {
+        setState(() {
+          _emailController.text = result['email']?.toString() ?? _emailController.text;
+          _secondFactor = true;
+          _codeSent = true;
+          _codeController.clear();
+          _error = null;
+        });
+      } else {
+        setState(() {
+          _signedIn = true;
+          _error = null;
+        });
+      }
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not complete provider sign-in.');
+    } finally {
+      _handlingOAuthCallback = false;
+    }
+  }
+
+  Future<void> _startOAuth(String provider) async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await _oauthService.start(provider);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not open provider sign-in.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -31,6 +100,7 @@ class _SignInScreenState extends State<SignInScreen> {
     _nameController.dispose();
     _passwordController.dispose();
     _codeController.dispose();
+    _oauthSubscription?.cancel();
     super.dispose();
   }
 
@@ -157,6 +227,35 @@ class _SignInScreenState extends State<SignInScreen> {
                   ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
+            if (!_codeSent && !_secondFactor) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _loading ? null : () => _startOAuth('google'),
+                      icon: const Icon(Icons.g_mobiledata),
+                      label: Text(tr('Google', 'Google')),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _loading ? null : () => _startOAuth('facebook'),
+                      icon: const Icon(Icons.facebook),
+                      label: Text(tr('Facebook', 'Facebook')),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: Text(
+                  tr('or continue with email', 'অথবা ইমেইল দিয়ে চালিয়ে যান'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Text(
               _secondFactor
                   ? tr(
