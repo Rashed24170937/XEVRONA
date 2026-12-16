@@ -245,7 +245,9 @@ export async function DELETE(request: Request) {
   const url = new URL(request.url);
   const id = url.searchParams.get('id') || '';
   if (!id) return badRequest('Product not found.');
-  if (!allowed(staff, 'canDeleteProducts') && !allowed(staff, 'canArchiveProducts')) return denied();
+  // DELETE is a destructive endpoint; archive-only staff must use the explicit
+  // visibility action instead of probing product IDs through this route.
+  if (!allowed(staff, 'canDeleteProducts')) return denied();
 
   const product = await prisma.product.findUnique({
     where: { id },
