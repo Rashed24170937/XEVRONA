@@ -26,6 +26,8 @@ export async function GET() {
       canArchiveProducts: staff.role === 'SUPER_ADMIN' || staff.canArchiveProducts,
       canDeleteProducts: staff.role === 'SUPER_ADMIN' || staff.canDeleteProducts,
       canManageInventory: staff.role === 'SUPER_ADMIN' || staff.canManageInventory,
+      canReadOrders: staff.role === 'SUPER_ADMIN' || staff.canReadOrders || staff.canManageOrders,
+      canManageOrders: staff.role === 'SUPER_ADMIN' || staff.canManageOrders,
     },
   }, {
     headers: { 'Cache-Control': 'private, no-store, max-age=0' },
