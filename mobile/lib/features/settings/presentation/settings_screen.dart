@@ -1350,7 +1350,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
 }
-).hasMatch(value)) {
                   Navigator.pop(dialogContext, value);
                 }
               },
