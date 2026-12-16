@@ -142,7 +142,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             FilledButton(
               onPressed: () {
                 final value = phoneController.text.trim();
-                if (RegExp(r'^\+[1-9]\d{7,14}.hasMatch(value)) {
+                if (RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(value)) {
                   Navigator.pop(dialogContext, value);
                 }
               },
@@ -206,7 +206,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ? null
                       : () async {
                           final code = codeController.text.trim();
-                          if (!RegExp(r'^\d{4,10}.hasMatch(code)) {
+                          if (!RegExp(r'^\d{4,10}$').hasMatch(code)) {
                             setDialogState(() => error = tr(
                               'Enter the verification code.',
                               'যাচাইকরণ কোড লিখুন।',
