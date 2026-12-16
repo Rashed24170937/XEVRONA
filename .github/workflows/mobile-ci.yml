@@ -59,6 +59,43 @@ permissions:
   contents: read
 
 jobs:
+
+  format-mobile:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/mobile-app-foundation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout trusted mobile branch
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Format Dart source
+        run: dart format lib test
+
+      - name: Commit formatting and trigger read-only CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -n "$(git -C .. status --porcelain -- mobile/lib mobile/test)" ]]; then
+            git -C .. config user.name "github-actions[bot]"
+            git -C .. config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C .. add mobile/lib mobile/test
+            git -C .. commit -m "style(mobile): apply Dart formatter"
+            git -C .. push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+          gh workflow run mobile-ci.yml --ref "$GITHUB_REF_NAME"
+
   flutter-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 25
