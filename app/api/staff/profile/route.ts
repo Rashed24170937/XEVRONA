@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getStaff } from '@/lib/auth';
+import { canManageStaffOrders, canReadStaffOrders, hasMobileStaffPermission } from '@/lib/mobile-staff-permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,15 +20,15 @@ export async function GET() {
       active: staff.active,
     },
     permissions: {
-      canReadProducts: staff.role === 'SUPER_ADMIN' || staff.canReadProducts,
-      canCreateProducts: staff.role === 'SUPER_ADMIN' || staff.canCreateProducts,
-      canEditProducts: staff.role === 'SUPER_ADMIN' || staff.canEditProducts,
-      canPublishProducts: staff.role === 'SUPER_ADMIN' || staff.canPublishProducts,
-      canArchiveProducts: staff.role === 'SUPER_ADMIN' || staff.canArchiveProducts,
-      canDeleteProducts: staff.role === 'SUPER_ADMIN' || staff.canDeleteProducts,
-      canManageInventory: staff.role === 'SUPER_ADMIN' || staff.canManageInventory,
-      canReadOrders: staff.role === 'SUPER_ADMIN' || staff.canReadOrders || staff.canManageOrders,
-      canManageOrders: staff.role === 'SUPER_ADMIN' || staff.canManageOrders,
+      canReadProducts: hasMobileStaffPermission(staff, 'canReadProducts'),
+      canCreateProducts: hasMobileStaffPermission(staff, 'canCreateProducts'),
+      canEditProducts: hasMobileStaffPermission(staff, 'canEditProducts'),
+      canPublishProducts: hasMobileStaffPermission(staff, 'canPublishProducts'),
+      canArchiveProducts: hasMobileStaffPermission(staff, 'canArchiveProducts'),
+      canDeleteProducts: hasMobileStaffPermission(staff, 'canDeleteProducts'),
+      canManageInventory: hasMobileStaffPermission(staff, 'canManageInventory'),
+      canReadOrders: canReadStaffOrders(staff),
+      canManageOrders: canManageStaffOrders(staff),
     },
   }, {
     headers: { 'Cache-Control': 'private, no-store, max-age=0' },
