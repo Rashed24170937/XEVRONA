@@ -55,11 +55,13 @@ class FirebasePushService {
         ),
       );
       await _localNotifications.initialize(initializationSettings);
-      final androidPlugin = _localNotifications.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final androidPlugin =
+          _localNotifications.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
       await androidPlugin?.createNotificationChannel(_orderChannel);
       FirebaseMessaging.onMessage.listen(_showForegroundNotification);
-      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions(
         alert: false,
         badge: true,
         sound: false,

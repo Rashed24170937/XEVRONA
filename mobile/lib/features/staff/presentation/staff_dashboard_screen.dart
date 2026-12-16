@@ -45,7 +45,8 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
   }
 
   Future<void> _restorePushPreference() async {
-    final enabled = await FirebasePushService.instance.staffNotificationsEnabled();
+    final enabled =
+        await FirebasePushService.instance.staffNotificationsEnabled();
     if (mounted) setState(() => _pushEnabled = enabled);
   }
 
@@ -57,12 +58,14 @@ class _StaffDashboardScreenState extends State<StaffDashboardScreen> {
         await FirebasePushService.instance.disableStaff(widget.apiClient);
         if (mounted) setState(() => _pushEnabled = false);
       } else {
-        final enabled = await FirebasePushService.instance.enableStaff(widget.apiClient);
+        final enabled =
+            await FirebasePushService.instance.enableStaff(widget.apiClient);
         if (mounted && enabled) {
           setState(() => _pushEnabled = true);
         } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(tr(
+            SnackBar(
+                content: Text(tr(
               'Firebase is not configured or notification permission was denied.',
               'Firebase কনফিগার করা নেই অথবা নোটিফিকেশনের অনুমতি দেওয়া হয়নি।',
             ))),
