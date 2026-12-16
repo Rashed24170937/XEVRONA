@@ -113,7 +113,6 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
 
-
   Future<void> _pickProductImages(
     TextEditingController controller,
     StateSetter setDialogState,
@@ -127,7 +126,8 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         .toList();
     final remaining = 8 - current.length;
     if (remaining <= 0) {
-      _message(tr('You can add up to 8 images.', 'সর্বোচ্চ ৮টি ছবি যোগ করতে পারবেন।'));
+      _message(tr(
+          'You can add up to 8 images.', 'সর্বোচ্চ ৮টি ছবি যোগ করতে পারবেন।'));
       return;
     }
 
@@ -167,7 +167,8 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         final url = result['url']?.toString() ?? '';
         if (url.isEmpty ||
             !(url.startsWith('https://') || url.startsWith('/'))) {
-          throw const ApiException('The image service returned an invalid URL.');
+          throw const ApiException(
+              'The image service returned an invalid URL.');
         }
         current.add(url);
         added++;

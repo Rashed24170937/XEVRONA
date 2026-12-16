@@ -300,7 +300,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Text(
                   _phoneMode
                       ? tr('Use email instead', 'ইমেইল দিয়ে লগইন করুন')
-                      : tr('Use phone number instead', 'ফোন নম্বর দিয়ে লগইন করুন'),
+                      : tr('Use phone number instead',
+                          'ফোন নম্বর দিয়ে লগইন করুন'),
                 ),
               ),
               if (!_phoneMode)
@@ -335,7 +336,8 @@ class _SignInScreenState extends State<SignInScreen> {
                           _error = null;
                         }),
                 child: Text(_phoneMode
-                    ? tr('Use another phone number', 'অন্য ফোন নম্বর ব্যবহার করুন')
+                    ? tr('Use another phone number',
+                        'অন্য ফোন নম্বর ব্যবহার করুন')
                     : tr('Use another email', 'অন্য ইমেইল ব্যবহার করুন')),
               ),
               TextButton(
