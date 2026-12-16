@@ -714,8 +714,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                                               Icons.inventory_outlined),
                                           label: Text(tr('Stock', 'স্টক')),
                                         ),
-                                      if (can('canDeleteProducts') ||
-                                          can('canArchiveProducts'))
+                                      if (can('canDeleteProducts'))
                                         TextButton.icon(
                                           onPressed: () => _delete(p),
                                           icon:
