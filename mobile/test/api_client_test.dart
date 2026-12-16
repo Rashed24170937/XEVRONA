@@ -49,6 +49,56 @@ void main() {
     },
   );
 
+  test('requests phone sign-in using the normalized E.164 value', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/customer/phone-login/request');
+      expect(jsonDecode(request.body), {'phone': '+8801700000000'});
+      return http.Response('{"ok":true}', 200);
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    await AuthRepository(api).requestPhoneLogin(
+      phone: ' +8801700000000 ',
+    );
+
+    api.close();
+  });
+
+  test('verifies phone OTP and persists the customer session', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/customer/phone-login/verify');
+      expect(jsonDecode(request.body), {
+        'phone': '+8801700000000',
+        'code': '123456',
+      });
+      return http.Response(
+        '{"ok":true,"redirect":"/account"}',
+        200,
+        headers: {
+          'set-cookie':
+              'xv_customer=phone-session; Path=/; HttpOnly; Secure; SameSite=Lax',
+        },
+      );
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    final result = await AuthRepository(api).verifyPhoneLogin(
+      phone: ' +8801700000000 ',
+      code: ' 123456 ',
+    );
+
+    expect(result['ok'], isTrue);
+    verify(
+      () => storage.write(
+        key: 'xevrona_customer_cookies',
+        value: 'xv_customer=phone-session',
+      ),
+    ).called(1);
+    api.close();
+  });
+
   test('requests an email OTP using the website API contract', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
