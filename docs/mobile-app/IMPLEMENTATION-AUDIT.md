@@ -105,3 +105,13 @@ Reviewed the complete 103-file comparison at the integration boundary, including
 - Change commit: `f80645c45f26c6977b84669e2b3488753435dd06` on `feat/mobile-app-foundation`.
 - CI #233 passed all three jobs on its previous workflow/code revision. A fresh CI #234 is running against this least-privilege workflow revision; do not treat #233 as validation of this change.
 - No changes to `main`, Render, production database, payment settings, or live website. No merge, PR, migration, release tag, or signed APK was created.
+
+
+## CI least-privilege and formatter validation — 2026-12-16
+
+- Isolated formatting writes into the `format-mobile` job, which runs only for pushes to `feat/mobile-app-foundation`. Its write permissions are job-scoped; the backend, Flutter, and iOS validation jobs use the workflow's read-only token permissions. Pull-request runs skip the write-enabled formatter job.
+- The formatter job resolves Flutter package configuration before formatting, so it uses the same Dart language version as the validation job. The final formatting commit is `316e87f41e96faf9147e67e2ac311cc519708092`.
+- CI #237 passed on that exact code commit: backend API/Prisma/TypeScript/tests, Dart formatting, Flutter analysis/tests, Android debug APK build/artifact upload, and iOS unsigned build. https://github.com/Rashed24170937/XEVRONA/actions/runs/49690937267
+- The green CI does not prove live API connectivity or physical-device behavior. Existing backend automated tests currently cover checkout route/schema only; dedicated automated tests for mobile staff dashboard, order, and product permission boundaries remain a test-coverage gap.
+- Production API rollout and migration remain blocked pending a coordinated review: Render deploys `main`, and its build command runs `prisma migrate deploy`. Do not merge/deploy the feature branch or apply the staff-order migration as part of this mobile-only validation.
+- Branch boundary verified: feature branch `316e87f41e96faf9147e67e2ac311cc519708092`; production `main` remains `79d49bf3c7dc78768186926f93ee6e46bfaee099`. No merge, PR, production deployment, database migration, payment configuration change, release tag, or signed APK was made.
