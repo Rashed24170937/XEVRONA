@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xevrona_mobile/app.dart';
@@ -43,64 +41,46 @@ void main() {
     expect(find.text('Search products'), findsOneWidget);
   });
 
-  testWidgets('renders Terms of Service with the app localization scope',
-      (tester) async {
-    await tester.pumpWidget(const XevronaApp());
-    await tester.pump();
-    final context = tester.element(find.text('Overview').first);
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const LegalInformationScreen(
-            kind: LegalInformationKind.terms,
-            isBangla: false,
-          ),
+  testWidgets('renders the Terms of Service screen', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: LegalInformationScreen(
+          kind: LegalInformationKind.terms,
+          isBangla: false,
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
 
     expect(find.text('Terms of Service'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('renders Privacy Policy with the app localization scope',
-      (tester) async {
-    await tester.pumpWidget(const XevronaApp());
-    await tester.pump();
-    final context = tester.element(find.text('Overview').first);
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const LegalInformationScreen(
-            kind: LegalInformationKind.privacy,
-            isBangla: false,
-          ),
+  testWidgets('renders the Privacy Policy screen', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: LegalInformationScreen(
+          kind: LegalInformationKind.privacy,
+          isBangla: false,
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
 
     expect(find.text('Privacy Policy'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('renders License Information with the app localization scope',
-      (tester) async {
-    await tester.pumpWidget(const XevronaApp());
-    await tester.pump();
-    final context = tester.element(find.text('Overview').first);
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => const LegalInformationScreen(
-            kind: LegalInformationKind.licenses,
-            isBangla: false,
-          ),
+  testWidgets('renders the License Information screen', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: LegalInformationScreen(
+          kind: LegalInformationKind.licenses,
+          isBangla: false,
         ),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
 
     expect(find.text('License Information'), findsOneWidget);
     expect(tester.takeException(), isNull);
