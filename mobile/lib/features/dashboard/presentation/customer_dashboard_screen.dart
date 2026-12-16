@@ -105,6 +105,13 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   int _number(dynamic value) =>
       value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
+  String _deliveryAreaForDistrict(dynamic value) {
+    final district = value?.toString().trim().toLowerCase() ?? '';
+    return district == 'dhaka' || district.contains('dhaka city')
+        ? 'INSIDE_DHAKA'
+        : 'OUTSIDE_DHAKA';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -949,7 +956,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     final note = TextEditingController();
     String? selectedAddressId = selectedAddress?['id']?.toString();
     final formKey = GlobalKey<FormState>();
-    String area = 'OUTSIDE_DHAKA';
+    String area = _deliveryAreaForDistrict(selectedAddress?['district']);
     bool accepted = false;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -994,6 +1001,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                           setDialogState(() {
                             selectedAddressId = id;
                             selectedAddress = chosen;
+                            area = _deliveryAreaForDistrict(chosen?['district']);
                             if (chosen != null) {
                               name.text = chosen['recipient']?.toString() ?? '';
                               phone.text = chosen['phone']?.toString() ?? '';
@@ -1035,6 +1043,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                               selectedAddress = defaultAddress;
                               selectedAddressId =
                                   defaultAddress?['id']?.toString();
+                              area = _deliveryAreaForDistrict(defaultAddress?['district']);
                               if (defaultAddress != null) {
                                 name.text =
                                     defaultAddress['recipient']?.toString() ??
