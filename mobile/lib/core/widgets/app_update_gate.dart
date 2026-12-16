@@ -48,18 +48,16 @@ class _AppUpdateGateState extends State<AppUpdateGate> {
   Future<void> _checkPolicy() async {
     try {
       final info = await PackageInfo.fromPlatform();
-      final response = await http
-          .get(
-            Uri.parse(
-              'https://api.github.com/repos/Rashed24170937/XEVRONA/releases?per_page=20',
-            ),
-            headers: const {
-              'Accept': 'application/vnd.github+json',
-              'X-GitHub-Api-Version': '2022-11-28',
-              'User-Agent': 'XEVRONA-Mobile-App',
-            },
-          )
-          .timeout(const Duration(seconds: 8));
+      final response = await http.get(
+        Uri.parse(
+          'https://api.github.com/repos/Rashed24170937/XEVRONA/releases?per_page=20',
+        ),
+        headers: const {
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          'User-Agent': 'XEVRONA-Mobile-App',
+        },
+      ).timeout(const Duration(seconds: 8));
       if (response.statusCode != 200) return;
       final decoded = jsonDecode(response.body);
       if (decoded is! List) return;
@@ -155,24 +153,27 @@ class _AppUpdateGateState extends State<AppUpdateGate> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    tr('This XEVRONA version is no longer supported. Update to version $_requiredVersion to continue using the app.', 'এই XEVRONA ভার্সনটি আর সমর্থিত নয়। অ্যাপ ব্যবহার চালিয়ে যেতে $_requiredVersion ভার্সনে আপডেট করুন.'),
+                    tr('This XEVRONA version is no longer supported. Update to version $_requiredVersion to continue using the app.',
+                        'এই XEVRONA ভার্সনটি আর সমর্থিত নয়। অ্যাপ ব্যবহার চালিয়ে যেতে $_requiredVersion ভার্সনে আপডেট করুন.'),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed:
-                          _openingInstaller ? null : _installUpdate,
+                      onPressed: _openingInstaller ? null : _installUpdate,
                       icon: const Icon(Icons.download),
                       label: Text(
-                        _openingInstaller ? tr('Opening…', 'খোলা হচ্ছে…') : tr('Update Now', 'এখনই আপডেট করুন'),
+                        _openingInstaller
+                            ? tr('Opening…', 'খোলা হচ্ছে…')
+                            : tr('Update Now', 'এখনই আপডেট করুন'),
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    tr('Android will ask you to confirm installation. If the update does not start, open App Update from Settings after installation permission is enabled.', 'Android ইনস্টল নিশ্চিত করতে বলবে। আপডেট শুরু না হলে ইনস্টল অনুমতি চালু করে Settings থেকে App Update খুলুন.'),
+                    tr('Android will ask you to confirm installation. If the update does not start, open App Update from Settings after installation permission is enabled.',
+                        'Android ইনস্টল নিশ্চিত করতে বলবে। আপডেট শুরু না হলে ইনস্টল অনুমতি চালু করে Settings থেকে App Update খুলুন.'),
                     textAlign: TextAlign.center,
                   ),
                 ],
