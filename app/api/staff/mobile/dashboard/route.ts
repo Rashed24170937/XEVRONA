@@ -12,6 +12,8 @@ export async function GET() {
   }
 
   const canReadOrders = staff.role === 'SUPER_ADMIN' || staff.canReadOrders || staff.canManageOrders;
+  const canReadProducts = staff.role === 'SUPER_ADMIN' || staff.canReadProducts;
+  const canManageInventory = staff.role === 'SUPER_ADMIN' || staff.canManageInventory;
 
   try {
     const stats = await getStats();
@@ -50,8 +52,8 @@ export async function GET() {
             createdAt: order.createdAt,
           })),
         } : {}),
-        activeProducts: stats.activeProducts,
-        lowStock: stats.lowStock.map(({ id, name, stock }) => ({ id, name, stock })),
+        ...(canReadProducts ? { activeProducts: stats.activeProducts } : {}),
+        ...(canManageInventory ? { lowStock: stats.lowStock.map(({ id, name, stock }) => ({ id, name, stock })) } : {}),
       },
     };
 
