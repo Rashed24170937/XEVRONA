@@ -73,7 +73,8 @@ class MobileOAuthService {
         verifier == null ||
         expectedState != returnedState) {
       await _clearPending();
-      throw const ApiException('Sign-in state did not match. Please try again.');
+      throw const ApiException(
+          'Sign-in state did not match. Please try again.');
     }
 
     final result = await _repository.redeemMobileOAuth(

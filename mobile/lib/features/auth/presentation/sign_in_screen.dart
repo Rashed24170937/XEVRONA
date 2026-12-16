@@ -45,7 +45,8 @@ class _SignInScreenState extends State<SignInScreen> {
       final uri = await _oauthService.getInitialLink();
       if (uri != null) await _handleOAuthUri(uri);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not resume sign-in. Please try again.');
+      if (mounted)
+        setState(() => _error = 'Could not resume sign-in. Please try again.');
     }
   }
 
@@ -57,7 +58,8 @@ class _SignInScreenState extends State<SignInScreen> {
       if (result == null || !mounted) return;
       if (result['secondFactorRequired'] == true) {
         setState(() {
-          _emailController.text = result['email']?.toString() ?? _emailController.text;
+          _emailController.text =
+              result['email']?.toString() ?? _emailController.text;
           _secondFactor = true;
           _codeSent = true;
           _codeController.clear();
@@ -72,7 +74,8 @@ class _SignInScreenState extends State<SignInScreen> {
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not complete provider sign-in.');
+      if (mounted)
+        setState(() => _error = 'Could not complete provider sign-in.');
     } finally {
       _handlingOAuthCallback = false;
     }
@@ -240,7 +243,8 @@ class _SignInScreenState extends State<SignInScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: _loading ? null : () => _startOAuth('facebook'),
+                      onPressed:
+                          _loading ? null : () => _startOAuth('facebook'),
                       icon: const Icon(Icons.facebook),
                       label: Text(tr('Facebook', 'Facebook')),
                     ),
