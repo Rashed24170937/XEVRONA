@@ -204,12 +204,12 @@ jobs:
 
       - name: Validate Prisma schema
         run: npx prisma validate
-
-      - name: Apply migrations to disposable CI database
-        run: npx prisma migrate deploy
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
           DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
+
+      - name: Apply migrations to disposable CI database
+        run: npx prisma migrate deploy
         env:
           DATABASE_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
           DIRECT_URL: postgresql://ci:ci@localhost:5432/xevrona_ci
