@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { getStaff } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { OrderError, setOrderStatus } from '@/lib/orders';
+import { canManageStaffOrders, canReadStaffOrders } from '@/lib/mobile-staff-permissions';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
   }
 
-  if (staff.role !== 'SUPER_ADMIN' && !staff.canReadOrders && !staff.canManageOrders) {
+  if (!canReadStaffOrders(staff)) {
     return NextResponse.json({ error: 'You do not have permission to view orders.' }, { status: 403 });
   }
 
@@ -100,7 +101,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
   }
 
-  if (staff.role !== 'SUPER_ADMIN' && !staff.canManageOrders) {
+  if (!canManageStaffOrders(staff)) {
     return NextResponse.json({ error: 'You do not have permission to manage orders.' }, { status: 403 });
   }
 
