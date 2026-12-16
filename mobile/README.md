@@ -45,7 +45,7 @@ Only a public API origin belongs in this setting. Never embed database URLs, AUT
 ### Not yet complete / integration dependencies
 
 - Native Google/Facebook OAuth handoff requires provider credentials and a native callback/deep-link flow.
-- Push notifications require Firebase project credentials and device-token registration.
+- Authenticated customer and staff device-token registration endpoints are implemented in the mobile branch. Firebase project credentials, client SDK initialization, server-side FCM delivery, and device-token registration from the app are still pending.
 - Visual search requires an AI provider and server-side credentials.
 - Seller features are not exposed because the current backend has no Seller role or Seller domain model.
 - Online payment is intentionally disabled; COD is the only payment method shown in the app.

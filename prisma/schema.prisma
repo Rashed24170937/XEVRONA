@@ -58,6 +58,7 @@ model Staff {
   canManageOrders     Boolean   @default(false)
   lastLoginAt        DateTime?
   createdAt   DateTime  @default(now())
+  mobilePushTokens MobilePushToken[]
 }
 
 model OtpCode {
@@ -95,6 +96,7 @@ model Customer {
   accountLogs CustomerAccountLog[]
   mobileOAuthTickets MobileOAuthTicket[]
   mobileOAuthLinkIntents MobileOAuthLinkIntent[]
+  mobilePushTokens MobilePushToken[]
 
   @@index([phone])
 }
@@ -292,4 +294,21 @@ model MobileOAuthLinkIntent {
 
   @@index([customerId, createdAt])
   @@index([expiresAt])
+}
+
+
+model MobilePushToken {
+  id         String    @id @default(cuid())
+  token      String    @unique
+  platform   String
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staffId    String?
+  staff      Staff?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  lastSeenAt DateTime  @default(now())
+
+  @@index([customerId, lastSeenAt])
+  @@index([staffId, lastSeenAt])
 }
