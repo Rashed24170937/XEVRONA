@@ -24,6 +24,8 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>XEVRONA lets you choose a photo for your customer profile.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>XEVRONA uses your location to fill in your delivery address when you choose Current Location.</string>
 	<key>LSRequiresIPhoneOS</key>
