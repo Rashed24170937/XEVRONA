@@ -1316,34 +1316,41 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Future<void> _signOut() async {
+    if (_busy) return;
     setState(() => _busy = true);
 
-    // Push-token cleanup must not prevent the customer session from ending.
     try {
-      await FirebasePushService.instance.deactivateCustomer(widget.apiClient);
-    } catch (_) {
-      // The API session is still cleared below even if FCM is unavailable.
-    }
+      // Push-token cleanup is best-effort and must never block sign-out.
+      try {
+        await FirebasePushService.instance.deactivateCustomer(widget.apiClient);
+      } catch (_) {
+        // Continue with session cleanup even if push delivery is unavailable.
+      }
 
-    try {
-      await widget.apiClient.logout();
-    } catch (_) {
-      // The API client clears the local customer cookie after the logout request.
-      // Clear it explicitly as a fallback for transport failures as well.
-      await widget.apiClient.clearCustomerSession();
+      try {
+        await widget.apiClient.logout();
+      } catch (_) {
+        // ApiClient.logout clears the local customer cookie in its finally block.
+        // Keep this extra cleanup defensive if secure storage is temporarily flaky.
+        try {
+          await widget.apiClient.clearCustomerSession();
+        } catch (_) {
+          // The signed-out UI must still be restored.
+        }
+      }
+    } finally {
+      if (!mounted) return;
+      setState(() {
+        _profile = null;
+        _orders = [];
+        _isGuest = true;
+        _loadingProfile = false;
+        _profileError = null;
+        _tab = 0;
+        _busy = false;
+      });
+      _message(tr('You have been signed out.', 'আপনি সফলভাবে লগআউট করেছেন।'));
     }
-
-    if (!mounted) return;
-    setState(() {
-      _profile = null;
-      _orders = [];
-      _isGuest = true;
-      _loadingProfile = false;
-      _profileError = null;
-      _tab = 0;
-      _busy = false;
-    });
-    _message(tr('You have been signed out.', 'আপনি সফলভাবে লগআউট করেছেন।'));
   }
 
   @override
