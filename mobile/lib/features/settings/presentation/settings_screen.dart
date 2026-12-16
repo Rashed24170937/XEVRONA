@@ -64,7 +64,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _loadPreferences() async {
     final sound = await _storage.read(key: 'settings_notification_sound');
-    final vibration = await _storage.read(key: 'settings_notification_vibration');
+    final vibration = await _storage.read(
+      key: 'settings_notification_vibration',
+    );
     final orders = await _storage.read(key: 'settings_order_notifications');
     if (!mounted) return;
     setState(() {
@@ -79,27 +81,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _storage.write(key: key, value: value.toString());
 
   void _push(String title, List<Widget> children) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: ListView(padding: const EdgeInsets.all(16), children: children),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: ListView(padding: const EdgeInsets.all(16), children: children),
+        ),
       ),
-    ));
+    );
   }
 
-  Widget _tile(String title, IconData icon, VoidCallback action, {String? subtitle}) =>
-      ListTile(
-        leading: Icon(icon, color: AppTheme.navy),
-        title: Text(title),
-        subtitle: subtitle == null ? null : Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: action,
-      );
+  Widget _tile(
+    String title,
+    IconData icon,
+    VoidCallback action, {
+    String? subtitle,
+  }) => ListTile(
+    leading: Icon(icon, color: AppTheme.navy),
+    title: Text(title),
+    subtitle: subtitle == null ? null : Text(subtitle),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: action,
+  );
 
   Widget _group(List<Widget> children) => Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(children: children),
-      );
+    clipBehavior: Clip.antiAlias,
+    child: Column(children: children),
+  );
 
   Widget _divider() => const Divider(height: 1, indent: 16, endIndent: 16);
 
@@ -108,15 +116,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ListTile(
         leading: const Icon(Icons.phone_android, color: AppTheme.navy),
         title: Text(tr('Current phone number', 'বর্তমান ফোন নম্বর')),
-        subtitle: Text(widget.phone.isEmpty
-            ? tr('No phone number is linked to this profile.', 'এই প্রোফাইলে কোনো ফোন নম্বর যুক্ত নেই।')
-            : widget.phone),
+        subtitle: Text(
+          widget.phone.isEmpty
+              ? tr(
+                  'No phone number is linked to this profile.',
+                  'এই প্রোফাইলে কোনো ফোন নম্বর যুক্ত নেই।',
+                )
+              : widget.phone,
+        ),
       ),
       const SizedBox(height: 8),
-      Text(tr(
-        'Changing a linked number must be completed through a verified OTP process. This option will be enabled when that secure flow is connected.',
-        'ফোন নম্বর পরিবর্তন করতে OTP যাচাই সম্পন্ন করতে হবে। নিরাপদ যাচাই ব্যবস্থা যুক্ত হলে এই সুবিধা চালু হবে।',
-      )),
+      Text(
+        tr(
+          'Changing a linked number must be completed through a verified OTP process. This option will be enabled when that secure flow is connected.',
+          'ফোন নম্বর পরিবর্তন করতে OTP যাচাই সম্পন্ন করতে হবে। নিরাপদ যাচাই ব্যবস্থা যুক্ত হলে এই সুবিধা চালু হবে।',
+        ),
+      ),
     ]);
   }
 
@@ -134,7 +149,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             autofillHints: const [AutofillHints.email],
             decoration: InputDecoration(
               labelText: tr('New email address', 'নতুন ইমেইল ঠিকানা'),
-              helperText: tr('A verification code will be sent to this address.', 'এই ঠিকানায় যাচাইকরণ কোড পাঠানো হবে।'),
+              helperText: tr(
+                'A verification code will be sent to this address.',
+                'এই ঠিকানায় যাচাইকরণ কোড পাঠানো হবে।',
+              ),
             ),
           ),
           actions: [
@@ -176,9 +194,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr('Enter the 6-digit code sent to:', 'এই ঠিকানায় পাঠানো ৬ সংখ্যার কোড দিন:')),
+                  Text(
+                    tr(
+                      'Enter the 6-digit code sent to:',
+                      'এই ঠিকানায় পাঠানো ৬ সংখ্যার কোড দিন:',
+                    ),
+                  ),
                   const SizedBox(height: 6),
-                  Text(targetEmail, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(
+                    targetEmail,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   const SizedBox(height: 14),
                   TextField(
                     controller: codeController,
@@ -198,47 +224,64 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: saving ? null : () => Navigator.pop(dialogContext, false),
+                  onPressed: saving
+                      ? null
+                      : () => Navigator.pop(dialogContext, false),
                   child: Text(tr('Cancel', 'বাতিল')),
                 ),
                 FilledButton(
-                  onPressed: saving ? null : () async {
-                    final code = codeController.text.trim();
-                    final isSixDigits = code.length == 6 &&
-                        code.codeUnits.every((unit) => unit >= 48 && unit <= 57);
-                    if (!isSixDigits) {
-                      setDialogState(() => error = tr('Enter the 6-digit code.', '৬ সংখ্যার কোড লিখুন।'));
-                      return;
-                    }
-                    setDialogState(() {
-                      saving = true;
-                      error = null;
-                    });
-                    try {
-                      await widget.apiClient.post(
-                        '/api/customer/email-change/verify',
-                        body: {'email': targetEmail, 'code': code},
-                      );
-                      if (dialogContext.mounted) {
-                        Navigator.pop(dialogContext, true);
-                      }
-                    } on ApiException catch (e) {
-                      if (dialogContext.mounted) {
-                        setDialogState(() {
-                          error = e.message;
-                          saving = false;
-                        });
-                      }
-                    } catch (_) {
-                      if (dialogContext.mounted) {
-                        setDialogState(() {
-                          error = tr('Could not verify the code. Try again.', 'কোড যাচাই করা যায়নি। আবার চেষ্টা করুন।');
-                          saving = false;
-                        });
-                      }
-                    }
-                  },
-                  child: Text(tr('Verify and update', 'যাচাই করে পরিবর্তন করুন')),
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          final code = codeController.text.trim();
+                          final isSixDigits =
+                              code.length == 6 &&
+                              code.codeUnits.every(
+                                (unit) => unit >= 48 && unit <= 57,
+                              );
+                          if (!isSixDigits) {
+                            setDialogState(
+                              () => error = tr(
+                                'Enter the 6-digit code.',
+                                '৬ সংখ্যার কোড লিখুন।',
+                              ),
+                            );
+                            return;
+                          }
+                          setDialogState(() {
+                            saving = true;
+                            error = null;
+                          });
+                          try {
+                            await widget.apiClient.post(
+                              '/api/customer/email-change/verify',
+                              body: {'email': targetEmail, 'code': code},
+                            );
+                            if (dialogContext.mounted) {
+                              Navigator.pop(dialogContext, true);
+                            }
+                          } on ApiException catch (e) {
+                            if (dialogContext.mounted) {
+                              setDialogState(() {
+                                error = e.message;
+                                saving = false;
+                              });
+                            }
+                          } catch (_) {
+                            if (dialogContext.mounted) {
+                              setDialogState(() {
+                                error = tr(
+                                  'Could not verify the code. Try again.',
+                                  'কোড যাচাই করা যায়নি। আবার চেষ্টা করুন।',
+                                );
+                                saving = false;
+                              });
+                            }
+                          }
+                        },
+                  child: Text(
+                    tr('Verify and update', 'যাচাই করে পরিবর্তন করুন'),
+                  ),
                 ),
               ],
             ),
@@ -250,17 +293,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
         setState(() => _email = targetEmail);
         widget.onEmailChanged?.call(targetEmail);
         messenger.showSnackBar(
-          SnackBar(content: Text(tr('Email address updated.', 'ইমেইল ঠিকানা পরিবর্তন হয়েছে।'))),
+          SnackBar(
+            content: Text(
+              tr('Email address updated.', 'ইমেইল ঠিকানা পরিবর্তন হয়েছে।'),
+            ),
+          ),
         );
       }
     } on ApiException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Could not change the email address.', 'ইমেইল ঠিকানা পরিবর্তন করা যায়নি।'))),
+          SnackBar(
+            content: Text(
+              tr(
+                'Could not change the email address.',
+                'ইমেইল ঠিকানা পরিবর্তন করা যায়নি।',
+              ),
+            ),
+          ),
         );
       }
     } finally {
@@ -271,33 +326,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _openAccountSecurity() {
     _push(tr('Account & Security', 'অ্যাকাউন্ট ও নিরাপত্তা'), [
-      _tile(tr('XEVRONA ID', 'XEVRONA আইডি'), Icons.badge_outlined,
-          _openXevronaId,
-          subtitle: tr('Your unique customer identity', 'আপনার ইউনিক কাস্টমার পরিচয়')),
-      _divider(),
-      _tile(tr('Change Email', 'ইমেইল পরিবর্তন'), Icons.alternate_email,
-          _openChangeEmail,
-          subtitle: _email.isEmpty ? tr('Verify a new email address', 'নতুন ইমেইল যাচাই করুন') : _email),
-      _divider(),
-      _tile(tr('Change Password', 'পাসওয়ার্ড পরিবর্তন'), Icons.lock_outline,
-          _openChangePassword,
-          subtitle: tr('Update your sign-in password', 'লগইন পাসওয়ার্ড আপডেট করুন')),
+      _tile(
+        tr('XEVRONA ID', 'XEVRONA আইডি'),
+        Icons.badge_outlined,
+        _openXevronaId,
+        subtitle: tr(
+          'Your unique customer identity',
+          'আপনার ইউনিক কাস্টমার পরিচয়',
+        ),
+      ),
       _divider(),
       _tile(
-          tr('Two-factor authentication', 'টু-ফ্যাক্টর নিরাপত্তা'),
-          Icons.verified_user_outlined,
-          () => _openTwoFactor(),
-          subtitle: _twoFactorEnabled
-              ? tr('Enabled', 'চালু আছে')
-              : tr('Disabled', 'বন্ধ আছে')),
+        tr('Change Email', 'ইমেইল পরিবর্তন'),
+        Icons.alternate_email,
+        _openChangeEmail,
+        subtitle: _email.isEmpty
+            ? tr('Verify a new email address', 'নতুন ইমেইল যাচাই করুন')
+            : _email,
+      ),
       _divider(),
-      _tile(tr('Account Logs', 'অ্যাকাউন্ট লগ'), Icons.history,
-          _openAccountLogs,
-          subtitle: tr('Phone details and account activity', 'ফোনের তথ্য ও অ্যাকাউন্ট কার্যকলাপ')),
+      _tile(
+        tr('Change Password', 'পাসওয়ার্ড পরিবর্তন'),
+        Icons.lock_outline,
+        _openChangePassword,
+        subtitle: tr(
+          'Update your sign-in password',
+          'লগইন পাসওয়ার্ড আপডেট করুন',
+        ),
+      ),
       _divider(),
-      _tile(tr('Delete Account', 'অ্যাকাউন্ট মুছুন'), Icons.delete_outline,
-          _openDeleteAccount,
-          subtitle: tr('Account deletion information', 'অ্যাকাউন্ট মুছে ফেলার তথ্য')),
+      _tile(
+        tr('Two-factor authentication', 'টু-ফ্যাক্টর নিরাপত্তা'),
+        Icons.verified_user_outlined,
+        () => _openTwoFactor(),
+        subtitle: _twoFactorEnabled
+            ? tr('Enabled', 'চালু আছে')
+            : tr('Disabled', 'বন্ধ আছে'),
+      ),
+      _divider(),
+      _tile(
+        tr('Account Logs', 'অ্যাকাউন্ট লগ'),
+        Icons.history,
+        _openAccountLogs,
+        subtitle: tr(
+          'Phone details and account activity',
+          'ফোনের তথ্য ও অ্যাকাউন্ট কার্যকলাপ',
+        ),
+      ),
+      _divider(),
+      _tile(
+        tr('Delete Account', 'অ্যাকাউন্ট মুছুন'),
+        Icons.delete_outline,
+        _openDeleteAccount,
+        subtitle: tr(
+          'Account deletion information',
+          'অ্যাকাউন্ট মুছে ফেলার তথ্য',
+        ),
+      ),
     ]);
   }
 
@@ -325,7 +410,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       obscureText: true,
                       decoration: InputDecoration(
                         labelText: tr('Current password', 'বর্তমান পাসওয়ার্ড'),
-                        helperText: tr('Leave blank if you are setting a password for the first time.', 'প্রথমবার পাসওয়ার্ড সেট করলে ফাঁকা রাখুন।'),
+                        helperText: tr(
+                          'Leave blank if you are setting a password for the first time.',
+                          'প্রথমবার পাসওয়ার্ড সেট করলে ফাঁকা রাখুন।',
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -333,7 +421,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       controller: next,
                       obscureText: true,
                       decoration: InputDecoration(
-                        labelText: tr('New password (6–15 characters)', 'নতুন পাসওয়ার্ড (৬–১৫ অক্ষর)'),
+                        labelText: tr(
+                          'New password (6–15 characters)',
+                          'নতুন পাসওয়ার্ড (৬–১৫ অক্ষর)',
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -341,12 +432,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       controller: confirm,
                       obscureText: true,
                       decoration: InputDecoration(
-                        labelText: tr('Confirm new password', 'নতুন পাসওয়ার্ড নিশ্চিত করুন'),
+                        labelText: tr(
+                          'Confirm new password',
+                          'নতুন পাসওয়ার্ড নিশ্চিত করুন',
+                        ),
                       ),
                     ),
                     if (error != null) ...[
                       const SizedBox(height: 10),
-                      Text(error!, style: const TextStyle(color: AppTheme.sale)),
+                      Text(
+                        error!,
+                        style: const TextStyle(color: AppTheme.sale),
+                      ),
                     ],
                   ],
                 ),
@@ -357,41 +454,76 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Text(tr('Cancel', 'বাতিল')),
                 ),
                 FilledButton(
-                  onPressed: saving ? null : () async {
-                    if (next.text.length < 6 || next.text.length > 15) {
-                      setDialogState(() => error = tr('New password must be 6–15 characters.', 'নতুন পাসওয়ার্ড ৬–১৫ অক্ষরের হতে হবে।'));
-                      return;
-                    }
-                    if (next.text != confirm.text) {
-                      setDialogState(() => error = tr('Passwords do not match.', 'পাসওয়ার্ড মিলছে না।'));
-                      return;
-                    }
-                    setDialogState(() { saving = true; error = null; });
-                    try {
-                      await widget.apiClient.post('/api/customer/password', body: {
-                        'current': current.text,
-                        'next': next.text,
-                      });
-                      if (!navigator.mounted || !mounted) return;
-                      navigator.pop();
-                      if (messenger.mounted) {
-                        messenger.showSnackBar(
-                          SnackBar(content: Text(tr('Password updated successfully.', 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।'))),
-                        );
-                      }
-                    } on ApiException catch (e) {
-                      if (!navigator.mounted) return;
-                      setDialogState(() { saving = false; error = e.message; });
-                    } catch (_) {
-                      if (!navigator.mounted) return;
-                      setDialogState(() {
-                        saving = false;
-                        error = tr('Could not update the password. Try again.', 'পাসওয়ার্ড পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।');
-                      });
-                    }
-                  },
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          if (next.text.length < 6 || next.text.length > 15) {
+                            setDialogState(
+                              () => error = tr(
+                                'New password must be 6–15 characters.',
+                                'নতুন পাসওয়ার্ড ৬–১৫ অক্ষরের হতে হবে।',
+                              ),
+                            );
+                            return;
+                          }
+                          if (next.text != confirm.text) {
+                            setDialogState(
+                              () => error = tr(
+                                'Passwords do not match.',
+                                'পাসওয়ার্ড মিলছে না।',
+                              ),
+                            );
+                            return;
+                          }
+                          setDialogState(() {
+                            saving = true;
+                            error = null;
+                          });
+                          try {
+                            await widget.apiClient.post(
+                              '/api/customer/password',
+                              body: {
+                                'current': current.text,
+                                'next': next.text,
+                              },
+                            );
+                            if (!navigator.mounted || !mounted) return;
+                            navigator.pop();
+                            if (messenger.mounted) {
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    tr(
+                                      'Password updated successfully.',
+                                      'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।',
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                          } on ApiException catch (e) {
+                            if (!navigator.mounted) return;
+                            setDialogState(() {
+                              saving = false;
+                              error = e.message;
+                            });
+                          } catch (_) {
+                            if (!navigator.mounted) return;
+                            setDialogState(() {
+                              saving = false;
+                              error = tr(
+                                'Could not update the password. Try again.',
+                                'পাসওয়ার্ড পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।',
+                              );
+                            });
+                          }
+                        },
                   child: saving
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : Text(tr('Save', 'সংরক্ষণ')),
                 ),
               ],
@@ -424,14 +556,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
         '/api/customer/2fa/verify',
         body: {'code': enteredCode, 'enabled': enabled},
       );
-      if (!mounted) { return; }
+      if (!mounted) {
+        return;
+      }
       setState(() => _twoFactorEnabled = result['enabled'] == true);
       widget.onTwoFactorChanged(_twoFactorEnabled);
       verified.value = true;
     } on ApiException catch (e) {
       error.value = e.message;
     } catch (_) {
-      error.value = tr('Verification failed. Request a new code.', 'যাচাই ব্যর্থ হয়েছে। নতুন কোড নিন।');
+      error.value = tr(
+        'Verification failed. Request a new code.',
+        'যাচাই ব্যর্থ হয়েছে। নতুন কোড নিন।',
+      );
     } finally {
       saving.value = false;
     }
@@ -445,31 +582,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
         body: {'enabled': enabled},
       );
       if (request['enabled'] == enabled) {
-        if (!mounted) { return; }
+        if (!mounted) {
+          return;
+        }
         setState(() => _twoFactorEnabled = enabled);
         widget.onTwoFactorChanged(enabled);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(enabled
-              ? tr('Two-factor authentication is enabled.', 'টু-ফ্যাক্টর নিরাপত্তা চালু হয়েছে।')
-              : tr('Two-factor authentication is disabled.', 'টু-ফ্যাক্টর নিরাপত্তা বন্ধ হয়েছে।'))),
+          SnackBar(
+            content: Text(
+              enabled
+                  ? tr(
+                      'Two-factor authentication is enabled.',
+                      'টু-ফ্যাক্টর নিরাপত্তা চালু হয়েছে।',
+                    )
+                  : tr(
+                      'Two-factor authentication is disabled.',
+                      'টু-ফ্যাক্টর নিরাপত্তা বন্ধ হয়েছে।',
+                    ),
+            ),
+          ),
         );
         return;
       }
     } on ApiException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       }
       return;
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Could not send the verification code.', 'যাচাই কোড পাঠানো যায়নি।'))),
+          SnackBar(
+            content: Text(
+              tr(
+                'Could not send the verification code.',
+                'যাচাই কোড পাঠানো যায়নি।',
+              ),
+            ),
+          ),
         );
       }
       return;
     }
 
-    if (!mounted) { return; }
+    if (!mounted) {
+      return;
+    }
     final code = TextEditingController();
     final navigator = Navigator.of(context);
     final saving = ValueNotifier<bool>(false);
@@ -482,27 +641,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
         builder: (_) => PopScope(
           canPop: false,
           child: AlertDialog(
-            title: Text(tr('Verify security change', 'নিরাপত্তা পরিবর্তন যাচাই')),
+            title: Text(
+              tr('Verify security change', 'নিরাপত্তা পরিবর্তন যাচাই'),
+            ),
             content: ValueListenableBuilder<bool>(
               valueListenable: verified,
               builder: (context, isVerified, _) => isVerified
-                  ? Text(tr('Your security setting has been updated.', 'আপনার নিরাপত্তা সেটিংস আপডেট হয়েছে।'))
+                  ? Text(
+                      tr(
+                        'Your security setting has been updated.',
+                        'আপনার নিরাপত্তা সেটিংস আপডেট হয়েছে।',
+                      ),
+                    )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(tr('Enter the 6-digit code sent to your account email.', 'আপনার অ্যাকাউন্টের ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন।')),
+                        Text(
+                          tr(
+                            'Enter the 6-digit code sent to your account email.',
+                            'আপনার অ্যাকাউন্টের ইমেইলে পাঠানো ৬ সংখ্যার কোড দিন।',
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         TextField(
                           controller: code,
                           keyboardType: TextInputType.number,
                           maxLength: 6,
-                          decoration: InputDecoration(labelText: tr('Verification code', 'যাচাই কোড')),
+                          decoration: InputDecoration(
+                            labelText: tr('Verification code', 'যাচাই কোড'),
+                          ),
                         ),
                         ValueListenableBuilder<String?>(
                           valueListenable: error,
                           builder: (context, message, _) => message == null
                               ? const SizedBox.shrink()
-                              : Text(message, style: const TextStyle(color: AppTheme.sale)),
+                              : Text(
+                                  message,
+                                  style: const TextStyle(color: AppTheme.sale),
+                                ),
                         ),
                       ],
                     ),
@@ -514,7 +690,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   valueListenable: verified,
                   builder: (context, isVerified, _) => TextButton(
                     onPressed: isSaving ? null : () => navigator.pop(),
-                    child: Text(isVerified ? tr('Done', 'সম্পন্ন') : tr('Cancel', 'বাতিল')),
+                    child: Text(
+                      isVerified
+                          ? tr('Done', 'সম্পন্ন')
+                          : tr('Cancel', 'বাতিল'),
+                    ),
                   ),
                 ),
               ),
@@ -526,16 +706,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     valueListenable: saving,
                     builder: (context, isSaving, _) => FilledButton(
                       onPressed: isSaving
-                      ? null
-                      : () => _verifyTwoFactorCode(
-                            enteredCode: code.text.trim(),
-                            enabled: enabled,
-                            saving: saving,
-                            verified: verified,
-                            error: error,
-                          ),
-                  child: isSaving
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? null
+                          : () => _verifyTwoFactorCode(
+                              enteredCode: code.text.trim(),
+                              enabled: enabled,
+                              saving: saving,
+                              verified: verified,
+                              error: error,
+                            ),
+                      child: isSaving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : Text(tr('Verify', 'যাচাই করুন')),
                     ),
                   );
@@ -558,93 +742,133 @@ class _SettingsScreenState extends State<SettingsScreen> {
       const Icon(Icons.badge_outlined, size: 48, color: AppTheme.navy),
       const SizedBox(height: 12),
       Text(
-        widget.xevronaId.isEmpty ? tr('Not assigned yet', 'এখনো বরাদ্দ হয়নি') : widget.xevronaId,
+        widget.xevronaId.isEmpty
+            ? tr('Not assigned yet', 'এখনো বরাদ্দ হয়নি')
+            : widget.xevronaId,
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 12),
-      Text(tr(
-        'Your customer ID is assigned securely by XEVRONA when your account is created. New IDs start from 271200.',
-        'আপনার অ্যাকাউন্ট তৈরি হলে XEVRONA সার্ভার নিরাপদভাবে কাস্টমার আইডি বরাদ্দ করে। নতুন আইডি 271200 থেকে শুরু।',
-      )),
+      Text(
+        tr(
+          'Your customer ID is assigned securely by XEVRONA when your account is created. New IDs start from 271200.',
+          'আপনার অ্যাকাউন্ট তৈরি হলে XEVRONA সার্ভার নিরাপদভাবে কাস্টমার আইডি বরাদ্দ করে। নতুন আইডি 271200 থেকে শুরু।',
+        ),
+      ),
     ]);
   }
 
   void _openAccountLogs() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => Scaffold(
-        appBar: AppBar(title: Text(tr('Account Logs', 'অ্যাকাউন্ট লগ'))),
-        body: FutureBuilder<Map<String, dynamic>>(
-          future: widget.apiClient.get('/api/customer/account-logs'),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(tr('Could not load account activity. Please try again.',
-                    'অ্যাকাউন্ট কার্যকলাপ লোড করা যায়নি। আবার চেষ্টা করুন।')),
-                ),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(tr('Account Logs', 'অ্যাকাউন্ট লগ'))),
+          body: FutureBuilder<Map<String, dynamic>>(
+            future: widget.apiClient.get('/api/customer/account-logs'),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      tr(
+                        'Could not load account activity. Please try again.',
+                        'অ্যাকাউন্ট কার্যকলাপ লোড করা যায়নি। আবার চেষ্টা করুন।',
+                      ),
+                    ),
+                  ),
+                );
+              }
+              final data = snapshot.data ?? <String, dynamic>{};
+              final phone = (data['phone'] ?? '').toString();
+              final raw = data['logs'];
+              final logs = raw is List
+                  ? raw
+                        .whereType<Map>()
+                        .map((item) => Map<String, dynamic>.from(item))
+                        .toList()
+                  : <Map<String, dynamic>>[];
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.phone_outlined),
+                    title: Text(tr('Linked phone', 'সংযুক্ত ফোন')),
+                    subtitle: Text(
+                      phone.isEmpty ? tr('Not linked', 'যুক্ত নেই') : phone,
+                    ),
+                  ),
+                  const Divider(),
+                  if (logs.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        tr(
+                          'No account activity has been recorded yet.',
+                          'এখনো কোনো অ্যাকাউন্ট কার্যকলাপ রেকর্ড হয়নি।',
+                        ),
+                      ),
+                    )
+                  else
+                    ...logs.map((log) {
+                      final event = (log['event'] ?? '').toString();
+                      final detail = (log['detail'] ?? event).toString();
+                      final loggedPhone = (log['phone'] ?? '').toString();
+                      final created = DateTime.tryParse(
+                        (log['createdAt'] ?? '').toString(),
+                      )?.toLocal();
+                      final when = created == null
+                          ? ''
+                          : '${created.year.toString().padLeft(4, '0')}-${created.month.toString().padLeft(2, '0')}-${created.day.toString().padLeft(2, '0')} ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
+                      return ListTile(
+                        leading: Icon(
+                          event == 'SIGN_IN'
+                              ? Icons.login
+                              : Icons.manage_accounts_outlined,
+                        ),
+                        title: Text(detail),
+                        subtitle: Text(
+                          [
+                            if (when.isNotEmpty) when,
+                            if (loggedPhone.isNotEmpty)
+                              '${tr('Phone', 'ফোন')}: $loggedPhone',
+                          ].join(' • '),
+                        ),
+                      );
+                    }),
+                  const SizedBox(height: 12),
+                  Text(
+                    tr(
+                      'For your security, passwords and OTP codes are never stored in account logs.',
+                      'আপনার নিরাপত্তার জন্য পাসওয়ার্ড ও OTP অ্যাকাউন্ট লগে সংরক্ষণ করা হয় না।',
+                    ),
+                  ),
+                ],
               );
-            }
-            final data = snapshot.data ?? <String, dynamic>{};
-            final phone = (data['phone'] ?? '').toString();
-            final raw = data['logs'];
-            final logs = raw is List
-                ? raw.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
-                : <Map<String, dynamic>>[];
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.phone_outlined),
-                  title: Text(tr('Linked phone', 'সংযুক্ত ফোন')),
-                  subtitle: Text(phone.isEmpty ? tr('Not linked', 'যুক্ত নেই') : phone),
-                ),
-                const Divider(),
-                if (logs.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(tr('No account activity has been recorded yet.',
-                      'এখনো কোনো অ্যাকাউন্ট কার্যকলাপ রেকর্ড হয়নি।')),
-                  )
-                else
-                  ...logs.map((log) {
-                    final event = (log['event'] ?? '').toString();
-                    final detail = (log['detail'] ?? event).toString();
-                    final loggedPhone = (log['phone'] ?? '').toString();
-                    final created = DateTime.tryParse((log['createdAt'] ?? '').toString())?.toLocal();
-                    final when = created == null ? '' :
-                      '${created.year.toString().padLeft(4, '0')}-${created.month.toString().padLeft(2, '0')}-${created.day.toString().padLeft(2, '0')} ${created.hour.toString().padLeft(2, '0')}:${created.minute.toString().padLeft(2, '0')}';
-                    return ListTile(
-                      leading: Icon(event == 'SIGN_IN' ? Icons.login : Icons.manage_accounts_outlined),
-                      title: Text(detail),
-                      subtitle: Text([
-                        if (when.isNotEmpty) when,
-                        if (loggedPhone.isNotEmpty) '${tr('Phone', 'ফোন')}: $loggedPhone',
-                      ].join(' • ')),
-                    );
-                  }),
-                const SizedBox(height: 12),
-                Text(tr('For your security, passwords and OTP codes are never stored in account logs.',
-                  'আপনার নিরাপত্তার জন্য পাসওয়ার্ড ও OTP অ্যাকাউন্ট লগে সংরক্ষণ করা হয় না।')),
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
-    ));
+    );
   }
+
   void _openDeleteAccount() {
     _push(tr('Delete Account', 'অ্যাকাউন্ট মুছুন'), [
-      const Icon(Icons.warning_amber_rounded, size: 46, color: Colors.deepOrange),
+      const Icon(
+        Icons.warning_amber_rounded,
+        size: 46,
+        color: Colors.deepOrange,
+      ),
       const SizedBox(height: 12),
-      Text(tr(
-        'Account deletion is not enabled yet. It must include identity re-verification and a review of order records and legal retention requirements. No account data has been deleted.',
-        'অ্যাকাউন্ট মুছে ফেলার সুবিধা এখনো চালু হয়নি। এটি চালু করতে পরিচয় পুনরায় যাচাই এবং অর্ডার/আইনগত রেকর্ড সংরক্ষণের বিষয় নিশ্চিত করতে হবে। কোনো অ্যাকাউন্ট ডেটা মুছে ফেলা হয়নি।',
-      )),
+      Text(
+        tr(
+          'Account deletion is not enabled yet. It must include identity re-verification and a review of order records and legal retention requirements. No account data has been deleted.',
+          'অ্যাকাউন্ট মুছে ফেলার সুবিধা এখনো চালু হয়নি। এটি চালু করতে পরিচয় পুনরায় যাচাই এবং অর্ডার/আইনগত রেকর্ড সংরক্ষণের বিষয় নিশ্চিত করতে হবে। কোনো অ্যাকাউন্ট ডেটা মুছে ফেলা হয়নি।',
+        ),
+      ),
     ]);
   }
 
@@ -652,55 +876,68 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Ensure saved preferences have loaded before the page builds its switches.
     if (_loading) await _loadPreferences();
     if (!mounted) return;
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => StatefulBuilder(
-        builder: (pageContext, setPageState) => Scaffold(
-          appBar: AppBar(title: Text(tr('Notification', 'নোটিফিকেশন'))),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (_loading) const LinearProgressIndicator(),
-              if (!_loading) ...[
-                SwitchListTile(
-                  secondary: const Icon(Icons.volume_up_outlined, color: AppTheme.navy),
-                  title: Text(tr('Sound', 'সাউন্ড')),
-                  value: _sound,
-                  onChanged: (v) {
-                    setPageState(() => _sound = v);
-                    _save('settings_notification_sound', v);
-                  },
-                ),
-                _divider(),
-                SwitchListTile(
-                  secondary: const Icon(Icons.vibration, color: AppTheme.navy),
-                  title: Text(tr('Vibrations', 'ভাইব্রেশন')),
-                  value: _vibration,
-                  onChanged: (v) {
-                    setPageState(() => _vibration = v);
-                    _save('settings_notification_vibration', v);
-                  },
-                ),
-                _divider(),
-                SwitchListTile(
-                  secondary: const Icon(Icons.local_shipping_outlined, color: AppTheme.navy),
-                  title: Text(tr('Order Notification', 'অর্ডার নোটিফিকেশন')),
-                  value: _orderNotifications,
-                  onChanged: (v) {
-                    setPageState(() => _orderNotifications = v);
-                    _save('settings_order_notifications', v);
-                  },
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StatefulBuilder(
+          builder: (pageContext, setPageState) => Scaffold(
+            appBar: AppBar(title: Text(tr('Notification', 'নোটিফিকেশন'))),
+            body: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (_loading) const LinearProgressIndicator(),
+                if (!_loading) ...[
+                  SwitchListTile(
+                    secondary: const Icon(
+                      Icons.volume_up_outlined,
+                      color: AppTheme.navy,
+                    ),
+                    title: Text(tr('Sound', 'সাউন্ড')),
+                    value: _sound,
+                    onChanged: (v) {
+                      setPageState(() => _sound = v);
+                      _save('settings_notification_sound', v);
+                    },
+                  ),
+                  _divider(),
+                  SwitchListTile(
+                    secondary: const Icon(
+                      Icons.vibration,
+                      color: AppTheme.navy,
+                    ),
+                    title: Text(tr('Vibrations', 'ভাইব্রেশন')),
+                    value: _vibration,
+                    onChanged: (v) {
+                      setPageState(() => _vibration = v);
+                      _save('settings_notification_vibration', v);
+                    },
+                  ),
+                  _divider(),
+                  SwitchListTile(
+                    secondary: const Icon(
+                      Icons.local_shipping_outlined,
+                      color: AppTheme.navy,
+                    ),
+                    title: Text(tr('Order Notification', 'অর্ডার নোটিফিকেশন')),
+                    value: _orderNotifications,
+                    onChanged: (v) {
+                      setPageState(() => _orderNotifications = v);
+                      _save('settings_order_notifications', v);
+                    },
+                  ),
+                ],
+                const SizedBox(height: 8),
+                Text(
+                  tr(
+                    'These preferences are saved on this device. Actual push notification delivery still requires notification-service integration.',
+                    'এই পছন্দগুলো এই ডিভাইসে সংরক্ষিত হয়। প্রকৃত পুশ নোটিফিকেশন পাঠাতে নোটিফিকেশন সার্ভিস যুক্ত করতে হবে।',
+                  ),
                 ),
               ],
-              const SizedBox(height: 8),
-              Text(tr(
-                'These preferences are saved on this device. Actual push notification delivery still requires notification-service integration.',
-                'এই পছন্দগুলো এই ডিভাইসে সংরক্ষিত হয়। প্রকৃত পুশ নোটিফিকেশন পাঠাতে নোটিফিকেশন সার্ভিস যুক্ত করতে হবে।',
-              )),
-            ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   Future<void> _chooseFontSize() async {
@@ -710,15 +947,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(tr('Font Size', 'ফন্ট সাইজ')),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(tr('Preview text', 'নমুনা লেখা'), style: TextStyle(fontSize: 16 * selected)),
-            Slider(value: selected, min: 0.9, max: 1.2, divisions: 6,
-              label: selected.toStringAsFixed(2),
-              onChanged: (v) => setDialogState(() => selected = v)),
-          ]),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                tr('Preview text', 'নমুনা লেখা'),
+                style: TextStyle(fontSize: 16 * selected),
+              ),
+              Slider(
+                value: selected,
+                min: 0.9,
+                max: 1.2,
+                divisions: 6,
+                label: selected.toStringAsFixed(2),
+                onChanged: (v) => setDialogState(() => selected = v),
+              ),
+            ],
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(tr('Cancel', 'বাতিল'))),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, selected), child: Text(tr('Apply', 'প্রয়োগ করুন'))),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(tr('Cancel', 'বাতিল')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, selected),
+              child: Text(tr('Apply', 'প্রয়োগ করুন')),
+            ),
           ],
         ),
       ),
@@ -742,27 +996,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _openDarkMode() {
     var enabled = widget.isDarkMode;
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => StatefulBuilder(
-        builder: (pageContext, setPageState) => Scaffold(
-          appBar: AppBar(title: Text(tr('Dark Mode', 'ডার্ক মোড'))),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              SwitchListTile(
-                secondary: const Icon(Icons.dark_mode_outlined, color: AppTheme.navy),
-                title: Text(tr('Enable Dark Mode', 'ডার্ক মোড চালু করুন')),
-                value: enabled,
-                onChanged: (value) {
-                  setPageState(() => enabled = value);
-                  widget.onDarkModeChanged(value);
-                },
-              ),
-            ],
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StatefulBuilder(
+          builder: (pageContext, setPageState) => Scaffold(
+            appBar: AppBar(title: Text(tr('Dark Mode', 'ডার্ক মোড'))),
+            body: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                SwitchListTile(
+                  secondary: const Icon(
+                    Icons.dark_mode_outlined,
+                    color: AppTheme.navy,
+                  ),
+                  title: Text(tr('Enable Dark Mode', 'ডার্ক মোড চালু করুন')),
+                  value: enabled,
+                  onChanged: (value) {
+                    setPageState(() => enabled = value);
+                    widget.onDarkModeChanged(value);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   void _openFaq() {
@@ -853,16 +1112,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
       queryParameters: {'subject': 'XEVRONA App Feedback'},
     );
     try {
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
       if (!launched && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('No email app is available.', 'ইমেইল অ্যাপ পাওয়া যায়নি।'))),
+          SnackBar(
+            content: Text(
+              tr('No email app is available.', 'ইমেইল অ্যাপ পাওয়া যায়নি।'),
+            ),
+          ),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Could not open email app.', 'ইমেইল অ্যাপ খোলা যায়নি।'))),
+          SnackBar(
+            content: Text(
+              tr('Could not open email app.', 'ইমেইল অ্যাপ খোলা যায়নি।'),
+            ),
+          ),
         );
       }
     }
@@ -871,26 +1141,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _openAbout() {
     _push(tr('About', 'সম্পর্কে'), [
       const SizedBox(height: 8),
-      const Center(child: Icon(Icons.shopping_bag_outlined, size: 52, color: AppTheme.navy)),
-      const Center(child: Text('XEVRONA', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900))),
+      const Center(
+        child: Icon(
+          Icons.shopping_bag_outlined,
+          size: 52,
+          color: AppTheme.navy,
+        ),
+      ),
+      const Center(
+        child: Text(
+          'XEVRONA',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+        ),
+      ),
       const SizedBox(height: 12),
-      _tile(tr('Check for Updates', 'আপডেট দেখুন'), Icons.system_update_alt, () {
-        Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => AppUpdateScreen(isBangla: _bn),
-        ));
-      }),
+      _tile(
+        tr('Check for Updates', 'আপডেট দেখুন'),
+        Icons.system_update_alt,
+        () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => AppUpdateScreen(isBangla: _bn),
+            ),
+          );
+        },
+      ),
       _divider(),
-      _tile(tr('License Information', 'লাইসেন্স তথ্য'), Icons.description_outlined, () {
-        showLicensePage(context: context, applicationName: 'XEVRONA', applicationLegalese: '© XEVRONA');
-      }),
+      _tile(
+        tr('License Information', 'লাইসেন্স তথ্য'),
+        Icons.description_outlined,
+        () {
+          showLicensePage(
+            context: context,
+            applicationName: 'XEVRONA',
+            applicationLegalese: '© XEVRONA',
+          );
+        },
+      ),
       _divider(),
       _tile(tr('Terms of Service', 'সেবার শর্তাবলি'), Icons.gavel_outlined, () {
         _openPolicy('https://xevrona.shop/pages/terms');
       }),
       _divider(),
-      _tile(tr('Privacy Policy', 'গোপনীয়তা নীতি'), Icons.privacy_tip_outlined, () {
-        _openPolicy('https://xevrona.shop/pages/privacy');
-      }),
+      _tile(
+        tr('Privacy Policy', 'গোপনীয়তা নীতি'),
+        Icons.privacy_tip_outlined,
+        () {
+          _openPolicy('https://xevrona.shop/pages/privacy');
+        },
+      ),
     ]);
   }
 
@@ -900,13 +1199,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Could not open the policy page.', 'নীতিমালা পৃষ্ঠা খোলা যায়নি।'))),
+          SnackBar(
+            content: Text(
+              tr(
+                'Could not open the policy page.',
+                'নীতিমালা পৃষ্ঠা খোলা যায়নি।',
+              ),
+            ),
+          ),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(tr('Could not open the policy page.', 'নীতিমালা পৃষ্ঠা খোলা যায়নি।'))),
+          SnackBar(
+            content: Text(
+              tr(
+                'Could not open the policy page.',
+                'নীতিমালা পৃষ্ঠা খোলা যায়নি।',
+              ),
+            ),
+          ),
         );
       }
     }
@@ -919,21 +1232,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(14, 16, 14, 28),
       children: [
         _group([
-          _tile(tr('Linked Phone', 'সংযুক্ত ফোন'), Icons.phone_android, _openLinkedPhone,
-            subtitle: widget.phone.isEmpty ? tr('View linked number', 'সংযুক্ত নম্বর দেখুন') : widget.phone),
+          _tile(
+            tr('Linked Phone', 'সংযুক্ত ফোন'),
+            Icons.phone_android,
+            _openLinkedPhone,
+            subtitle: widget.phone.isEmpty
+                ? tr('View linked number', 'সংযুক্ত নম্বর দেখুন')
+                : widget.phone,
+          ),
           _divider(),
-          _tile(tr('Account & Security', 'অ্যাকাউন্ট ও নিরাপত্তা'), Icons.security, _openAccountSecurity),
+          _tile(
+            tr('Account & Security', 'অ্যাকাউন্ট ও নিরাপত্তা'),
+            Icons.security,
+            _openAccountSecurity,
+          ),
           _divider(),
-          _tile(tr('Notification', 'নোটিফিকেশন'), Icons.notifications_outlined, _openNotifications),
+          _tile(
+            tr('Notification', 'নোটিফিকেশন'),
+            Icons.notifications_outlined,
+            _openNotifications,
+          ),
           _divider(),
           _tile(tr('Font Size', 'ফন্ট সাইজ'), Icons.text_fields, _openFontSize),
           _divider(),
-          _tile(tr('Dark Mode', 'ডার্ক মোড'), Icons.dark_mode_outlined, _openDarkMode,
-            subtitle: widget.isDarkMode ? tr('On', 'চালু') : tr('Off', 'বন্ধ')),
+          _tile(
+            tr('Dark Mode', 'ডার্ক মোড'),
+            Icons.dark_mode_outlined,
+            _openDarkMode,
+            subtitle: widget.isDarkMode ? tr('On', 'চালু') : tr('Off', 'বন্ধ'),
+          ),
           _divider(),
           _tile('FAQ', Icons.help_outline, _openFaq),
           _divider(),
-          _tile(tr('Feedback', 'মতামত জানান'), Icons.feedback_outlined, _openFeedback),
+          _tile(
+            tr('Feedback', 'মতামত জানান'),
+            Icons.feedback_outlined,
+            _openFeedback,
+          ),
           _divider(),
           _tile(tr('About', 'সম্পর্কে'), Icons.info_outline, _openAbout),
         ]),
@@ -944,7 +1279,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           subtitle: Text(_bn ? 'বাংলা' : 'English'),
           trailing: const Icon(Icons.swap_horiz),
           onTap: () {
-            widget.onLocaleChanged(_bn ? const Locale('en') : const Locale('bn'));
+            widget.onLocaleChanged(
+              _bn ? const Locale('en') : const Locale('bn'),
+            );
             Navigator.of(context).pop();
           },
         ),

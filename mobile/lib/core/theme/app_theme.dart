@@ -47,9 +47,7 @@ class AppTheme {
       labelTextStyle: WidgetStateProperty.all(
         const TextStyle(color: Colors.white70, fontSize: 12),
       ),
-      iconTheme: WidgetStateProperty.all(
-        const IconThemeData(color: champagne),
-      ),
+      iconTheme: WidgetStateProperty.all(const IconThemeData(color: champagne)),
     ),
   );
   static ThemeData get light {
@@ -107,7 +105,10 @@ class AppTheme {
         labelStyle: const TextStyle(color: navySoft),
         prefixIconColor: navySoft,
         suffixIconColor: navySoft,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: border),
@@ -159,18 +160,14 @@ class AppTheme {
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return IconThemeData(
-            color: selected ? champagne : Colors.white70,
-          );
+          return IconThemeData(color: selected ? champagne : Colors.white70);
         }),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: navy,
         contentTextStyle: const TextStyle(color: Colors.white),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
   }

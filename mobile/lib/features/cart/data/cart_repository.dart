@@ -16,15 +16,15 @@ class StoredCartLine {
   String get key => '$productId::${variantId ?? ''}';
 
   Map<String, dynamic> toJson() => {
-        'productId': productId,
-        'quantity': quantity,
-        if (variantId != null) 'variantId': variantId,
-      };
+    'productId': productId,
+    'quantity': quantity,
+    if (variantId != null) 'variantId': variantId,
+  };
 }
 
 class CartRepository {
   CartRepository({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   static const storageKey = 'xevrona_cart_v1';
   final FlutterSecureStorage _storage;
@@ -44,11 +44,15 @@ class CartRepository {
         if (productId.isEmpty || quantity is! num) continue;
         final normalizedQuantity = quantity.toInt();
         if (normalizedQuantity < 1 || normalizedQuantity > 100) continue;
-        lines.add(StoredCartLine(
-          productId: productId,
-          quantity: normalizedQuantity,
-          variantId: variantId == null || variantId.isEmpty ? null : variantId,
-        ));
+        lines.add(
+          StoredCartLine(
+            productId: productId,
+            quantity: normalizedQuantity,
+            variantId: variantId == null || variantId.isEmpty
+                ? null
+                : variantId,
+          ),
+        );
       }
       return lines;
     } on FormatException {

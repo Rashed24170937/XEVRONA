@@ -11,17 +11,11 @@ class AuthRepository {
   }) async {
     await _api.post(
       '/api/customer/password-login',
-      body: <String, dynamic>{
-        'email': email.trim(),
-        'password': password,
-      },
+      body: <String, dynamic>{'email': email.trim(), 'password': password},
     );
   }
 
-  Future<void> requestEmailCode({
-    required String email,
-    String? name,
-  }) async {
+  Future<void> requestEmailCode({required String email, String? name}) async {
     await _api.post(
       '/api/customer/otp/request',
       body: <String, dynamic>{
@@ -45,6 +39,7 @@ class AuthRepository {
       },
     );
   }
+
   Future<void> requestStaffLogin({
     required String email,
     required String password,
@@ -77,5 +72,4 @@ class AuthRepository {
       },
     );
   }
-
 }

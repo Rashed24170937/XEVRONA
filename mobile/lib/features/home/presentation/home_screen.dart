@@ -23,19 +23,21 @@ class HomeScreen extends StatelessWidget {
   bool get _isBangla => locale.languageCode == 'bn';
 
   void _openGuestShop(BuildContext context) {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => CustomerDashboardScreen(
-        apiClient: apiClient,
-        authRepository: authRepository,
-        locale: locale,
-        onLocaleChanged: onLocaleChanged,
-        isDarkMode: false,
-        fontScale: 1.0,
-        onDarkModeChanged: (_) {},
-        onFontScaleChanged: (_) {},
-        guestMode: true,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CustomerDashboardScreen(
+          apiClient: apiClient,
+          authRepository: authRepository,
+          locale: locale,
+          onLocaleChanged: onLocaleChanged,
+          isDarkMode: false,
+          fontScale: 1.0,
+          onDarkModeChanged: (_) {},
+          onFontScaleChanged: (_) {},
+          guestMode: true,
+        ),
       ),
-    ));
+    );
   }
 
   Future<void> _openSignIn(BuildContext context) async {
@@ -63,14 +65,19 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = _isBangla ? 'বিশ্বজুড়ে কেনাকাটা, সহজে' : 'Shop the world, with ease';
+    final title = _isBangla
+        ? 'বিশ্বজুড়ে কেনাকাটা, সহজে'
+        : 'Shop the world, with ease';
     final subtitle = _isBangla
         ? 'XEVRONA-এর নতুন মোবাইল অভিজ্ঞতা তৈরি হচ্ছে।'
         : 'The new XEVRONA mobile experience is taking shape.';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('XEVRONA', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+        title: const Text(
+          'XEVRONA',
+          style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.4),
+        ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -80,11 +87,14 @@ class HomeScreen extends StatelessWidget {
                 ButtonSegment(value: 'bn', label: Text('বাং')),
               ],
               selected: {locale.languageCode},
-              onSelectionChanged: (selection) => onLocaleChanged(Locale(selection.first)),
+              onSelectionChanged: (selection) =>
+                  onLocaleChanged(Locale(selection.first)),
               showSelectedIcon: false,
               style: const ButtonStyle(
                 visualDensity: VisualDensity.compact,
-                textStyle: WidgetStatePropertyAll(TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                textStyle: WidgetStatePropertyAll(
+                  TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                ),
               ),
             ),
           ),
@@ -96,27 +106,55 @@ class HomeScreen extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(color: AppTheme.navy, borderRadius: BorderRadius.circular(26)),
+              decoration: BoxDecoration(
+                color: AppTheme.navy,
+                borderRadius: BorderRadius.circular(26),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Icon(Icons.public, color: AppTheme.gold, size: 34),
                   const SizedBox(height: 24),
-                  Text(title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: Colors.white, fontWeight: FontWeight.w800, height: 1.15)),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
+                    ),
+                  ),
                   const SizedBox(height: 12),
-                  Text(subtitle, style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.82), height: 1.5)),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.82),
+                      height: 1.5,
+                    ),
+                  ),
                   const SizedBox(height: 24),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: AppTheme.gold.withValues(alpha: 0.5)),
+                      border: Border.all(
+                        color: AppTheme.gold.withValues(alpha: 0.5),
+                      ),
                     ),
-                    child: Text(_isBangla ? 'মোবাইল অ্যাপ • ফাউন্ডেশন' : 'MOBILE APP • FOUNDATION',
-                      style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.w700, letterSpacing: 1, fontSize: 11)),
+                    child: Text(
+                      _isBangla
+                          ? 'মোবাইল অ্যাপ • ফাউন্ডেশন'
+                          : 'MOBILE APP • FOUNDATION',
+                      style: const TextStyle(
+                        color: AppTheme.gold,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
+                        fontSize: 11,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -128,16 +166,34 @@ class HomeScreen extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.account_balance_wallet_outlined, color: AppTheme.navy, size: 26),
+                    const Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: AppTheme.navy,
+                      size: 26,
+                    ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(_isBangla ? 'মূল মুদ্রা: বাংলাদেশি টাকা' : 'Base currency: Bangladeshi Taka',
-                            style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.w700)),
+                          Text(
+                            _isBangla
+                                ? 'মূল মুদ্রা: বাংলাদেশি টাকা'
+                                : 'Base currency: Bangladeshi Taka',
+                            style: const TextStyle(
+                              color: AppTheme.navy,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 5),
-                          const Text('৳ BDT', style: TextStyle(color: AppTheme.navy, fontSize: 20, fontWeight: FontWeight.w800)),
+                          const Text(
+                            '৳ BDT',
+                            style: TextStyle(
+                              color: AppTheme.navy,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -149,21 +205,45 @@ class HomeScreen extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => _openSignIn(context),
               icon: const Icon(Icons.login),
-              label: Text(_isBangla ? 'লগইন / অ্যাকাউন্ট তৈরি' : 'Sign in / Create account'),
+              label: Text(
+                _isBangla
+                    ? 'লগইন / অ্যাকাউন্ট তৈরি'
+                    : 'Sign in / Create account',
+              ),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: () => _openGuestShop(context),
               icon: const Icon(Icons.storefront_outlined),
-              label: Text(_isBangla ? 'লগইন ছাড়া কেনাকাটা করুন' : 'Continue as guest'),
+              label: Text(
+                _isBangla ? 'লগইন ছাড়া কেনাকাটা করুন' : 'Continue as guest',
+              ),
             ),
             const SizedBox(height: 22),
-            Text(_isBangla ? 'পরবর্তী ধাপ' : 'What comes next',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800)),
+            Text(
+              _isBangla ? 'পরবর্তী ধাপ' : 'What comes next',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(color: AppTheme.navy, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 10),
-            _RoadmapTile(icon: Icons.lock_outline, title: _isBangla ? 'নিরাপদ অ্যাকাউন্ট ও OTP লগইন' : 'Secure account and OTP sign-in'),
-            _RoadmapTile(icon: Icons.shopping_bag_outlined, title: _isBangla ? 'পণ্য, কার্ট ও চেকআউট' : 'Products, cart and checkout'),
-            _RoadmapTile(icon: Icons.receipt_long_outlined, title: _isBangla ? 'অর্ডার ও ড্যাশবোর্ড' : 'Orders and role-based dashboards'),
+            _RoadmapTile(
+              icon: Icons.lock_outline,
+              title: _isBangla
+                  ? 'নিরাপদ অ্যাকাউন্ট ও OTP লগইন'
+                  : 'Secure account and OTP sign-in',
+            ),
+            _RoadmapTile(
+              icon: Icons.shopping_bag_outlined,
+              title: _isBangla
+                  ? 'পণ্য, কার্ট ও চেকআউট'
+                  : 'Products, cart and checkout',
+            ),
+            _RoadmapTile(
+              icon: Icons.receipt_long_outlined,
+              title: _isBangla
+                  ? 'অর্ডার ও ড্যাশবোর্ড'
+                  : 'Orders and role-based dashboards',
+            ),
           ],
         ),
       ),

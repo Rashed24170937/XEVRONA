@@ -9,8 +9,5 @@ class AppConfig {
     defaultValue: 'https://xevrona.shop',
   );
 
-  static const supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('bn'),
-  ];
+  static const supportedLocales = <Locale>[Locale('en'), Locale('bn')];
 }

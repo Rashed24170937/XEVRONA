@@ -49,19 +49,23 @@ void main() {
   });
 
   test('writes the current cart snapshot', () async {
-    when(() => storage.write(
-      key: CartRepository.storageKey,
-      value: any(named: 'value'),
-    )).thenAnswer((_) async {});
+    when(
+      () => storage.write(
+        key: CartRepository.storageKey,
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((_) async {});
 
     await repository.save([
       const StoredCartLine(productId: 'p1', quantity: 2),
       const StoredCartLine(productId: 'p2', variantId: 'v2', quantity: 1),
     ]);
 
-    verify(() => storage.write(
-      key: CartRepository.storageKey,
-      value: '[{"productId":"p1","quantity":2},{"productId":"p2","quantity":1,"variantId":"v2"}]',
-    )).called(1);
+    verify(
+      () => storage.write(
+        key: CartRepository.storageKey,
+        value: '[{"productId":"p1","quantity":2},{"productId":"p2","quantity":1,"variantId":"v2"}]',
+      ),
+    ).called(1);
   });
 }

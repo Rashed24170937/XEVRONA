@@ -16,11 +16,9 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  ApiClient({
-    http.Client? client,
-    FlutterSecureStorage? storage,
-  })  : _client = client ?? http.Client(),
-        _storage = storage ?? const FlutterSecureStorage();
+  ApiClient({http.Client? client, FlutterSecureStorage? storage})
+    : _client = client ?? http.Client(),
+      _storage = storage ?? const FlutterSecureStorage();
 
   static const _cookieKey = 'xevrona_customer_cookies';
   static const _sessionCookies = {'xv_customer', 'xv_customer_2fa', 'xv_staff'};
@@ -33,10 +31,7 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> get(String path) async {
-    final response = await _client.get(
-      _uri(path),
-      headers: await _headers(),
-    );
+    final response = await _client.get(_uri(path), headers: await _headers());
     return _decode(response);
   }
 
@@ -52,7 +47,10 @@ class ApiClient {
     return _decode(response);
   }
 
-  Future<Map<String, dynamic>> patch(String path, {Map<String, dynamic>? body}) async {
+  Future<Map<String, dynamic>> patch(
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
     final response = await _client.patch(
       _uri(path),
       headers: await _headers(),
@@ -78,8 +76,10 @@ class ApiClient {
     await _saveCookies(response.headers['set-cookie']);
     await clearCustomerSession();
     if (response.statusCode >= 500) {
-      throw ApiException('Could not sign out. Please try again.',
-          statusCode: response.statusCode);
+      throw ApiException(
+        'Could not sign out. Please try again.',
+        statusCode: response.statusCode,
+      );
     }
   }
 
@@ -96,10 +96,14 @@ class ApiClient {
     await _saveCookies(response.headers['set-cookie']);
     final dynamic decoded;
     try {
-      decoded = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
+      decoded = response.body.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(response.body);
     } on FormatException {
-      throw ApiException('The server returned an unreadable response.',
-          statusCode: response.statusCode);
+      throw ApiException(
+        'The server returned an unreadable response.',
+        statusCode: response.statusCode,
+      );
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -110,8 +114,10 @@ class ApiClient {
     }
 
     if (decoded is Map<String, dynamic>) return decoded;
-    throw ApiException('Unexpected response format.',
-        statusCode: response.statusCode);
+    throw ApiException(
+      'Unexpected response format.',
+      statusCode: response.statusCode,
+    );
   }
 
   Future<void> _saveCookies(String? header) async {
@@ -123,16 +129,15 @@ class ApiClient {
       for (final part in stored.split(';')) {
         final index = part.indexOf('=');
         if (index > 0) {
-          current[part.substring(0, index).trim()] =
-              part.substring(index + 1).trim();
+          current[part.substring(0, index).trim()] = part
+              .substring(index + 1)
+              .trim();
         }
       }
     }
 
     // A combined Set-Cookie header may contain commas inside Expires attributes.
-    final cookieParts = header.split(
-      RegExp(r',(?=\s*[A-Za-z0-9_]+=)'),
-    );
+    final cookieParts = header.split(RegExp(r',(?=\s*[A-Za-z0-9_]+=)'));
     for (final part in cookieParts) {
       final pair = part.split(';').first.trim();
       final index = pair.indexOf('=');
@@ -142,10 +147,15 @@ class ApiClient {
       if (!_sessionCookies.contains(name)) continue;
 
       final value = pair.substring(index + 1).trim();
-      final expired = RegExp(r'(?:^|;)\s*max-age=0(?:;|$)', caseSensitive: false)
-              .hasMatch(part) ||
-          RegExp(r'(?:^|;)\s*expires=Thu, 01 Jan 1970', caseSensitive: false)
-              .hasMatch(part);
+      final expired =
+          RegExp(
+            r'(?:^|;)\s*max-age=0(?:;|$)',
+            caseSensitive: false,
+          ).hasMatch(part) ||
+          RegExp(
+            r'(?:^|;)\s*expires=Thu, 01 Jan 1970',
+            caseSensitive: false,
+          ).hasMatch(part);
 
       if (value.isEmpty || expired) {
         current.remove(name);
@@ -159,7 +169,9 @@ class ApiClient {
     } else {
       await _storage.write(
         key: _cookieKey,
-        value: current.entries.map((entry) => '${entry.key}=${entry.value}').join('; '),
+        value: current.entries
+            .map((entry) => '${entry.key}=${entry.value}')
+            .join('; '),
       );
     }
   }
@@ -188,7 +200,9 @@ class ApiClient {
     } else {
       await _storage.write(
         key: _cookieKey,
-        value: remaining.entries.map((entry) => '${entry.key}=${entry.value}').join('; '),
+        value: remaining.entries
+            .map((entry) => '${entry.key}=${entry.value}')
+            .join('; '),
       );
     }
   }
@@ -204,8 +218,10 @@ class ApiClient {
     await _saveCookies(response.headers['set-cookie']);
     await clearStaffSession();
     if (response.statusCode >= 500) {
-      throw ApiException('Could not sign out. Please try again.',
-          statusCode: response.statusCode);
+      throw ApiException(
+        'Could not sign out. Please try again.',
+        statusCode: response.statusCode,
+      );
     }
   }
 

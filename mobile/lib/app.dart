@@ -38,26 +38,38 @@ class _XevronaAppState extends State<XevronaApp> {
     final savedLocale = results[2];
     setState(() {
       _darkMode = results[0] == 'true';
-      _fontScale = double.tryParse(results[1] ?? '')?.clamp(0.9, 1.2).toDouble() ?? 1.0;
+      _fontScale =
+          double.tryParse(results[1] ?? '')?.clamp(0.9, 1.2).toDouble() ?? 1.0;
       _locale = savedLocale == 'bn' ? const Locale('bn') : const Locale('en');
     });
   }
 
   Future<void> _changeLocale(Locale locale) async {
-    final normalized = locale.languageCode == 'bn' ? const Locale('bn') : const Locale('en');
+    final normalized = locale.languageCode == 'bn'
+        ? const Locale('bn')
+        : const Locale('en');
     setState(() => _locale = normalized);
-    await _settingsStorage.write(key: 'settings_locale', value: normalized.languageCode);
+    await _settingsStorage.write(
+      key: 'settings_locale',
+      value: normalized.languageCode,
+    );
   }
 
   Future<void> _changeDarkMode(bool value) async {
     setState(() => _darkMode = value);
-    await _settingsStorage.write(key: 'settings_dark_mode', value: value.toString());
+    await _settingsStorage.write(
+      key: 'settings_dark_mode',
+      value: value.toString(),
+    );
   }
 
   Future<void> _changeFontScale(double value) async {
     final normalized = value.clamp(0.9, 1.2).toDouble();
     setState(() => _fontScale = normalized);
-    await _settingsStorage.write(key: 'settings_font_scale', value: normalized.toString());
+    await _settingsStorage.write(
+      key: 'settings_font_scale',
+      value: normalized.toString(),
+    );
   }
 
   @override
@@ -75,7 +87,8 @@ class _XevronaAppState extends State<XevronaApp> {
       darkTheme: AppTheme.dark,
       themeMode: _darkMode ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(_fontScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(_fontScale)),
         child: child ?? const SizedBox.shrink(),
       ),
       locale: _locale,
@@ -95,5 +108,3 @@ class _XevronaAppState extends State<XevronaApp> {
     );
   }
 }
-
-
