@@ -7,14 +7,14 @@
 
 ## Verified CI status
 
-Latest successful workflow: [XEVRONA Mobile CI #227](https://github.com/Rashed24170937/XEVRONA/actions/runs/49681156406), commit `36dcb82cd36c4b7f5efbd02535d9f8d5570e8377` (final retry completed successfully).
+Latest successful workflow: [XEVRONA Mobile CI #231](https://github.com/Rashed24170937/XEVRONA/actions/runs/49685317417), tested code commit `b4bf15e16a5523cb87fbbc349216da05fe9c9dd1` (completed successfully).
 
 All three jobs passed:
 - Backend API check: Prisma schema validation, TypeScript check for web/mobile API routes, and backend tests.
 - Flutter checks: Dart formatting, Flutter analyze, Flutter tests, Android debug APK build and artifact upload.
 - iOS check: unsigned iOS build.
 
-Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a signed release APK).
+Debug artifact: `app-debug.apk` (uploaded successfully by CI #231; artifact size not independently rechecked in this run; CI validation only, not a signed release APK).
 
 ## Implemented in the app branch
 
@@ -31,10 +31,10 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 
 ## Important limitations — not release complete
 
-1. **Staff order permissions — implemented in the feature branch; migration and CI verification pending.** Added `canReadOrders` and `canManageOrders` flags, exposed them in Super Admin's Admin Team permission controls, and enforced them on the mobile orders API. Admins without either permission cannot read orders; `canReadOrders` grants read-only access; `canManageOrders` grants read and update access. Super Admin bypasses the flags. Dashboard order statistics/recent-order data are hidden from Admins without order access. The Flutter order screen is read-only when only `canReadOrders` is granted. The database migration must be applied before deploying these code changes. CI run #227 has passed backend API/Prisma/TypeScript/tests, Flutter format/analyze/tests/Android debug APK build, and the iOS unsigned build.
+1. **Staff order permissions — implemented in the feature branch; migration and CI verification pending.** Added `canReadOrders` and `canManageOrders` flags, exposed them in Super Admin's Admin Team permission controls, and enforced them on the mobile orders API. Admins without either permission cannot read orders; `canReadOrders` grants read-only access; `canManageOrders` grants read and update access. Super Admin bypasses the flags. Dashboard order statistics/recent-order data are hidden from Admins without order access. The Flutter order screen is read-only when only `canReadOrders` is granted. The database migration must be applied before deploying these code changes. CI run #231 has passed backend API/Prisma/TypeScript/tests, Flutter format/analyze/tests/Android debug APK build and artifact upload, and the iOS unsigned build.
 2. **Production API deployment is not verified.** The mobile API routes added in this feature branch are not confirmed deployed to `https://xevrona.shop`. A green CI run validates code/build/tests, not production connectivity.
 3. **Physical-device testing is outstanding.** Android permissions, GPS, OTP email delivery, session persistence, cart restore, COD order placement, staff permissions and deep navigation have not been verified on a real device.
-4. **iOS validation is limited to an unsigned CI build (CI #227 passed).** No physical iPhone test, signing, TestFlight or App Store distribution has been verified.
+4. **iOS validation is limited to an unsigned CI build (CI #231 passed).** No physical iPhone test, signing, TestFlight or App Store distribution has been verified.
 5. **Release signing is not verified.** The release workflow requires Android keystore and signing values in GitHub Actions Secrets. No signed release build has been run.
 6. **Not implemented in the mobile UI:** native Google/Facebook OAuth callback, phone-number OTP/change, push-notification delivery, profile-photo upload UI, and direct product image upload. Staff product form currently accepts image URLs/paths.
 7. **Seller features are excluded.** Existing backend schema has no Seller role/domain model; no Seller panel should be represented as implemented.
@@ -51,7 +51,7 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 
 ## Release decision
 
-**NOT RELEASE READY.** CI run #227 is fully green: backend, Flutter/Android, and iOS unsigned build all passed. The migration has not been applied to the production database. Production API deployment/connection, real-device testing, and release signing also remain open. Do not publish a final APK until these gates are completed.
+**NOT RELEASE READY.** CI run #231 is fully green: backend, Flutter/Android, and iOS unsigned build all passed. The migration has not been applied to the production database. Production API deployment/connection, real-device testing, and release signing also remain open. Do not publish a final APK until these gates are completed.
 
 
 ## Production integration check (2026-12-16)
@@ -70,5 +70,6 @@ Debug artifact: `app-debug.apk` (167,365,485 bytes; CI validation only, not a si
 - Added order-read and order-manage flags to the staff profile response so all staff profile consumers receive the same effective permission state as the dashboard.
 - Fixed create-only Admin navigation: staff with product-create permission can open the product screen and create a product without requiring the product-list read endpoint. Product list data remains restricted to product-read permission.
 - The order permission migration is the only migration added beyond `main`; it adds two non-null boolean columns with false defaults. It remains unapplied to production.
-- CI run #231 was triggered for commit `b4bf15e16a5523cb87fbbc349216da05fe9c9dd1` and was pending at the time of this audit update: https://github.com/Rashed24170937/XEVRONA/actions/runs/49685317417
+- CI run #231 completed successfully for code commit `b4bf15e16a5523cb87fbbc349216da05fe9c9dd1`. All three jobs passed: `backend-api-check`, `flutter-checks` (including Android Debug APK build and artifact upload), and `ios-check` (unsigned build). Workflow conclusion: `success`. https://github.com/Rashed24170937/XEVRONA/actions/runs/49685317417
+- CI validates the feature-branch code and build only; it does not deploy the API or apply the migration to production.
 - No merge, Render deploy, production database migration, environment-variable change, or website-main edit was performed.
