@@ -28,7 +28,6 @@ class FirebasePushService {
   ApiClient? _api;
   String? _role;
   StreamSubscription<String>? _tokenRefresh;
-  StreamSubscription<RemoteMessage>? _foregroundMessages;
 
   static bool get isConfigured => _initialized;
 
