@@ -228,20 +228,28 @@ class ApiClient {
   }
 
   Future<void> logoutStaff({required String portal}) async {
-    final request = http.Request('POST', _uri('/api/auth/logout'))
-      ..followRedirects = false
-      ..headers.addAll(await _headers())
-      ..headers['Content-Type'] = 'application/x-www-form-urlencoded'
-      ..body = 'portal=${Uri.encodeQueryComponent(portal)}';
-    final streamed = await _client.send(request);
-    final response = await http.Response.fromStream(streamed);
-    await _saveCookies(response.headers['set-cookie']);
-    await clearStaffSession();
-    if (response.statusCode >= 500) {
-      throw ApiException(
-        'Could not sign out. Please try again.',
-        statusCode: response.statusCode,
-      );
+    try {
+      final request = http.Request('POST', _uri('/api/auth/logout'))
+        ..followRedirects = false
+        ..headers.addAll(await _headers())
+        ..headers['Content-Type'] = 'application/x-www-form-urlencoded'
+        ..body = 'portal=${Uri.encodeQueryComponent(portal)}';
+      final streamed = await _client.send(request).timeout(
+            const Duration(seconds: 20),
+          );
+      final response = await http.Response.fromStream(streamed).timeout(
+            const Duration(seconds: 20),
+          );
+      await _saveCookies(response.headers['set-cookie']);
+      if (response.statusCode >= 500) {
+        throw ApiException(
+          'Could not sign out. Please try again.',
+          statusCode: response.statusCode,
+        );
+      }
+    } finally {
+      // Staff sign-out must work locally even when the network is unavailable.
+      await clearStaffSession();
     }
   }
 
