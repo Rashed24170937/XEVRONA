@@ -142,8 +142,8 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
     final files = selected.take(remaining).toList();
     if (selected.length > remaining) {
       _message(tr(
-        'Only the first 8 images can be added.',
-        'সর্বোচ্চ ৮টি ছবি যোগ করা যাবে। অতিরিক্ত ছবি বাদ দেওয়া হয়েছে।',
+        'Only enough images to reach 8 total can be added.',
+        'মোট ৮টি পূর্ণ হওয়া পর্যন্ত ছবি যোগ করা যাবে। অতিরিক্ত ছবি বাদ দেওয়া হয়েছে।',
       ));
     }
 
