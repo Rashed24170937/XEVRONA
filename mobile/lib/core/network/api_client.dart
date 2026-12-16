@@ -84,18 +84,24 @@ class ApiClient {
   }
 
   Future<void> logout() async {
-    final request = http.Request('POST', _uri('/api/customer/logout'))
-      ..followRedirects = false
-      ..headers.addAll(await _headers());
-    final streamed = await _client.send(request);
-    final response = await http.Response.fromStream(streamed);
-    await _saveCookies(response.headers['set-cookie']);
-    await clearCustomerSession();
-    if (response.statusCode >= 500) {
-      throw ApiException(
-        'Could not sign out. Please try again.',
-        statusCode: response.statusCode,
-      );
+    try {
+      final request = http.Request('POST', _uri('/api/customer/logout'))
+        ..followRedirects = false
+        ..headers.addAll(await _headers());
+      final streamed = await _client.send(request);
+      final response = await http.Response.fromStream(streamed);
+      await _saveCookies(response.headers['set-cookie']);
+      if (response.statusCode >= 500) {
+        throw ApiException(
+          'Could not sign out. Please try again.',
+          statusCode: response.statusCode,
+        );
+      }
+    } finally {
+      // Always remove the local customer session, including when the device is
+      // offline or the server cannot be reached. The UI can safely return to
+      // guest mode without leaving a stale cookie in secure storage.
+      await clearCustomerSession();
     }
   }
 
