@@ -319,4 +319,140 @@ void main() {
     );
     api.close();
   });
+
+  test('rejects an incorrect phone OTP without creating a customer session',
+      () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/customer/phone-login/verify');
+      return http.Response(
+        '{"error":"Incorrect or expired verification code."}',
+        401,
+      );
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    await expectLater(
+      api.post(
+        '/api/customer/phone-login/verify',
+        body: {'phone': '+8801700000000', 'code': '000000'},
+      ),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.statusCode, 'statusCode', 401)
+            .having(
+              (error) => error.message,
+              'message',
+              'Incorrect or expired verification code.',
+            ),
+      ),
+    );
+    verifyNever(
+      () => storage.write(
+        key: 'xevrona_customer_cookies',
+        value: any(named: 'value'),
+      ),
+    );
+    api.close();
+  });
+
+  test('sends the phone sign-in session cookie on the next authenticated call',
+      () async {
+    String? storedCookies;
+    when(() => storage.read(key: any(named: 'key')))
+        .thenAnswer((_) async => storedCookies);
+    when(
+      () => storage.write(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((invocation) async {
+      storedCookies =
+          invocation.namedArguments[#value] as String;
+    });
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/customer/phone-login/verify') {
+        return http.Response(
+          '{"ok":true}',
+          200,
+          headers: {
+            'set-cookie':
+                'xv_customer=phone-session; Path=/; HttpOnly; Secure; SameSite=Lax',
+          },
+        );
+      }
+      expect(request.url.path, '/api/customer/profile');
+      expect(request.headers['cookie'], 'xv_customer=phone-session');
+      return http.Response('{"email":"buyer@example.com"}', 200);
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    await api.post(
+      '/api/customer/phone-login/verify',
+      body: {'phone': '+8801700000000', 'code': '123456'},
+    );
+    final profile = await api.get('/api/customer/profile');
+
+    expect(profile['email'], 'buyer@example.com');
+    expect(storedCookies, 'xv_customer=phone-session');
+    api.close();
+  });
+
+  test('replaces the phone OTP challenge with a customer session after email 2FA',
+      () async {
+    String? storedCookies;
+    when(() => storage.read(key: any(named: 'key')))
+        .thenAnswer((_) async => storedCookies);
+    when(
+      () => storage.write(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((invocation) async {
+      storedCookies =
+          invocation.namedArguments[#value] as String;
+    });
+    when(() => storage.delete(key: any(named: 'key'))).thenAnswer((_) async {
+      storedCookies = null;
+    });
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/customer/phone-login/verify') {
+        return http.Response(
+          '{"ok":true,"secondFactorRequired":true}',
+          200,
+          headers: {
+            'set-cookie':
+                'xv_customer_2fa=challenge-id; Path=/; HttpOnly; Secure; Max-Age=300',
+          },
+        );
+      }
+
+      expect(request.url.path, '/api/customer/otp/verify');
+      expect(request.headers['cookie'], 'xv_customer_2fa=challenge-id');
+      return http.Response(
+        '{"ok":true,"redirect":"/"}',
+        200,
+        headers: {
+          'set-cookie':
+              'xv_customer_2fa=; Path=/; Max-Age=0, xv_customer=final-session; Path=/; HttpOnly; Secure; SameSite=Lax',
+        },
+      );
+    });
+    final api = ApiClient(client: client, storage: storage);
+
+    final challenge = await api.post(
+      '/api/customer/phone-login/verify',
+      body: {'phone': '+8801700000000', 'code': '123456'},
+    );
+    expect(challenge['secondFactorRequired'], isTrue);
+    expect(storedCookies, 'xv_customer_2fa=challenge-id');
+
+    await api.post(
+      '/api/customer/otp/verify',
+      body: {'email': 'buyer@example.com', 'code': '654321'},
+    );
+
+    expect(storedCookies, 'xv_customer=final-session');
+    api.close();
+  });
+
 }
