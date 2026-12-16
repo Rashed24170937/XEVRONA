@@ -196,7 +196,7 @@ class _LicenseInformationPage extends StatelessWidget {
         title: Text(isBangla ? 'লাইসেন্স তথ্য' : 'License Information'),
       ),
       body: FutureBuilder<List<LicenseEntry>>(
-        future: Future<List<LicenseEntry>>.value(future),
+        future: future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
