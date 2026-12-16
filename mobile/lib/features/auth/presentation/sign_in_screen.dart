@@ -164,6 +164,34 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
+  Future<void> _openForgotPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => _error = 'Enter your email address first.');
+      return;
+    }
+    setState(() { _loading = true; _error = null; });
+    try {
+      await widget.repository.requestPasswordResetCode(email: email);
+      if (!mounted) return;
+      setState(() {
+        _forgotMode = true;
+        _codeSent = true;
+        _secondFactor = false;
+        _passwordMode = false;
+        _registerMode = false;
+        _codeController.clear();
+        _passwordController.clear();
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not send a reset code. Please try again.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   Future<void> _verifyCode() async {
     setState(() {
       _loading = true;
