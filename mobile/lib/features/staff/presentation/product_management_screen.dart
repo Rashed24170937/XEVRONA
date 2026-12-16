@@ -114,7 +114,11 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   }
 
 
-  Future<void> _pickProductImages(TextEditingController controller) async {
+  Future<void> _pickProductImages(
+    TextEditingController controller,
+    StateSetter setDialogState,
+    BuildContext dialogContext,
+  ) async {
     if (!can('canCreateProducts') && !can('canEditProducts')) return;
     final current = controller.text
         .split('\n')
@@ -143,7 +147,8 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
       ));
     }
 
-    setState(() => _saving = true);
+    if (!dialogContext.mounted) return;
+    setDialogState(() => _saving = true);
     var added = 0;
     try {
       for (final file in files) {
@@ -184,7 +189,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
         ));
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (dialogContext.mounted) setDialogState(() => _saving = false);
     }
   }
 
@@ -309,7 +314,13 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: OutlinedButton.icon(
-                          onPressed: _saving ? null : () => _pickProductImages(images),
+                          onPressed: _saving
+                              ? null
+                              : () => _pickProductImages(
+                                    images,
+                                    setDialogState,
+                                    dialogContext,
+                                  ),
                           icon: const Icon(Icons.photo_library_outlined),
                           label: Text(tr(
                             'Choose and upload images',
