@@ -453,23 +453,56 @@ class _SignInScreenState extends State<SignInScreen> {
                           : tr(_registerMode ? 'Create account and send code' : 'Send code', _registerMode ? 'অ্যাকাউন্ট তৈরি ও কোড পাঠান' : 'কোড পাঠান'),
                     ),
             ),
-            if (!_codeSent) ...[
+            if (!_codeSent && _registerMode) ...[
               TextButton(
                 onPressed: _loading
                     ? null
                     : () => setState(() {
-                          _registerMode = !_registerMode;
-                          _passwordMode = !_registerMode;
+                          _registerMode = false;
+                          _passwordMode = true;
                           _passwordController.clear();
                           _confirmPasswordController.clear();
                           _nameController.clear();
                           _error = null;
                         }),
-                child: Text(
-                  _registerMode
-                      ? tr('Back to sign in', 'লগইনে ফিরে যান')
-                      : tr('Create account', 'নতুন অ্যাকাউন্ট তৈরি করুন'),
-                ),
+                child: Text(tr('Back to sign in', 'লগইনে ফিরে যান')),
+              ),
+            ],
+            if (!_codeSent && !_registerMode && _passwordMode) ...[
+              TextButton(
+                onPressed: _loading
+                    ? null
+                    : () => setState(() {
+                          _registerMode = true;
+                          _passwordMode = true;
+                          _passwordController.clear();
+                          _confirmPasswordController.clear();
+                          _nameController.clear();
+                          _error = null;
+                        }),
+                child: Text(tr('Create account', 'নতুন অ্যাকাউন্ট তৈরি করুন')),
+              ),
+              TextButton(
+                onPressed: _loading
+                    ? null
+                    : () => setState(() {
+                          _passwordMode = false;
+                          _nameController.clear();
+                          _error = null;
+                        }),
+                child: Text(tr('Sign in with email code', 'ইমেইল কোড দিয়ে লগইন')),
+              ),
+            ],
+            if (!_codeSent && !_registerMode && !_passwordMode) ...[
+              TextButton(
+                onPressed: _loading
+                    ? null
+                    : () => setState(() {
+                          _passwordMode = true;
+                          _nameController.clear();
+                          _error = null;
+                        }),
+                child: Text(tr('Sign in with password', 'পাসওয়ার্ড দিয়ে লগইন')),
               ),
             ],
             if (!_codeSent && !_registerMode && _passwordMode) ...[
