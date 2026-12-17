@@ -25,7 +25,8 @@ android {
     defaultConfig {
         applicationId = "shop.xevrona.xevrona_mobile"
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        // Google Play submissions from 31 Aug 2026 require Android 16 / API 36+.
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
