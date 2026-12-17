@@ -1058,7 +1058,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         content: Text(
           tr(
             'This permanently removes your XEVRONA customer account, saved addresses, linked sign-in methods and account activity. Order and financial records may be retained where required, with direct customer identifiers removed. This action cannot be undone.',
-            'এতে আপনার XEVRONA অ্যাকাউন্ট, সংরক্ষিত ঠিকানা, যুক্ত লগইন পদ্ধতি ও অ্যাকাউন্ট কার্যকলাপ স্থায়ীভাবে মুছে যাবে। আইনগত প্রয়োজনে অর্ডার ও আর্থিক রেকর্ড রাখা হতে পারে, তবে সরাসরি পরিচয় শনাক্তকারী তথ্য সরানো হবে। এই কাজ ফিরিয়ে নেওয়া যাবে।',
+            'এতে আপনার XEVRONA অ্যাকাউন্ট, সংরক্ষিত ঠিকানা, যুক্ত লগইন পদ্ধতি ও অ্যাকাউন্ট কার্যকলাপ স্থায়ীভাবে মুছে যাবে। আইনগত প্রয়োজনে অর্ডার ও আর্থিক রেকর্ড রাখা হতে পারে, তবে সরাসরি পরিচয় শনাক্তকারী তথ্য সরানো হবে। এই কাজ ফিরিয়ে নেওয়া যাবে না।',
           ),
         ),
         actions: [
