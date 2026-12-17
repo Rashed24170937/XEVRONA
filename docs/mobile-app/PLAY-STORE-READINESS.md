@@ -31,8 +31,8 @@
 - [ ] Complete a successful CI run for the current flavor split and API 36 target.
 - [ ] Build and inspect a signed Play AAB without creating a GitHub release or submitting to Play.
 - [ ] Verify the Play flavor's merged manifest contains no `REQUEST_INSTALL_PACKAGES`.
-- [ ] Implement real in-app account deletion and a public external deletion-request path. The current Settings screen explicitly says account deletion is not enabled; this is a submission blocker for an app that allows account creation.
-- [ ] Verify the public privacy-policy URL is active, public, non-geofenced, and accurately describes all data collection/sharing.
+- [ ] Run CI for the verified email-code account deletion flow and Prisma migration; deploy the public `/account-deletion` and `/pages/privacy` pages to the production website only after the owner approves the website change. The mobile branch now contains in-app deletion, order-record identifier minimization, and a public deletion-instructions page. The external email request path still requires support operations to complete the request.
+- [ ] Verify `https://xevrona.shop/pages/privacy` and `https://xevrona.shop/account-deletion` are active, public, non-geofenced, and accurately describe all data collection/sharing after the website change is approved and deployed.
 - [ ] Complete the Play Console Data safety declarations based on actual SDK/network behavior.
 - [ ] Decide Play App Signing configuration and confirm whether direct APK users can update to Play installs without reinstalling. Register the final Play app-signing fingerprints with OAuth/API providers as needed.
 - [ ] Prepare store listing, icon, screenshots, feature graphic, contact details, content rating, and app-access instructions.
