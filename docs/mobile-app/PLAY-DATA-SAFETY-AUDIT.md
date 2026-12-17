@@ -26,7 +26,7 @@
 | Photos and videos — photos | Customer profile photo upload accepts JPG/PNG/WebP up to 5 MB and stores an image URL in the customer record | User-selected photo uploaded to object storage |
 | App activity — orders / app interactions | Account and order services retain order history and account activity needed to operate the marketplace | Order history is processed; full event/analytics collection has not been established |
 | Device or other IDs | Firebase Cloud Messaging registration token is associated with a customer or staff account for order notifications | Device/app notification token collected when push is enabled |
-| Financial info | Privacy text says payment providers process payment information; payment provider implementation and exact mobile handoff were not fully audited in this pass | Must inspect actual checkout/payment flow and provider contracts before declaring |
+| Financial info | Native Flutter checkout currently hardcodes Cash on Delivery (COD); it sends order amount and COD method to XEVRONA backend but does not collect card/bank credentials or launch an online payment SDK | No in-app online payment data flow evidenced in this build; re-audit if online payment is added to native app |
 | Messages / support content | Privacy text identifies support messages; backend support workflow was not fully traced here | Verify exact fields, retention and provider access before declaration |
 
 ## Third-party processing evidenced or indicated
@@ -55,7 +55,7 @@
 
 ## Outstanding before answering Play Console Data safety
 
-1. Trace the full checkout/payment flow and name every payment processor; determine whether card/bank/payment credentials ever pass through XEVRONA servers or only provider-hosted pages/SDKs.
+1. Before adding native online payments, trace the selected payment processor and determine whether card/bank/payment credentials pass through XEVRONA servers or provider-hosted pages/SDKs. Current native app checkout is COD-only.
 2. Inspect production Firebase configuration and SDK manifests/dependency graph for any additional collection (including diagnostics, crash reporting, analytics, advertising ID or device identifiers).
 3. Inventory backend hosting, database, email, object-storage and geocoding processors, their regions, data sharing and retention.
 4. Verify push-token and avatar deletion in the live service; verify data deletion requests and support handling end to end.
