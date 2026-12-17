@@ -616,6 +616,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       MaterialPageRoute<void>(
         builder: (_) => ProductDetailsScreen(
           product: product,
+          apiClient: widget.apiClient,
           isBangla: _bn,
           onAddToCart: (quantity, variantId, _) =>
               _addToCart(product, quantity: quantity, variantId: variantId),
