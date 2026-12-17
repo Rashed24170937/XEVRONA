@@ -1052,11 +1052,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(tr('Permanently delete account?', 'স্থায়ীভাবে অ্যাকাউন্ট মুছবেন?')),
-        content: Text(tr(
-          'This permanently removes your XEVRONA customer account, saved addresses, linked sign-in methods and account activity. Order and financial records may be retained where required, with direct customer identifiers removed. This action cannot be undone.',
-          'এতে আপনার XEVRONA অ্যাকাউন্ট, সংরক্ষিত ঠিকানা, যুক্ত লগইন পদ্ধতি ও অ্যাকাউন্ট কার্যকলাপ স্থায়ীভাবে মুছে যাবে। আইনগত প্রয়োজনে অর্ডার ও আর্থিক রেকর্ড রাখা হতে পারে, তবে সরাসরি পরিচয় শনাক্তকারী তথ্য সরানো হবে। এই কাজ ফিরিয়ে নেওয়া যাবে না।',
-        )),
+        title: Text(
+          tr('Permanently delete account?', 'স্থায়ীভাবে অ্যাকাউন্ট মুছবেন?'),
+        ),
+        content: Text(
+          tr(
+            'This permanently removes your XEVRONA customer account, saved addresses, linked sign-in methods and account activity. Order and financial records may be retained where required, with direct customer identifiers removed. This action cannot be undone.',
+            'এতে আপনার XEVRONA অ্যাকাউন্ট, সংরক্ষিত ঠিকানা, যুক্ত লগইন পদ্ধতি ও অ্যাকাউন্ট কার্যকলাপ স্থায়ীভাবে মুছে যাবে। আইনগত প্রয়োজনে অর্ডার ও আর্থিক রেকর্ড রাখা হতে পারে, তবে সরাসরি পরিচয় শনাক্তকারী তথ্য সরানো হবে। এই কাজ ফিরিয়ে নেওয়া যাবে।',
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -1076,19 +1080,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await widget.apiClient.post('/api/customer/account-deletion/request');
       if (!mounted) return;
+
       final code = await showDialog<String>(
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          title: Text(tr('Verify account deletion', 'অ্যাকাউন্ট মুছে ফেলা যাচাই')),
+          title: Text(
+            tr('Verify account deletion', 'অ্যাকাউন্ট মুছে ফেলা যাচাই'),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tr(
-                'A 6-digit code was sent to your registered email. It expires in 10 minutes.',
-                'আপনার নিবন্ধিত ইমেইলে ৬ সংখ্যার কোড পাঠানো হয়েছে। ১০ মিনিটের মধ্যে কোডটি ব্যবহার করুন।',
-              )),
+              Text(
+                tr(
+                  'A 6-digit code was sent to your registered email. It expires in 10 minutes.',
+                  'আপনার নিবন্ধিত ইমেইলে ৬ সংখ্যার কোড পাঠানো হয়েছে। ১০ মিনিটের মধ্যে কোডটি ব্যবহার করুন।',
+                ),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: codeController,
@@ -1111,7 +1120,65 @@ class _SettingsScreenState extends State<SettingsScreen> {
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () {
                 final value = codeController.text.trim();
-                if (RegExp(r'^\\d{6}
+                if (RegExp(r'^\\d{6}$').hasMatch(value)) {
+                  Navigator.pop(dialogContext, value);
+                }
+              },
+              child: Text(tr('Delete permanently', 'স্থায়ীভাবে মুছুন')),
+            ),
+          ],
+        ),
+      );
+      if (code == null || !mounted) return;
+
+      await widget.apiClient.post(
+        '/api/customer/account-deletion/confirm',
+        body: {'code': code},
+      );
+      await widget.apiClient.clearCustomerSession();
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            tr(
+              'Your XEVRONA account has been deleted.',
+              'আপনার XEVRONA অ্যাকাউন্ট মুছে ফেলা হয়েছে।',
+            ),
+          ),
+        ),
+      );
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (_) => SignInScreen(
+            repository: AuthRepository(widget.apiClient),
+          ),
+        ),
+        (route) => false,
+      );
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              tr(
+                'Account deletion could not be completed. Please try again.',
+                'অ্যাকাউন্ট মুছে ফেলা যায়নি। আবার চেষ্টা করুন।',
+              ),
+            ),
+          ),
+        );
+      }
+    } finally {
+      codeController.dispose();
+    }
+  }
 
   Future<void> _setPushEnabled(bool enabled) async {
     if (_pushBusy) return;
