@@ -140,6 +140,71 @@ jobs:
             exit 1
           fi
 
+      - name: Configure signing for installable update APK
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.XEVRONA_ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.XEVRONA_ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.XEVRONA_ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.XEVRONA_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_STORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/xevrona-upload-key.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=xevrona-upload-key.jks
+          EOF
+
+      - name: Verify signing key and build signed update APK
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          APK_SIGNER="$BUILD_TOOLS/apksigner"
+          curl --fail --location --retry 3 --retry-all-errors --silent --show-error \
+            -H "Accept: application/octet-stream" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/Rashed24170937/XEVRONA/releases/assets/884720802" \
+            --output /tmp/xevrona-previous.apk
+          test -s /tmp/xevrona-previous.apk
+          unzip -tq /tmp/xevrona-previous.apk
+          PREVIOUS_CERT="$("$APK_SIGNER" verify --print-certs /tmp/xevrona-previous.apk | awk -F': ' '/certificate SHA-256 digest:/ {print $NF; exit}')"
+          test -n "$PREVIOUS_CERT"
+          FIREBASE_API_KEY="$(jq -r '.client[0].api_key[0].current_key' android/app/google-services.json)"
+          FIREBASE_APP_ID="$(jq -r '.client[0].client_info.mobilesdk_app_id' android/app/google-services.json)"
+          FIREBASE_SENDER_ID="$(jq -r '.project_info.project_number' android/app/google-services.json)"
+          FIREBASE_PROJECT_ID="$(jq -r '.project_info.project_id' android/app/google-services.json)"
+          flutter build apk --release --flavor direct --no-pub --dart-define="FIREBASE_API_KEY=$FIREBASE_API_KEY" --dart-define="FIREBASE_APP_ID=$FIREBASE_APP_ID" --dart-define="FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_SENDER_ID" --dart-define="FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
+          APK="build/app/outputs/flutter-apk/app-direct-release.apk"
+          NEW_CERT="$("$APK_SIGNER" verify --print-certs "$APK" | awk -F': ' '/certificate SHA-256 digest:/ {print $NF; exit}')"
+          test -n "$NEW_CERT"
+          if [ "$NEW_CERT" != "$PREVIOUS_CERT" ]; then
+            echo "::error::Signing certificate mismatch; this APK cannot update the installed app."
+            exit 1
+          fi
+          cp "$APK" build/app/outputs/flutter-apk/xevrona-android-update.apk
+          echo "Signed APK version: $(sed -n 's/^version: //p' pubspec.yaml)"
+          echo "Signing certificate matches the previous release."
+
+      - name: Upload signed Android update APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: xevrona-android-signed-update
+          path: mobile/build/app/outputs/flutter-apk/xevrona-android-update.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload Android debug APK
         uses: actions/upload-artifact@v7
         with:
