@@ -69,6 +69,10 @@ void main() {
       ),
     ).thenAnswer((_) async {});
 
+    final expectedProducts = [
+      {'id': 'p1', 'name': 'Bag'},
+      {'id': 'p2', 'name': 'Shoes'},
+    ];
     await repository.save([
       {'id': 'p1', 'name': 'Bag'},
       {'id': 'p1', 'name': 'Duplicate'},
@@ -78,8 +82,7 @@ void main() {
     verify(
       () => storage.write(
         key: WishlistRepository.storageKey,
-        value:
-            '[{"id":"p1","name":"Bag"},{"id":"p2","name":"Shoes"}]',
+        value: jsonEncode(expectedProducts),
       ),
     ).called(1);
   });
