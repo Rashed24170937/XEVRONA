@@ -2,6 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_theme.dart';
 
@@ -110,6 +111,25 @@ class LegalInformationScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            if (kind == LegalInformationKind.privacy) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse('https://xevrona.shop/pages/privacy'),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.open_in_new),
+                label: Text(_t('Open public Privacy Policy', 'অনলাইন গোপনীয়তা নীতি খুলুন')),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse('https://xevrona.shop/account-deletion'),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(_t('Account deletion information', 'অ্যাকাউন্ট মুছে ফেলার তথ্য')),
+              ),
+            ],
             const SizedBox(height: 8),
             Text(
               _t(
