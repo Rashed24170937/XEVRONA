@@ -1,3 +1,4 @@
+-- One review per customer and product; ratings are constrained to five stars.
 CREATE TABLE "ProductReview" (
   "id" TEXT NOT NULL,
   "productId" TEXT NOT NULL,
