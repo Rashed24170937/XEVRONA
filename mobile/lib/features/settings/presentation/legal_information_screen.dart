@@ -119,7 +119,9 @@ class LegalInformationScreen extends StatelessWidget {
                   mode: LaunchMode.externalApplication,
                 ),
                 icon: const Icon(Icons.open_in_new),
-                label: Text(_t('Open public Privacy Policy', 'অনলাইন গোপনীয়তা নীতি খুলুন')),
+                label: Text(
+                  _t('Open public Privacy Policy', 'অনলাইন গোপনীয়তা নীতি খুলুন'),
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: () => launchUrl(
@@ -127,7 +129,9 @@ class LegalInformationScreen extends StatelessWidget {
                   mode: LaunchMode.externalApplication,
                 ),
                 icon: const Icon(Icons.delete_outline),
-                label: Text(_t('Account deletion information', 'অ্যাকাউন্ট মুছে ফেলার তথ্য')),
+                label: Text(
+                  _t('Account deletion information', 'অ্যাকাউন্ট মুছে ফেলার তথ্য'),
+                ),
               ),
             ],
             const SizedBox(height: 8),
