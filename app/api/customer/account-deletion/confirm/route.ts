@@ -53,18 +53,29 @@ export async function POST(req: Request) {
 
   try {
     await prisma.$transaction(async (tx) => {
-      // Preserve financial/order line-item records while removing direct customer identifiers.
+      const orderOwner = {
+        email: { equals: normalizeEmail(customer.email), mode: 'insensitive' as const },
+      };
+      // Keep the minimum delivery details on open orders so account deletion
+      // cannot interrupt an order already being fulfilled.
       await tx.order.updateMany({
-        where: { email: { equals: normalizeEmail(customer.email), mode: 'insensitive' } },
+        where: {
+          ...orderOwner,
+          status: { in: ['DELIVERED', 'CANCELLED', 'RETURNED'] },
+        },
         data: {
-          email: null,
           name: 'Deleted customer',
           phone: 'REDACTED',
           address: 'REDACTED',
           district: 'REDACTED',
           note: null,
-          senderNumber: null,
         },
+      });
+      // Keep accounting/order line items, but detach every order from the deleted
+      // account and remove payment sender contact details.
+      await tx.order.updateMany({
+        where: orderOwner,
+        data: { email: null, senderNumber: null },
       });
       await tx.customer.delete({ where: { id: customer.id } });
     });
