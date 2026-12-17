@@ -32,7 +32,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   late bool _isWishlisted = widget.isWishlisted;
   String? _selectedColor;
   String? _selectedSize;
-  final TextEditingController _reviewCommentController = TextEditingController();
+  final TextEditingController _reviewCommentController =
+      TextEditingController();
   List<Map<String, dynamic>> _reviews = [];
   double _averageRating = 0;
   int _reviewCount = 0;
@@ -74,7 +75,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       final raw = result['reviews'];
       setState(() {
         _reviews = raw is List
-            ? raw.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+            ? raw
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList()
             : [];
         _averageRating = (result['averageRating'] as num?)?.toDouble() ?? 0;
         _reviewCount = result['reviewCount'] is num
@@ -103,7 +107,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       await _loadReviews();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Your verified review was saved.', 'আপনার যাচাইকৃত রিভিউ সংরক্ষিত হয়েছে।'))),
+        SnackBar(
+            content: Text(tr('Your verified review was saved.',
+                'আপনার যাচাইকৃত রিভিউ সংরক্ষিত হয়েছে।'))),
       );
     } on ApiException catch (error) {
       if (!mounted) return;
@@ -113,7 +119,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('Could not submit your review.', 'রিভিউ জমা দেওয়া যায়নি।'))),
+        SnackBar(
+            content: Text(
+                tr('Could not submit your review.', 'রিভিউ জমা দেওয়া যায়নি।'))),
       );
     } finally {
       if (mounted) setState(() => _reviewSubmitting = false);
@@ -407,7 +415,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   const Divider(height: 32),
                   Text(
                     tr('Customer reviews', 'ক্রেতাদের রিভিউ'),
-                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppTheme.navy),
+                    style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        color: AppTheme.navy),
                   ),
                   const SizedBox(height: 6),
                   Row(
@@ -423,21 +434,33 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(tr('Write a review (delivered order required)', 'রিভিউ লিখুন (ডেলিভারি সম্পন্ন অর্ডার প্রয়োজন)')),
+                  Text(tr('Write a review (delivered order required)',
+                      'রিভিউ লিখুন (ডেলিভারি সম্পন্ন অর্ডার প্রয়োজন)')),
                   const SizedBox(height: 6),
                   Row(
-                    children: List.generate(5, (index) => IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: _reviewSubmitting ? null : () => setState(() => _reviewRating = index + 1),
-                      icon: Icon(index < _reviewRating ? Icons.star : Icons.star_border, color: const Color(0xFFE5A000), size: 28),
-                    )),
+                    children: List.generate(
+                        5,
+                        (index) => IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: _reviewSubmitting
+                                  ? null
+                                  : () =>
+                                      setState(() => _reviewRating = index + 1),
+                              icon: Icon(
+                                  index < _reviewRating
+                                      ? Icons.star
+                                      : Icons.star_border,
+                                  color: const Color(0xFFE5A000),
+                                  size: 28),
+                            )),
                   ),
                   TextField(
                     controller: _reviewCommentController,
                     maxLength: 1000,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      hintText: tr('Share your experience...', 'আপনার অভিজ্ঞতা লিখুন...'),
+                      hintText: tr('Share your experience...',
+                          'আপনার অভিজ্ঞতা লিখুন...'),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -446,9 +469,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     child: OutlinedButton.icon(
                       onPressed: _reviewSubmitting ? null : _submitReview,
                       icon: _reviewSubmitting
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.rate_review_outlined),
-                      label: Text(tr('Submit verified review', 'যাচাইকৃত রিভিউ জমা দিন')),
+                      label: Text(tr(
+                          'Submit verified review', 'যাচাইকৃত রিভিউ জমা দিন')),
                     ),
                   ),
                   if (_reviewsLoading)
@@ -459,7 +486,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   else if (_reviews.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(tr('Be the first to share feedback after your delivery.', 'ডেলিভারির পর প্রথম রিভিউটি আপনিই দিন।')),
+                      child: Text(tr(
+                          'Be the first to share feedback after your delivery.',
+                          'ডেলিভারির পর প্রথম রিভিউটি আপনিই দিন।')),
                     )
                   else
                     ..._reviews.map((review) {
@@ -477,9 +506,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                             children: [
                               Row(
                                 children: [
-                                  Expanded(child: Text(customer['name']?.toString() ?? tr('Customer', 'ক্রেতা'), style: const TextStyle(fontWeight: FontWeight.w800))),
+                                  Expanded(
+                                      child: Text(
+                                          customer['name']?.toString() ??
+                                              tr('Customer', 'ক্রেতা'),
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w800))),
                                   if (review['verifiedPurchase'] == true)
-                                    const Icon(Icons.verified, size: 17, color: Colors.green),
+                                    const Icon(Icons.verified,
+                                        size: 17, color: Colors.green),
                                   const SizedBox(width: 4),
                                   Text('$rating/5'),
                                 ],
