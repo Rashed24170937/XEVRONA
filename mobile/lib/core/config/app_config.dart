@@ -9,6 +9,12 @@ class AppConfig {
     defaultValue: 'https://xevrona.shop',
   );
 
+  // Play builds rely on Google Play for updates, never the direct APK installer.
+  static const isPlayStoreBuild = bool.fromEnvironment(
+    'XEVRONA_PLAY_STORE_BUILD',
+    defaultValue: false,
+  );
+
   // Public Firebase client identifiers; never put service-account secrets here.
   static const firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
   static const firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
