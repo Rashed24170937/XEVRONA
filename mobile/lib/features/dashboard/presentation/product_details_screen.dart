@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({
     required this.product,
+    required this.apiClient,
     required this.isBangla,
     required this.onAddToCart,
     required this.isWishlisted,
@@ -13,6 +15,7 @@ class ProductDetailsScreen extends StatefulWidget {
   });
 
   final Map<String, dynamic> product;
+  final ApiClient apiClient;
   final bool isBangla;
   final void Function(int quantity, String? variantId, int unitPrice)
       onAddToCart;
@@ -29,17 +32,91 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   late bool _isWishlisted = widget.isWishlisted;
   String? _selectedColor;
   String? _selectedSize;
+  final TextEditingController _reviewCommentController = TextEditingController();
+  List<Map<String, dynamic>> _reviews = [];
+  double _averageRating = 0;
+  int _reviewCount = 0;
+  int _reviewRating = 5;
+  bool _reviewsLoading = true;
+  bool _reviewSubmitting = false;
 
   String tr(String en, String bn) => widget.isBangla ? bn : en;
 
   @override
   void initState() {
     super.initState();
+    _loadReviews();
     final raw = widget.product['variants'];
     if (raw is List && raw.whereType<Map>().isNotEmpty) {
       final first = raw.whereType<Map>().first;
       _selectedColor = (first['color'] ?? first['colour'] ?? '').toString();
       _selectedSize = (first['size'] ?? '').toString();
+    }
+  }
+
+  @override
+  void dispose() {
+    _reviewCommentController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadReviews() async {
+    final id = widget.product['id']?.toString() ?? '';
+    if (id.isEmpty) {
+      if (mounted) setState(() => _reviewsLoading = false);
+      return;
+    }
+    try {
+      final result = await widget.apiClient.get(
+        '/api/mobile/products/${Uri.encodeComponent(id)}/reviews',
+      );
+      if (!mounted) return;
+      final raw = result['reviews'];
+      setState(() {
+        _reviews = raw is List
+            ? raw.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList()
+            : [];
+        _averageRating = (result['averageRating'] as num?)?.toDouble() ?? 0;
+        _reviewCount = result['reviewCount'] is num
+            ? (result['reviewCount'] as num).toInt()
+            : 0;
+        _reviewsLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _reviewsLoading = false);
+    }
+  }
+
+  Future<void> _submitReview() async {
+    final id = widget.product['id']?.toString() ?? '';
+    if (id.isEmpty || _reviewSubmitting) return;
+    setState(() => _reviewSubmitting = true);
+    try {
+      await widget.apiClient.post(
+        '/api/mobile/products/${Uri.encodeComponent(id)}/reviews',
+        body: {
+          'rating': _reviewRating,
+          'comment': _reviewCommentController.text.trim(),
+        },
+      );
+      _reviewCommentController.clear();
+      await _loadReviews();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Your verified review was saved.', 'আপনার যাচাইকৃত রিভিউ সংরক্ষিত হয়েছে।'))),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Could not submit your review.', 'রিভিউ জমা দেওয়া যায়নি।'))),
+      );
+    } finally {
+      if (mounted) setState(() => _reviewSubmitting = false);
     }
   }
 
@@ -327,6 +404,95 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  const Divider(height: 32),
+                  Text(
+                    tr('Customer reviews', 'ক্রেতাদের রিভিউ'),
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppTheme.navy),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.star, color: Color(0xFFE5A000)),
+                      const SizedBox(width: 5),
+                      Text(
+                        _reviewCount == 0
+                            ? tr('No ratings yet', 'এখনও কোনো রেটিং নেই')
+                            : '${_averageRating.toStringAsFixed(1)} / 5  •  $_reviewCount',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(tr('Write a review (delivered order required)', 'রিভিউ লিখুন (ডেলিভারি সম্পন্ন অর্ডার প্রয়োজন)')),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: List.generate(5, (index) => IconButton(
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _reviewSubmitting ? null : () => setState(() => _reviewRating = index + 1),
+                      icon: Icon(index < _reviewRating ? Icons.star : Icons.star_border, color: const Color(0xFFE5A000), size: 28),
+                    )),
+                  ),
+                  TextField(
+                    controller: _reviewCommentController,
+                    maxLength: 1000,
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                      hintText: tr('Share your experience...', 'আপনার অভিজ্ঞতা লিখুন...'),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _reviewSubmitting ? null : _submitReview,
+                      icon: _reviewSubmitting
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.rate_review_outlined),
+                      label: Text(tr('Submit verified review', 'যাচাইকৃত রিভিউ জমা দিন')),
+                    ),
+                  ),
+                  if (_reviewsLoading)
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (_reviews.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(tr('Be the first to share feedback after your delivery.', 'ডেলিভারির পর প্রথম রিভিউটি আপনিই দিন।')),
+                    )
+                  else
+                    ..._reviews.map((review) {
+                      final customer = review['customer'] is Map
+                          ? Map<String, dynamic>.from(review['customer'] as Map)
+                          : <String, dynamic>{};
+                      final rating = number(review['rating']).clamp(1, 5);
+                      final comment = review['comment']?.toString() ?? '';
+                      return Card(
+                        margin: const EdgeInsets.only(top: 8),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(child: Text(customer['name']?.toString() ?? tr('Customer', 'ক্রেতা'), style: const TextStyle(fontWeight: FontWeight.w800))),
+                                  if (review['verifiedPurchase'] == true)
+                                    const Icon(Icons.verified, size: 17, color: Colors.green),
+                                  const SizedBox(width: 4),
+                                  Text('$rating/5'),
+                                ],
+                              ),
+                              if (comment.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(comment),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
                 ],
               ),
             ),
