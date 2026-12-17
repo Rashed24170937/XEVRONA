@@ -129,7 +129,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: xevrona-android-debug
-          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          path: mobile/build/app/outputs/flutter-apk/app-direct-debug.apk
           archive: false
           if-no-files-found: error
           retention-days: 7
