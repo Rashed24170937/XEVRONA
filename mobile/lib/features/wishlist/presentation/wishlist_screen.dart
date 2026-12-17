@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_theme.dart';
 
 class WishlistScreen extends StatefulWidget {
@@ -31,6 +32,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   }
 
   String tr(String en, String bn) => widget.isBangla ? bn : en;
+
   int number(dynamic value) =>
       value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
@@ -45,13 +47,25 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.favorite_border, size: 58, color: AppTheme.navySoft),
+                    const Icon(
+                      Icons.favorite_border,
+                      size: 58,
+                      color: AppTheme.navySoft,
+                    ),
                     const SizedBox(height: 14),
-                    Text(tr('Your wishlist is empty.', 'আপনার পছন্দের তালিকা খালি।'),
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      tr(
+                        'Your wishlist is empty.',
+                        'আপনার পছন্দের তালিকা খালি।',
+                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 6),
                     Text(
-                      tr('Save products you would like to revisit.', 'পরে দেখতে চান এমন পণ্য এখানে সংরক্ষণ করুন।'),
+                      tr(
+                        'Save products you would like to revisit.',
+                        'পরে দেখতে চান এমন পণ্য এখানে সংরক্ষণ করুন।',
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -77,41 +91,74 @@ class _WishlistScreenState extends State<WishlistScreen> {
                     ? variantStock
                     : number(product['stock']);
                 final images = product['images'];
-                final image = images is List && images.isNotEmpty ? images.first.toString() : '';
+                final image = images is List && images.isNotEmpty
+                    ? images.first.toString()
+                    : '';
+
                 return Card(
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     leading: SizedBox(
                       width: 58,
                       height: 58,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(9),
                         child: image.isEmpty
-                            ? const ColoredBox(color: Color(0xFFECEAE3), child: Icon(Icons.image_outlined))
-                            : Image.network(image, fit: BoxFit.cover,
+                            ? const ColoredBox(
+                                color: Color(0xFFECEAE3),
+                                child: Icon(Icons.image_outlined),
+                              )
+                            : Image.network(
+                                image,
+                                fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => const ColoredBox(
-                                  color: Color(0xFFECEAE3), child: Icon(Icons.broken_image_outlined))),
+                                  color: Color(0xFFECEAE3),
+                                  child: Icon(Icons.broken_image_outlined),
+                                ),
+                              ),
                       ),
                     ),
-                    title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text('৳$price BDT • ${stock > 0 ? tr('In stock', 'স্টকে আছে') : tr('Out of stock', 'স্টক শেষ')}'),
+                    title: Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      '৳$price BDT • ${stock > 0 ? tr('In stock', 'স্টকে আছে') : tr('Out of stock', 'স্টক শেষ')}',
+                    ),
                     onTap: () => widget.onOpenProduct(product),
                     trailing: PopupMenuButton<String>(
                       tooltip: tr('Product actions', 'পণ্যের কাজ'),
                       onSelected: (value) {
                         if (value == 'remove') {
-                          setState(() => _products.removeWhere(
-                                (item) => item['id']?.toString() == product['id']?.toString(),
-                              ));
+                          setState(
+                            () => _products.removeWhere(
+                              (item) =>
+                                  item['id']?.toString() ==
+                                  product['id']?.toString(),
+                            ),
+                          );
                           widget.onRemove(product);
                         }
-                        if (value == 'cart' && stock > 0) widget.onAddToCart(product);
+                        if (value == 'cart' && stock > 0) {
+                          widget.onAddToCart(product);
+                        }
                       },
                       itemBuilder: (_) => [
-                        if (stock > 0) PopupMenuItem(value: 'cart', child: Text(tr('Add to cart', 'কার্টে যোগ করুন'))),
-                        PopupMenuItem(value: 'remove', child: Text(tr('Remove', 'সরিয়ে ফেলুন'))),
+                        if (stock > 0)
+                          PopupMenuItem(
+                            value: 'cart',
+                            child: Text(tr('Add to cart', 'কার্টে যোগ করুন')),
+                          ),
+                        PopupMenuItem(
+                          value: 'remove',
+                          child: Text(tr('Remove', 'সরিয়ে ফেলুন')),
+                        ),
                       ],
                     ),
                   ),
