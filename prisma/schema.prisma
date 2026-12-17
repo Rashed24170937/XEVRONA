@@ -97,6 +97,7 @@ model Customer {
   mobileOAuthTickets MobileOAuthTicket[]
   mobileOAuthLinkIntents MobileOAuthLinkIntent[]
   mobilePushTokens MobilePushToken[]
+  accountDeletionChallenges CustomerAccountDeletionChallenge[]
 
   @@index([phone])
 }
@@ -311,4 +312,19 @@ model MobilePushToken {
 
   @@index([customerId, lastSeenAt])
   @@index([staffId, lastSeenAt])
+}
+
+
+model CustomerAccountDeletionChallenge {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int      @default(0)
+  used       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([customerId, createdAt])
+  @@index([expiresAt])
 }
