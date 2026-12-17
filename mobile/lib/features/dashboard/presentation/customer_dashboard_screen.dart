@@ -60,6 +60,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   final Map<String, int> _cart = {};
   final Map<String, String?> _cartVariantIds = {};
   final List<Map<String, dynamic>> _wishlist = [];
+  bool _wishlistLoaded = false;
   late final WishlistRepository _wishlistRepository = WishlistRepository();
   late final CartRepository _cartRepository = CartRepository();
   final _searchController = TextEditingController();
@@ -484,8 +485,10 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
         _wishlist
           ..clear()
           ..addAll(saved);
+        _wishlistLoaded = true;
       });
     } catch (_) {
+      if (mounted) setState(() => _wishlistLoaded = true);
       // Keep the shop usable if secure local storage is temporarily unavailable.
     }
   }
@@ -497,6 +500,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   }
 
   Future<void> _toggleWishlist(Map<String, dynamic> product) async {
+    if (!_wishlistLoaded) await _loadWishlist();
     final id = product['id']?.toString() ?? '';
     if (id.isEmpty) return;
     final existing = _wishlist.indexWhere(
@@ -528,7 +532,14 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           isBangla: _bn,
           onOpenProduct: _openProduct,
           onRemove: (product) => _toggleWishlist(product),
-          onAddToCart: (product) => _addToCart(product),
+          onAddToCart: (product) {
+            final variants = product['variants'];
+            if (variants is List && variants.isNotEmpty) {
+              _openProduct(product);
+            } else {
+              _addToCart(product);
+            }
+          },
         ),
       ),
     );
