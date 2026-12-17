@@ -31,6 +31,17 @@ android {
         versionName = flutter.versionName
     }
 
+    // Keep direct APK distribution separate from the Google Play build.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("direct") {
+            dimension = "distribution"
+        }
+        create("play") {
+            dimension = "distribution"
+        }
+    }
+
     signingConfigs {
         create("release") {
             val storePath = signingProperties.getProperty("storeFile")
