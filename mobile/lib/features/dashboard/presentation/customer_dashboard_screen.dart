@@ -508,19 +508,33 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     );
     if (existing >= 0) {
       setState(() => _wishlist.removeAt(existing));
-      _message(tr('Removed from wishlist.', 'পছন্দের তালিকা থেকে সরানো হয়েছে।'));
+      _message(
+        tr('Removed from wishlist.', 'পছন্দের তালিকা থেকে সরানো হয়েছে.'),
+      );
     } else {
       if (_wishlist.length >= WishlistRepository.maxItems) {
-        _message(tr('Wishlist limit reached (100 products).', 'পছন্দের তালিকায় সর্বোচ্চ ১০০টি পণ্য রাখা যাবে।'));
+        _message(
+          tr(
+            'Wishlist limit reached (100 products).',
+            'পছন্দের তালিকায় সর্বোচ্চ ১০০টি পণ্য রাখা যাবে।',
+          ),
+        );
         return;
       }
       setState(() => _wishlist.insert(0, Map<String, dynamic>.from(product)));
-      _message(tr('Saved to wishlist.', 'পছন্দের তালিকায় যোগ হয়েছে।'));
+      _message(
+        tr('Saved to wishlist.', 'পছন্দের তালিকায় যোগ হয়েছে।'),
+      );
     }
     try {
       await _wishlistRepository.save(_wishlist);
     } catch (_) {
-      _message(tr('Could not save wishlist on this device.', 'এই ডিভাইসে পছন্দের তালিকা সংরক্ষণ করা যায়নি।'));
+      _message(
+        tr(
+          'Could not save wishlist on this device.',
+          'এই ডিভাইসে পছন্দের তালিকা সংরক্ষণ করা যায়নি।',
+        ),
+      );
     }
   }
 
