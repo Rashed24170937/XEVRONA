@@ -48,7 +48,7 @@ export default function AccountDeletionPage() {
           </section>
           <section className="legal-section">
             <h2>4. Records that may be retained</h2>
-            <p>Order, payment, tax, fraud-prevention and dispute records may be retained when required or permitted by applicable law or for legitimate accounting and security purposes. Where appropriate, direct customer identifiers in retained order records are removed or replaced. Retained records are not used to keep an active customer account.</p>
+            <p>Order and payment records may be retained when required or permitted by law or for accounting, security and dispute handling. Minimum delivery details may remain on an open order until fulfillment is complete. For other retained orders, direct customer identifiers are removed or replaced where appropriate. Retained records are not used to keep an active customer account.</p>
           </section>
           <section className="legal-section">
             <h2>5. Questions</h2>
