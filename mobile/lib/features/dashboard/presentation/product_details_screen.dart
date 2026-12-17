@@ -7,6 +7,8 @@ class ProductDetailsScreen extends StatefulWidget {
     required this.product,
     required this.isBangla,
     required this.onAddToCart,
+    required this.isWishlisted,
+    required this.onToggleWishlist,
     super.key,
   });
 
@@ -14,6 +16,8 @@ class ProductDetailsScreen extends StatefulWidget {
   final bool isBangla;
   final void Function(int quantity, String? variantId, int unitPrice)
       onAddToCart;
+  final bool isWishlisted;
+  final VoidCallback onToggleWishlist;
 
   @override
   State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
@@ -111,7 +115,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ? ''
             : images[_imageIndex.clamp(0, images.length - 1)]);
     return Scaffold(
-      appBar: AppBar(title: const Text('XEVRONA')),
+      appBar: AppBar(
+        title: const Text('XEVRONA'),
+        actions: [
+          IconButton(
+            tooltip: tr('Wishlist', 'পছন্দের তালিকা'),
+            onPressed: widget.onToggleWishlist,
+            icon: Icon(
+              widget.isWishlisted ? Icons.favorite : Icons.favorite_border,
+              color: widget.isWishlisted ? AppTheme.sale : null,
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 18),
