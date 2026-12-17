@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getCustomer } from '@/lib/customer-auth';
 import { prisma } from '@/lib/prisma';
+import { hasVerifiedProductPurchase } from '@/lib/product-reviews';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,16 +89,8 @@ export async function POST(req: Request, { params }: RouteContext) {
 
     // Only a paid, completed delivery linked to this authenticated account
     // can authorize a verified review. Never trust client-supplied identity.
-    const deliveredOrder = await prisma.order.findFirst({
-      where: {
-        customerId: customer.id,
-        status: 'DELIVERED',
-        paymentStatus: 'PAID',
-        items: { some: { productId } },
-      },
-      select: { id: true },
-    });
-    if (!deliveredOrder) {
+    const hasVerifiedPurchase = await hasVerifiedProductPurchase(prisma, customer.id, productId);
+    if (!hasVerifiedPurchase) {
       return NextResponse.json({
         error: 'A delivered order for this product is required before reviewing it.',
       }, { status: 403 });
