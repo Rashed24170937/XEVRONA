@@ -161,5 +161,7 @@ jobs:
             [minimum-supported-version: 1.0.2]
 
             XEVRONA Android release artifacts: direct APK and Google Play Android App Bundle (AAB). The AAB is prepared for a separate manual Play Console submission; this workflow does not publish to Google Play.
-          files: |\n            mobile/build/app/outputs/flutter-apk/xevrona-android.apk\n            mobile/build/app/outputs/bundle/playRelease/app-play-release.aab
+          files: |
+            mobile/build/app/outputs/flutter-apk/xevrona-android.apk
+            mobile/build/app/outputs/bundle/playRelease/app-play-release.aab
           fail_on_unmatched_files: true
