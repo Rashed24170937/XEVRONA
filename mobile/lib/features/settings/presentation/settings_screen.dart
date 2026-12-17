@@ -1120,7 +1120,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () {
                 final value = codeController.text.trim();
-                if (RegExp(r'^\d{6}.hasMatch(value)) {
+                if (RegExp(r'^\d{6}$').hasMatch(value)) {
                   Navigator.pop(dialogContext, value);
                 }
               },
