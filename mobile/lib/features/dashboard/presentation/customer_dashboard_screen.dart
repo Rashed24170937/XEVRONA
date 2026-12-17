@@ -19,6 +19,8 @@ import '../../staff/presentation/staff_sign_in_screen.dart';
 import '../../staff/presentation/staff_dashboard_screen.dart';
 import 'address_book_screen.dart';
 import 'checkout_address_selection.dart';
+import '../../wishlist/data/wishlist_repository.dart';
+import '../../wishlist/presentation/wishlist_screen.dart';
 
 class CustomerDashboardScreen extends StatefulWidget {
   const CustomerDashboardScreen({
@@ -57,6 +59,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
   List<Map<String, dynamic>> _orders = [];
   final Map<String, int> _cart = {};
   final Map<String, String?> _cartVariantIds = {};
+  final List<Map<String, dynamic>> _wishlist = [];
+  late final WishlistRepository _wishlistRepository = WishlistRepository();
   late final CartRepository _cartRepository = CartRepository();
   final _searchController = TextEditingController();
   bool _loadingProfile = true;
@@ -117,6 +121,7 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     _loadProfile();
     _initializeProductsAndCart();
     _loadNewArrivals();
+    _loadWishlist();
   }
 
   @override
@@ -471,6 +476,65 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
     }
   }
 
+  Future<void> _loadWishlist() async {
+    try {
+      final saved = await _wishlistRepository.load();
+      if (!mounted) return;
+      setState(() {
+        _wishlist
+          ..clear()
+          ..addAll(saved);
+      });
+    } catch (_) {
+      // Keep the shop usable if secure local storage is temporarily unavailable.
+    }
+  }
+
+  bool _isWishlisted(Map<String, dynamic> product) {
+    final id = product['id']?.toString() ?? '';
+    return id.isNotEmpty &&
+        _wishlist.any((item) => item['id']?.toString() == id);
+  }
+
+  Future<void> _toggleWishlist(Map<String, dynamic> product) async {
+    final id = product['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    final existing = _wishlist.indexWhere(
+      (item) => item['id']?.toString() == id,
+    );
+    if (existing >= 0) {
+      setState(() => _wishlist.removeAt(existing));
+      _message(tr('Removed from wishlist.', 'পছন্দের তালিকা থেকে সরানো হয়েছে।'));
+    } else {
+      if (_wishlist.length >= WishlistRepository.maxItems) {
+        _message(tr('Wishlist limit reached (100 products).', 'পছন্দের তালিকায় সর্বোচ্চ ১০০টি পণ্য রাখা যাবে।'));
+        return;
+      }
+      setState(() => _wishlist.insert(0, Map<String, dynamic>.from(product)));
+      _message(tr('Saved to wishlist.', 'পছন্দের তালিকায় যোগ হয়েছে।'));
+    }
+    try {
+      await _wishlistRepository.save(_wishlist);
+    } catch (_) {
+      _message(tr('Could not save wishlist on this device.', 'এই ডিভাইসে পছন্দের তালিকা সংরক্ষণ করা যায়নি।'));
+    }
+  }
+
+  Future<void> _openWishlist() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WishlistScreen(
+          products: List<Map<String, dynamic>>.from(_wishlist),
+          isBangla: _bn,
+          onOpenProduct: _openProduct,
+          onRemove: (product) => _toggleWishlist(product),
+          onAddToCart: (product) => _addToCart(product),
+        ),
+      ),
+    );
+    await _loadWishlist();
+  }
+
   void _message(String message) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
@@ -530,6 +594,8 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
           isBangla: _bn,
           onAddToCart: (quantity, variantId, _) =>
               _addToCart(product, quantity: quantity, variantId: variantId),
+          isWishlisted: _isWishlisted(product),
+          onToggleWishlist: () => _toggleWishlist(product),
         ),
       ),
     );
@@ -1383,6 +1449,15 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       appBar: AppBar(
         title: Text(title),
         actions: [
+          IconButton(
+            tooltip: tr('Wishlist', 'পছন্দের তালিকা'),
+            onPressed: _openWishlist,
+            icon: Badge(
+              label: Text('${_wishlist.length}'),
+              isLabelVisible: _wishlist.isNotEmpty,
+              child: const Icon(Icons.favorite_border),
+            ),
+          ),
           if (_busy)
             const Padding(
               padding: EdgeInsets.all(16),
