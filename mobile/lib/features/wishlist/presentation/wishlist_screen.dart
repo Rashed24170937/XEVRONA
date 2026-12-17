@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 
-class WishlistScreen extends StatelessWidget {
+class WishlistScreen extends StatefulWidget {
   const WishlistScreen({
     required this.products,
     required this.isBangla,
@@ -17,7 +17,20 @@ class WishlistScreen extends StatelessWidget {
   final ValueChanged<Map<String, dynamic>> onRemove;
   final ValueChanged<Map<String, dynamic>> onAddToCart;
 
-  String tr(String en, String bn) => isBangla ? bn : en;
+  @override
+  State<WishlistScreen> createState() => _WishlistScreenState();
+}
+
+class _WishlistScreenState extends State<WishlistScreen> {
+  late List<Map<String, dynamic>> _products;
+
+  @override
+  void initState() {
+    super.initState();
+    _products = List<Map<String, dynamic>>.from(widget.products);
+  }
+
+  String tr(String en, String bn) => widget.isBangla ? bn : en;
   int number(dynamic value) =>
       value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
@@ -25,7 +38,7 @@ class WishlistScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(tr('Wishlist', 'পছন্দের তালিকা'))),
-      body: products.isEmpty
+      body: _products.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(28),
@@ -47,10 +60,10 @@ class WishlistScreen extends StatelessWidget {
             )
           : ListView.separated(
               padding: const EdgeInsets.all(12),
-              itemCount: products.length,
+              itemCount: _products.length,
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
-                final product = products[index];
+                final product = _products[index];
                 final name = product['name']?.toString() ?? '';
                 final price = number(product['price']);
                 final stock = number(product['stock']);
@@ -75,12 +88,17 @@ class WishlistScreen extends StatelessWidget {
                     title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text('৳$price BDT • ${stock > 0 ? tr('In stock', 'স্টকে আছে') : tr('Out of stock', 'স্টক শেষ')}'),
-                    onTap: () => onOpenProduct(product),
+                    onTap: () => widget.onOpenProduct(product),
                     trailing: PopupMenuButton<String>(
                       tooltip: tr('Product actions', 'পণ্যের কাজ'),
                       onSelected: (value) {
-                        if (value == 'remove') onRemove(product);
-                        if (value == 'cart' && stock > 0) onAddToCart(product);
+                        if (value == 'remove') {
+                          setState(() => _products.removeWhere(
+                                (item) => item['id']?.toString() == product['id']?.toString(),
+                              ));
+                          widget.onRemove(product);
+                        }
+                        if (value == 'cart' && stock > 0) widget.onAddToCart(product);
                       },
                       itemBuilder: (_) => [
                         if (stock > 0) PopupMenuItem(value: 'cart', child: Text(tr('Add to cart', 'কার্টে যোগ করুন'))),
