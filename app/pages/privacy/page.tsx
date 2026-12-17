@@ -17,7 +17,7 @@ const sections = [
   { title: '7. Children', body: 'The website is not intended to invite children to provide personal information independently. If you believe a child has provided personal information without appropriate permission, contact us so we can review the request.' },
   { title: '8. International Processing', body: 'Depending on the location of our hosting and service providers, information may be processed in countries other than the country where you live. We take reasonable steps to use service providers and safeguards appropriate to the services involved and applicable legal requirements.' },
   { title: '9. Changes to This Policy', body: 'We may update this policy as our services or legal requirements change. The latest version will be published on this page with its updated date.' },
-  { title: '10. Contact', body: 'For privacy questions or requests, contact support@xevrona.shop or use the contact details shown on our website.' },
+  { title: '10. Account Deletion', body: 'You can request permanent deletion of your XEVRONA customer account from Settings → Account & Security → Delete Account in the mobile app, or follow the instructions at https://xevrona.shop/account-deletion. We verify account ownership before processing deletion. Order, payment, tax, fraud-prevention and dispute records may be retained where required or permitted by law; direct customer identifiers are removed or minimized where appropriate.' },\n  { title: '11. Contact', body: 'For privacy questions or requests, contact support@xevrona.shop or use the contact details shown on our website.' },
 ];
 
 export default function PrivacyPolicyPage() {
