@@ -75,7 +75,7 @@ model OtpCode {
 
 model Customer {
   id         String   @id @default(cuid())
-  xevronaId  Int?     @unique @default(dbgenerated("nextval('\"Customer_xevronaId_seq\"'::regclass)"))
+  xevronaId  Int?     @unique @default(dbgenerated("nextval('\\\"Customer_xevronaId_seq\\\"'::regclass)"))
   email      String   @unique
   name       String
   image      String?
@@ -93,6 +93,7 @@ model Customer {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   addresses  CustomerAddress[]
+  orders     Order[]
   accountLogs CustomerAccountLog[]
   mobileOAuthTickets MobileOAuthTicket[]
   mobileOAuthLinkIntents MobileOAuthLinkIntent[]
@@ -187,6 +188,8 @@ model Order {
   id            String        @id @default(cuid())
   number        String        @unique
   accessToken   String?       @unique
+  customerId    String?
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
   name          String
   phone         String
   email         String?
@@ -212,6 +215,7 @@ model Order {
 
   @@index([status, createdAt])
   @@index([phone])
+  @@index([customerId, status])
 }
 
 model OrderItem {
