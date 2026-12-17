@@ -108,3 +108,10 @@ No Play Console submission, track rollout, production deployment, Render change,
 2. Storage owner: confirm the actual S3-compatible operator and endpoint, region, bucket access policy, encryption, backup lifecycle and object deletion behavior; verify avatar replacement/deletion against a disposable test account.
 3. Infrastructure owner: confirm Neon database region and backups/retention, Resend processing region and retention, and Render deployment region from live dashboards/contracts. The repository only identifies the Render service region as Singapore.
 4. Reconcile these provider facts with the public privacy policy and Play Console Data safety declaration before submission.
+
+## Google Play target API policy check (17 December 2026)
+
+- The Android application module sets `targetSdk = 36` and `compileSdk = 36`.
+- Google's current policy says new Android apps and app updates submitted from 31 August 2026 must target Android 16 / API level 36 or higher. The configured target SDK therefore meets the currently published minimum target-API requirement for an Android phone app, subject to the policy remaining unchanged at submission time.
+- Official policy: https://support.google.com/googleplay/android-developer/answer/11926878
+- This check is limited to the target API requirement. It does not establish Play Console acceptance, compatibility with all Android 16 behavior changes, device testing, content-rating compliance or Data safety completion.
