@@ -1419,18 +1419,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
       const SizedBox(height: 12),
-      _tile(
-        tr('Check for Updates', 'আপডেট দেখুন'),
-        Icons.system_update_alt,
-        () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => AppUpdateScreen(isBangla: _bn),
-            ),
-          );
-        },
-      ),
-      _divider(),
+      if (!AppConfig.isPlayStoreBuild) ...[
+        _tile(
+          tr('Check for Updates', 'আপডেট দেখুন'),
+          Icons.system_update_alt,
+          () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AppUpdateScreen(isBangla: _bn),
+              ),
+            );
+          },
+        ),
+        _divider(),
+      ],
       _tile(
         tr('License Information', 'লাইসেন্স তথ্য'),
         Icons.description_outlined,
