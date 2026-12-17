@@ -6,7 +6,7 @@ import { customerCodeHash, getCustomer, normalizeEmail } from '@/lib/customer-au
 
 export const dynamic = 'force-dynamic';
 
-const schema = z.object({ code: z.string().regex(/^\\d{6}$/) });
+const schema = z.object({ code: z.string().regex(/^\d{6}$/) });
 
 export async function POST(req: Request) {
   const customer = await getCustomer();
