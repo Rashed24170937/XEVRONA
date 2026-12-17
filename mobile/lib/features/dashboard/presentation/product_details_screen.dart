@@ -26,6 +26,7 @@ class ProductDetailsScreen extends StatefulWidget {
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   int _imageIndex = 0;
   int _quantity = 1;
+  late bool _isWishlisted = widget.isWishlisted;
   String? _selectedColor;
   String? _selectedSize;
 
@@ -120,10 +121,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         actions: [
           IconButton(
             tooltip: tr('Wishlist', 'পছন্দের তালিকা'),
-            onPressed: widget.onToggleWishlist,
+            onPressed: () {
+              setState(() => _isWishlisted = !_isWishlisted);
+              widget.onToggleWishlist();
+            },
             icon: Icon(
-              widget.isWishlisted ? Icons.favorite : Icons.favorite_border,
-              color: widget.isWishlisted ? AppTheme.sale : null,
+              _isWishlisted ? Icons.favorite : Icons.favorite_border,
+              color: _isWishlisted ? AppTheme.sale : null,
             ),
           ),
         ],
