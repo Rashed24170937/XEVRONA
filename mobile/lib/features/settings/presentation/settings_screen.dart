@@ -1452,9 +1452,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         en: 'Can I delete my account from the app?',
         bn: 'অ্যাপ থেকে কি অ্যাকাউন্ট মুছতে পারব?',
         answerEn:
-            'Account deletion is not enabled yet. It will require identity re-verification and a review of order-record retention requirements.',
+            'Open Settings → Account & Security → Delete Account. Confirm the request and enter the verification code sent to your registered email.',
         answerBn:
-            'অ্যাকাউন্ট মুছে ফেলার সুবিধা এখনো চালু হয়নি। চালু করতে পরিচয় পুনরায় যাচাই এবং অর্ডার রেকর্ড সংরক্ষণের নিয়ম পর্যালোচনা প্রয়োজন।',
+            'Settings → Account & Security → Delete Account খুলুন। অনুরোধ নিশ্চিত করে নিবন্ধিত ইমেইলে পাঠানো যাচাইকরণ কোড দিন।',
       ),
       (
         en: 'How can I contact XEVRONA?',
