@@ -81,14 +81,12 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 final name = product['name']?.toString() ?? '';
                 final price = number(product['price']);
                 final variants = product['variants'];
-                final variantStock = variants is List
-                    ? variants
-                        .whereType<Map>()
-                        .fold<int>(
-                          0,
-                          (total, variant) => total + number(variant['stock']),
-                        )
-                    : 0;
+                var variantStock = 0;
+                if (variants is List) {
+                  for (final variant in variants.whereType<Map>()) {
+                    variantStock += number(variant['stock']);
+                  }
+                }
                 final stock = variants is List && variants.isNotEmpty
                     ? variantStock
                     : number(product['stock']);
