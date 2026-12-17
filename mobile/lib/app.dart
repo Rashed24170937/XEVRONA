@@ -80,6 +80,17 @@ class _XevronaAppState extends State<XevronaApp> {
 
   @override
   Widget build(BuildContext context) {
+    final dashboard = CustomerDashboardScreen(
+      locale: _locale,
+      onLocaleChanged: _changeLocale,
+      isDarkMode: _darkMode,
+      fontScale: _fontScale,
+      onDarkModeChanged: _changeDarkMode,
+      onFontScaleChanged: _changeFontScale,
+      authRepository: _authRepository,
+      apiClient: _apiClient,
+      guestMode: true,
+    );
     return MaterialApp(
       title: 'XEVRONA',
       debugShowCheckedModeBanner: false,
@@ -95,20 +106,12 @@ class _XevronaAppState extends State<XevronaApp> {
       supportedLocales: AppConfig.supportedLocales,
       // Use delegates from the same standalone package as the Material widgets.
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: AppUpdateGate(
-        isBangla: _locale.languageCode == 'bn',
-        child: CustomerDashboardScreen(
-          locale: _locale,
-          onLocaleChanged: _changeLocale,
-          isDarkMode: _darkMode,
-          fontScale: _fontScale,
-          onDarkModeChanged: _changeDarkMode,
-          onFontScaleChanged: _changeFontScale,
-          authRepository: _authRepository,
-          apiClient: _apiClient,
-          guestMode: true,
-        ),
-      ),
+      home: AppConfig.isPlayStoreBuild
+          ? dashboard
+          : AppUpdateGate(
+              isBangla: _locale.languageCode == 'bn',
+              child: dashboard,
+            ),
     );
   }
 }
