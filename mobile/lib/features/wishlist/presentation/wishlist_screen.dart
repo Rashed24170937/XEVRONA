@@ -66,7 +66,16 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 final product = _products[index];
                 final name = product['name']?.toString() ?? '';
                 final price = number(product['price']);
-                final stock = number(product['stock']);
+                final variants = product['variants'];
+                final variantStock = variants is List
+                    ? variants.whereType<Map>().fold<int>(
+                        0,
+                        (total, variant) => total + number(variant['stock']),
+                      )
+                    : 0;
+                final stock = variants is List && variants.isNotEmpty
+                    ? variantStock
+                    : number(product['stock']);
                 final images = product['images'];
                 final image = images is List && images.isNotEmpty ? images.first.toString() : '';
                 return Card(
