@@ -77,20 +77,20 @@ test('product review eligibility and public review listing persist safely in Pos
       });
     }
 
-    await createOrder(orderNumbers[0], customer.id, 'DELIVERED', 'PAID', customerEmail);
     await createOrder(orderNumbers[1], customer.id, 'DELIVERED', 'UNPAID', customerEmail);
     await createOrder(orderNumbers[2], customer.id, 'PENDING', 'PAID', customerEmail);
-    // Even a matching checkout email must not make another account's order eligible.
+    // A different account's delivered order must not qualify, even if its checkout
+    // email matches the authenticated account's email.
     await createOrder(orderNumbers[3], otherCustomer.id, 'DELIVERED', 'PAID', customerEmail);
-
-    assert.equal(await hasVerifiedProductPurchase(prisma, customer.id, product.id), true);
+    assert.equal(await hasVerifiedProductPurchase(prisma, customer.id, product.id), false);
     assert.equal(await hasVerifiedProductPurchase(prisma, 'missing-customer', product.id), false);
     assert.equal(await hasVerifiedProductPurchase(prisma, otherCustomer.id, product.id), true);
 
-    // The other account is eligible for its own order, but not for the first account.
-    // Remove its qualifying order to isolate the cross-account email spoofing case.
     await prisma.order.deleteMany({ where: { number: orderNumbers[3] } });
     assert.equal(await hasVerifiedProductPurchase(prisma, otherCustomer.id, product.id), false);
+
+    await createOrder(orderNumbers[0], customer.id, 'DELIVERED', 'PAID', customerEmail);
+    assert.equal(await hasVerifiedProductPurchase(prisma, customer.id, product.id), true);
 
     const firstReview = await prisma.productReview.upsert({
       where: { productId_customerId: { productId: product.id, customerId: customer.id } },
