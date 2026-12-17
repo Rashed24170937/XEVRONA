@@ -57,6 +57,8 @@ model Staff {
   lastLoginAt        DateTime?
   createdAt   DateTime  @default(now())
   mobilePushTokens MobilePushToken[]
+  orders     Order[]
+  productReviews ProductReview[]
 }
 
 model OtpCode {
@@ -151,6 +153,7 @@ model Product {
   category     Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   items        OrderItem[]
   variants     ProductVariant[]
+  reviews      ProductReview[]
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -178,6 +181,8 @@ model Order {
   id            String        @id @default(cuid())
   number        String        @unique
   accessToken   String?       @unique
+  customerId    String?
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
   name          String
   phone         String
   email         String?
@@ -203,6 +208,7 @@ model Order {
 
   @@index([status, createdAt])
   @@index([phone])
+  @@index([customerId, status])
 }
 
 model OrderItem {
@@ -271,4 +277,21 @@ model MobilePushToken {
 
   @@index([customerId, lastSeenAt])
   @@index([staffId, lastSeenAt])
+}
+
+model ProductReview {
+  id               String   @id @default(cuid())
+  productId        String
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId       String
+  customer         Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  rating           Int
+  comment          String?
+  verifiedPurchase Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([productId, customerId])
+  @@index([productId, createdAt])
+  @@index([customerId, createdAt])
 }
