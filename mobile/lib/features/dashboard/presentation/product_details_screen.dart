@@ -39,6 +39,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   int _reviewCount = 0;
   int _reviewRating = 5;
   bool _reviewsLoading = true;
+  String? _reviewsError;
   bool _reviewSubmitting = false;
 
   String tr(String en, String bn) => widget.isBangla ? bn : en;
@@ -85,9 +86,18 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ? (result['reviewCount'] as num).toInt()
             : 0;
         _reviewsLoading = false;
+        _reviewsError = null;
       });
     } catch (_) {
-      if (mounted) setState(() => _reviewsLoading = false);
+      if (mounted) {
+        setState(() {
+          _reviewsLoading = false;
+          _reviewsError = tr(
+            'Reviews could not be loaded. Check your connection and try again.',
+            'রিভিউ লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+          );
+        });
+      }
     }
   }
 
@@ -113,8 +123,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       );
     } on ApiException catch (error) {
       if (!mounted) return;
+      final message = error.statusCode == 401
+          ? tr('Sign in to submit a review.', 'রিভিউ দিতে আগে লগইন করুন।')
+          : error.statusCode == 403
+              ? tr(
+                  'A delivered and paid order for this product is required.',
+                  'এই পণ্যের ডেলিভারি সম্পন্ন ও পরিশোধিত অর্ডার প্রয়োজন।',
+                )
+              : error.message;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
+        SnackBar(content: Text(message)),
       );
     } catch (_) {
       if (!mounted) return;
@@ -474,14 +492,34 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.rate_review_outlined),
-                      label: Text(tr(
-                          'Submit verified review', 'যাচাইকৃত রিভিউ জমা দিন')),
+                      label: Text(tr('Submit review', 'রিভিউ জমা দিন')),
                     ),
                   ),
                   if (_reviewsLoading)
                     const Padding(
                       padding: EdgeInsets.all(16),
                       child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (_reviewsError != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_reviewsError!),
+                          TextButton.icon(
+                            onPressed: () {
+                              setState(() {
+                                _reviewsLoading = true;
+                                _reviewsError = null;
+                              });
+                              _loadReviews();
+                            },
+                            icon: const Icon(Icons.refresh),
+                            label: Text(tr('Try again', 'আবার চেষ্টা করুন')),
+                          ),
+                        ],
+                      ),
                     )
                   else if (_reviews.isEmpty)
                     Padding(
