@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getCustomer, normalizeEmail } from '@/lib/customer-auth';
+import { getCustomer } from '@/lib/customer-auth';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
@@ -86,12 +86,13 @@ export async function POST(req: Request, { params }: RouteContext) {
       return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
     }
 
-    // Only a completed delivery linked to the signed-in customer's email can
-    // authorize a verified review. Never trust a client-supplied customer ID.
+    // Only a paid, completed delivery linked to this authenticated account
+    // can authorize a verified review. Never trust client-supplied identity.
     const deliveredOrder = await prisma.order.findFirst({
       where: {
-        email: { equals: normalizeEmail(customer.email), mode: 'insensitive' },
+        customerId: customer.id,
         status: 'DELIVERED',
+        paymentStatus: 'PAID',
         items: { some: { productId } },
       },
       select: { id: true },
