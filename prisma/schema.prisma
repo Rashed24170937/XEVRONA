@@ -57,8 +57,6 @@ model Staff {
   lastLoginAt        DateTime?
   createdAt   DateTime  @default(now())
   mobilePushTokens MobilePushToken[]
-  orders     Order[]
-  productReviews ProductReview[]
 }
 
 model OtpCode {
@@ -95,6 +93,8 @@ model Customer {
   addresses  CustomerAddress[]
   accountLogs CustomerAccountLog[]
   mobilePushTokens MobilePushToken[]
+  orders     Order[]
+  productReviews ProductReview[]
 }
 
 model CustomerAddress {
