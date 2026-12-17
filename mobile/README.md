@@ -61,7 +61,18 @@ flutter pub get
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
-flutter build apk --debug
+flutter build apk --debug --flavor direct
+```
+
+The Android app has two distribution variants:
+
+- `direct`: signed APK distribution with the existing GitHub-based APK updater.
+- `play`: Google Play AAB distribution. The APK self-updater and `REQUEST_INSTALL_PACKAGES` permission are excluded; updates are managed by Google Play.
+
+Build the Play Store bundle (after configuring the same Android upload keystore used for direct releases):
+
+```bash
+flutter build appbundle --release --flavor play --dart-define=XEVRONA_PLAY_STORE_BUILD=true
 ```
 
 
