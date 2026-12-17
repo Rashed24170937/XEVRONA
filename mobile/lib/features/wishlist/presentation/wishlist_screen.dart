@@ -90,6 +90,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 final stock = variants is List && variants.isNotEmpty
                     ? variantStock
                     : number(product['stock']);
+                final stockLabel = stock > 0
+                    ? tr('In stock', 'স্টকে আছে')
+                    : tr('Out of stock', 'স্টক শেষ');
                 final images = product['images'];
                 final image = images is List && images.isNotEmpty
                     ? images.first.toString()
@@ -128,9 +131,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: Text(
-                      '৳$price BDT • ${stock > 0 ? tr('In stock', 'স্টকে আছে') : tr('Out of stock', 'স্টক শেষ')}',
-                    ),
+                    subtitle: Text('৳$price BDT • $stockLabel'),
                     onTap: () => widget.onOpenProduct(product),
                     trailing: PopupMenuButton<String>(
                       tooltip: tr('Product actions', 'পণ্যের কাজ'),
