@@ -110,13 +110,13 @@ jobs:
           test -n "$FIREBASE_APP_ID"
           test -n "$FIREBASE_SENDER_ID"
           test -n "$FIREBASE_PROJECT_ID"
-          flutter build apk --release --no-pub --dart-define="FIREBASE_API_KEY=$FIREBASE_API_KEY" --dart-define="FIREBASE_APP_ID=$FIREBASE_APP_ID" --dart-define="FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_SENDER_ID" --dart-define="FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
+          flutter build apk --release --flavor direct --no-pub --dart-define="FIREBASE_API_KEY=$FIREBASE_API_KEY" --dart-define="FIREBASE_APP_ID=$FIREBASE_APP_ID" --dart-define="FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_SENDER_ID" --dart-define="FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
 
       - name: Verify new APK keeps the same signing certificate
         run: |
           set -euo pipefail
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          NEW_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | awk -F': ' '/certificate SHA-256 digest:/ {print $NF; exit}')"
+          NEW_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-direct-release.apk | awk -F': ' '/certificate SHA-256 digest:/ {print $NF; exit}')"
           test -n "$NEW_CERT"
           echo "New release signing certificate: $NEW_CERT"
           if [ "$NEW_CERT" != "$PREVIOUS_CERT" ]; then
@@ -124,8 +124,31 @@ jobs:
             exit 1
           fi
 
+      - name: Build signed Google Play Android App Bundle
+        run: |
+          set -euo pipefail
+          FIREBASE_API_KEY="$(jq -r '.client[0].api_key[0].current_key' android/app/google-services.json)"
+          FIREBASE_APP_ID="$(jq -r '.client[0].client_info.mobilesdk_app_id' android/app/google-services.json)"
+          FIREBASE_SENDER_ID="$(jq -r '.project_info.project_number' android/app/google-services.json)"
+          FIREBASE_PROJECT_ID="$(jq -r '.project_info.project_id' android/app/google-services.json)"
+          flutter build appbundle --release --flavor play --no-pub --dart-define=XEVRONA_PLAY_STORE_BUILD=true --dart-define="FIREBASE_API_KEY=$FIREBASE_API_KEY" --dart-define="FIREBASE_APP_ID=$FIREBASE_APP_ID" --dart-define="FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_SENDER_ID" --dart-define="FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"
+
+      - name: Verify Play Store bundle signing certificate continuity
+        run: |
+          set -euo pipefail
+          BUNDLE="build/app/outputs/bundle/playRelease/app-play-release.aab"
+          test -s "$BUNDLE"
+          BUNDLE_CERT="$(keytool -printcert -jarfile "$BUNDLE" | awk -F': ' '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          APK_CERT="$(printf '%s' "$NEW_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test -n "$BUNDLE_CERT"
+          if [ "$BUNDLE_CERT" != "$APK_CERT" ]; then
+            echo "::error::Play Store AAB signing certificate differs from the established APK certificate."
+            exit 1
+          fi
+          echo "Play Store AAB uses the established Android signing certificate."
+
       - name: Prepare stable APK asset name
-        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/xevrona-android.apk
+        run: cp build/app/outputs/flutter-apk/app-direct-release.apk build/app/outputs/flutter-apk/xevrona-android.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -137,6 +160,6 @@ jobs:
           body: |
             [minimum-supported-version: 1.0.2]
 
-            XEVRONA Android 1.0.3 release. Includes the Android app-update download-state fix and the latest mobile CI-verified changes.
-          files: mobile/build/app/outputs/flutter-apk/xevrona-android.apk
+            XEVRONA Android release artifacts: direct APK and Google Play Android App Bundle (AAB). The AAB is prepared for a separate manual Play Console submission; this workflow does not publish to Google Play.
+          files: |\n            mobile/build/app/outputs/flutter-apk/xevrona-android.apk\n            mobile/build/app/outputs/bundle/playRelease/app-play-release.aab
           fail_on_unmatched_files: true
