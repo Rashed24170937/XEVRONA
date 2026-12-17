@@ -87,6 +87,7 @@ export async function createOrder(input: CheckoutInput) {
       data: {
         number: orderNumber(),
         accessToken: crypto.randomBytes(32).toString('hex'),
+        customerId: customer?.id ?? null,
         name: delivery.name,
         phone,
         email: input.email || null,
