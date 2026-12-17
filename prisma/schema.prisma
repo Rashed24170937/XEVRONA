@@ -98,6 +98,7 @@ model Customer {
   mobileOAuthLinkIntents MobileOAuthLinkIntent[]
   mobilePushTokens MobilePushToken[]
   accountDeletionChallenges CustomerAccountDeletionChallenge[]
+  productReviews ProductReview[]
 
   @@index([phone])
 }
@@ -158,6 +159,7 @@ model Product {
   category     Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   items        OrderItem[]
   variants     ProductVariant[]
+  reviews      ProductReview[]
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -327,4 +329,22 @@ model CustomerAccountDeletionChallenge {
 
   @@index([customerId, createdAt])
   @@index([expiresAt])
+}
+
+
+model ProductReview {
+  id               String   @id @default(cuid())
+  productId        String
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId       String
+  customer         Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  rating           Int
+  comment          String?
+  verifiedPurchase Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([productId, customerId])
+  @@index([productId, createdAt])
+  @@index([customerId, createdAt])
 }
