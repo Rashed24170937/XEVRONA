@@ -77,3 +77,18 @@ Workflow run: [49955693280](https://github.com/Rashed24170937/XEVRONA/actions/ru
 ## Release boundary
 
 No Play Console submission, track rollout, production deployment, Render change, production Neon migration, or website `main` change was performed. Do not publish until the owner explicitly approves.
+
+
+## Additional checkout/payment trace
+
+- The native Flutter checkout implementation inspected in `mobile/lib/features/dashboard/presentation/customer_dashboard_screen.dart` currently submits `paymentMethod: 'COD'` to `/api/checkout`. It sends order item IDs/quantities, recipient name, phone, email, delivery address, district, area and optional delivery note to the XEVRONA backend.
+- The inspected native checkout path does not launch SSLCommerz or collect card/bank credentials in the app.
+- The web/backend `app/api/checkout/route.ts` can initialize SSLCommerz when a request selects `SSLCOMMERZ`; `lib/sslcommerz.ts` sends the order amount, BDT currency, transaction/order ID, customer name/email/phone/address/district, country and item count to SSLCommerz and receives a hosted gateway URL. This is a website/backend integration; do not assume the native app uses it based on this code trace.
+- The payment callback validates SSLCommerz server-side before marking an order paid.
+- Therefore, for the current native app build, COD is the only checkout payment method evidenced in the Flutter checkout path. Re-audit before adding mobile online payments or other payment SDKs.
+
+## Clarified native app data flow
+
+- Cart line items are stored locally in Flutter Secure Storage; the cart repository persists product IDs, variant IDs and quantities.
+- Customer orders are fetched from the authenticated backend and include delivery contact/address fields, order totals/status/payment method and line-item details.
+- Native checkout uses the currently selected default saved address as a prefill, but sends the checkout fields again to the backend when placing an order.
