@@ -78,8 +78,8 @@ class LegalInformationScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    _t('Last reviewed: 16 December 2026',
-                        'সর্বশেষ পর্যালোচনা: ১৬ ডিসেম্বর ২০২৬'),
+                    _t('Last reviewed: 17 December 2026',
+                        'সর্বশেষ পর্যালোচনা: ১৭ ডিসেম্বর ২০২৬'),
                     style: const TextStyle(color: Colors.white60, fontSize: 11),
                   ),
                 ],
@@ -315,11 +315,15 @@ List<(String, String)> _privacy(bool bn) => bn
           'পরিচয় যাচাই সাপেক্ষে তথ্য দেখা, সংশোধন বা মুছে ফেলার অনুরোধ করতে support@xevrona.shop-এ যোগাযোগ করুন। আইন অনুযায়ী কিছু অর্ডার বা লেনদেনের রেকর্ড রাখা প্রয়োজন হতে পারে।'
         ),
         (
-          '১০. শিশু ও আন্তর্জাতিক প্রক্রিয়াকরণ',
+          '১০. অ্যাকাউন্ট মুছে ফেলা',
+          'অ্যাপের Settings → Account & Security → Delete Account থেকে নিবন্ধিত ইমেইলে পাঠানো যাচাইকরণ কোড দিয়ে স্থায়ীভাবে অ্যাকাউন্ট মুছে ফেলার অনুরোধ নিশ্চিত করতে পারবেন। অর্ডার ও পেমেন্টের কিছু রেকর্ড আইনগত, হিসাবরক্ষণ বা বিরোধ নিষ্পত্তির প্রয়োজনে রাখা হতে পারে; খোলা অর্ডার সম্পন্ন হওয়া পর্যন্ত প্রয়োজনীয় ডেলিভারি তথ্যও রাখা হতে পারে। বিস্তারিত: xevrona.shop/account-deletion।'
+        ),
+        (
+          '১১. শিশু ও আন্তর্জাতিক প্রক্রিয়াকরণ',
           'অ্যাপ শিশুদের স্বাধীনভাবে ব্যক্তিগত তথ্য দেওয়ার জন্য তৈরি নয়। হোস্টিং বা সেবা প্রদানকারীর অবস্থানের কারণে তথ্য অন্য দেশেও প্রক্রিয়া হতে পারে।'
         ),
         (
-          '১১. নীতিমালা পরিবর্তন ও যোগাযোগ',
+          '১২. নীতিমালা পরিবর্তন ও যোগাযোগ',
           'সেবা বা আইনি প্রয়োজন বদলালে এই নীতি হালনাগাদ হতে পারে। প্রশ্ন বা গোপনীয়তা-সংক্রান্ত অনুরোধ: support@xevrona.shop।'
         ),
       ]
@@ -361,11 +365,15 @@ List<(String, String)> _privacy(bool bn) => bn
           'You may request access to, correction of or deletion of personal information by contacting support@xevrona.shop, subject to identity checks and records that must be retained by law.'
         ),
         (
-          '10. Children and international processing',
+          '10. Account deletion',
+          'You can permanently delete your customer account in the app: Settings → Account & Security → Delete Account. Confirm the request with the verification code sent to your registered email. Some order and payment records may be retained where required for legal, accounting or dispute purposes; minimum delivery details may remain until an open order is fulfilled. Details: xevrona.shop/account-deletion.'
+        ),
+        (
+          '11. Children and international processing',
           'The app is not designed for children to independently submit personal information. Information may be processed in countries where our hosting or service providers operate.'
         ),
         (
-          '11. Changes and contact',
+          '12. Changes and contact',
           'This policy may be updated as services or legal requirements change. For privacy questions or requests, contact support@xevrona.shop.'
         ),
       ];
