@@ -114,7 +114,7 @@ jobs:
           test -n "$FIREBASE_SENDER_ID"
           test -n "$FIREBASE_PROJECT_ID"
           for attempt in 1 2 3 4; do
-            if flutter build apk --debug --no-pub --dart-define="FIREBASE_API_KEY=$FIREBASE_API_KEY" --dart-define="FIREBASE_APP_ID=$FIREBASE_APP_ID" --dart-define="FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_SENDER_ID" --dart-define="FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"; then
+            if flutter build apk --debug --flavor direct --no-pub --dart-define="FIREBASE_API_KEY=$FIREBASE_API_KEY" --dart-define="FIREBASE_APP_ID=$FIREBASE_APP_ID" --dart-define="FIREBASE_MESSAGING_SENDER_ID=$FIREBASE_SENDER_ID" --dart-define="FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID"; then
               exit 0
             fi
             if [[ "$attempt" -lt 4 ]]; then
