@@ -59,46 +59,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
 
-  format-mobile:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/mobile-app-foundation'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: mobile
-    steps:
-      - name: Checkout trusted mobile branch
-        uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Install Dart package configuration
-        run: flutter pub get
-
-      - name: Apply Dart formatting
-        run: dart format lib test
-
-      - name: Commit formatter changes when needed
-        run: |
-          if [[ -n "$(git -C "$GITHUB_WORKSPACE" status --porcelain -- mobile/lib mobile/test)" ]]; then
-            git -C "$GITHUB_WORKSPACE" config user.name "github-actions[bot]"
-            git -C "$GITHUB_WORKSPACE" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "$GITHUB_WORKSPACE" add mobile/lib mobile/test
-            git -C "$GITHUB_WORKSPACE" commit -m "chore(mobile): apply Dart formatting"
-            git -C "$GITHUB_WORKSPACE" push
-          fi
-
   flutter-checks:
-    needs: format-mobile
-    if: always() && (needs.format-mobile.result == 'success' || needs.format-mobile.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
