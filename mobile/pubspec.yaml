@@ -1,6 +1,7 @@
 name: xevrona_mobile
 description: XEVRONA cross-platform marketplace mobile app.
 publish_to: "none"
+# Build 1.0.4 as a signed in-place update for existing direct APK installs.
 version: 1.0.4+5
 
 environment:
