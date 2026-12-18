@@ -1,7 +1,10 @@
+'use client';
 import Link from 'next/link';
 import type { Settings } from '@/lib/settings';
+import { useLocale } from './locale-provider';
 
 export function SiteFooter({ s }: { s: Settings }) {
+  const { t } = useLocale();
   return (
     <footer className="footer">
       <div className="footer-top">
@@ -10,22 +13,22 @@ export function SiteFooter({ s }: { s: Settings }) {
           <p>{s.tagline}</p>
         </div>
         <div className="footer-col">
-          <h4>Shop</h4>
-          <Link href="/shop">All Products</Link>
-          <Link href="/new-arrivals">New Arrivals</Link>
-          <Link href="/track">Track Order</Link>
-          <Link href="/cart">Cart</Link>
+          <h4>{t('Shop')}</h4>
+          <Link href="/shop">{t('All Products')}</Link>
+          <Link href="/new-arrivals">{t('New Arrivals')}</Link>
+          <Link href="/track">{t('Track Order')}</Link>
+          <Link href="/cart">{t('Cart')}</Link>
         </div>
         <div className="footer-col">
-          <h4>Information</h4>
-          <Link href="/pages/about">About Us</Link>
-          <Link href="/pages/returns">Returns & Refunds</Link>
-          <Link href="/pages/shipping">Delivery Information</Link>
-          <Link href="/pages/privacy">Privacy Policy</Link>
-          <Link href="/pages/terms">Terms & Conditions</Link>
+          <h4>{t('Information')}</h4>
+          <Link href="/pages/about">{t('About Us')}</Link>
+          <Link href="/pages/returns">{t('Returns & Refunds')}</Link>
+          <Link href="/pages/shipping">{t('Delivery Information')}</Link>
+          <Link href="/pages/privacy">{t('Privacy Policy')}</Link>
+          <Link href="/pages/terms">{t('Terms & Conditions')}</Link>
         </div>
         <div className="footer-col">
-          <h4>Contact</h4>
+          <h4>{t('Contact')}</h4>
           <a href={`tel:${s.phone}`}>{s.phone}</a>
           <a href={`mailto:${s.email}`}>{s.email}</a>
           {s.whatsapp && <a href={`https://wa.me/88${s.whatsapp.replace(/\D/g, '').replace(/^88/, '')}`}>WhatsApp</a>}
