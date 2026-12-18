@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LocaleText } from '@/components/locale-text';
 import type { Metadata } from 'next';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 
@@ -24,18 +25,18 @@ export default function ReturnsPolicyPage() {
   return (
     <main className="legal-page">
       <section className="legal-hero"><div className="legal-hero-inner">
-        <Link href="/" className="legal-back"><ArrowLeft size={15} /> Back to Home</Link>
-        <div className="legal-eyebrow"><RefreshCw size={15} /> CUSTOMER SUPPORT</div>
+        <Link href="/" className="legal-back"><ArrowLeft size={15} /> <LocaleText>Back to Home</LocaleText></Link>
+        <div className="legal-eyebrow"><RefreshCw size={15} /> <LocaleText>CUSTOMER SUPPORT</LocaleText></div>
         <h1>Returns &amp; <em>Refunds</em></h1>
-        <p>What to do if an order is not quite right.</p>
-        <span className="legal-updated">RETURNS INFORMATION</span>
+        <p><LocaleText>What to do if an order is not quite right.</LocaleText></p>
+        <span className="legal-updated"><LocaleText>RETURNS INFORMATION</LocaleText></span>
       </div></section>
       <div className="legal-layout">
-        <aside className="legal-aside"><span className="legal-aside-kicker">AFTER YOUR ORDER</span><h2>We’re here to help.</h2><p>Contact our team with your order reference before sending an item back.</p><div className="legal-aside-item"><RefreshCw size={17}/> Returns &amp; refunds</div><div className="legal-policy-links"><Link href="/pages/shipping">Shipping Policy <span>↗</span></Link><Link href="/pages/privacy">Privacy Policy <span>↗</span></Link><Link href="/pages/terms">Terms &amp; Conditions <span>↗</span></Link></div></aside>
+        <aside className="legal-aside"><span className="legal-aside-kicker"><LocaleText>AFTER YOUR ORDER</LocaleText></span><h2><LocaleText>We’re here to help.</LocaleText></h2><p><LocaleText>Contact our team with your order reference before sending an item back.</LocaleText></p><div className="legal-aside-item"><RefreshCw size={17}/> <LocaleText>Returns &amp; refunds</LocaleText></div><div className="legal-policy-links"><Link href="/pages/shipping">Shipping Policy <span>↗</span></Link><Link href="/pages/privacy">Privacy Policy <span>↗</span></Link><Link href="/pages/terms">Terms &amp; Conditions <span>↗</span></Link></div></aside>
         <article className="legal-content">
-          <p className="legal-intro">We want you to feel confident shopping with XEVRONA. This page explains how to contact us and how return or refund requests are reviewed.</p>
-          {sections.map(section => <section className="legal-section" key={section.title}><h2>{section.title}</h2><p>{section.body}</p></section>)}
-          <div className="legal-thanks"><RefreshCw size={18}/><p>Thank you for giving us the opportunity to help.</p></div>
+          <p className="legal-intro"><LocaleText>We want you to feel confident shopping with XEVRONA. This page explains how to contact us and how return or refund requests are reviewed.</LocaleText></p>
+          {sections.map(section => <section className="legal-section" key=<LocaleText>{section.title}</LocaleText>><h2><LocaleText>{section.title}</LocaleText></h2><p><LocaleText>{section.body}</LocaleText></p></section>)}
+          <div className="legal-thanks"><RefreshCw size={18}/><p><LocaleText>Thank you for giving us the opportunity to help.</LocaleText></p></div>
         </article>
       </div>
     </main>
