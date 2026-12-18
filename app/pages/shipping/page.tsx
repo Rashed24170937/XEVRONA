@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LocaleText } from '@/components/locale-text';
 import type { Metadata } from 'next';
 import { ArrowLeft, Truck } from 'lucide-react';
 
@@ -22,18 +23,18 @@ export default function ShippingPolicyPage() {
   return (
     <main className="legal-page">
       <section className="legal-hero"><div className="legal-hero-inner">
-        <Link href="/" className="legal-back"><ArrowLeft size={15} /> Back to Home</Link>
-        <div className="legal-eyebrow"><Truck size={15} /> ORDER INFORMATION</div>
+        <Link href="/" className="legal-back"><ArrowLeft size={15} /> <LocaleText>Back to Home</LocaleText></Link>
+        <div className="legal-eyebrow"><Truck size={15} /> <LocaleText>ORDER INFORMATION</LocaleText></div>
         <h1>Shipping &amp; <em>Delivery</em></h1>
-        <p>Helpful information about getting your XEVRONA order to you.</p>
-        <span className="legal-updated">DELIVERY INFORMATION</span>
+        <p><LocaleText>Helpful information about getting your XEVRONA order to you.</LocaleText></p>
+        <span className="legal-updated"><LocaleText>DELIVERY INFORMATION</LocaleText></span>
       </div></section>
       <div className="legal-layout">
-        <aside className="legal-aside"><span className="legal-aside-kicker">ORDER DELIVERY</span><h2>From checkout to your door.</h2><p>Review delivery options and charges before confirming an order.</p><div className="legal-aside-item"><Truck size={17}/> Delivery information</div><div className="legal-policy-links"><Link href="/pages/returns">Returns &amp; Refunds <span>↗</span></Link><Link href="/pages/privacy">Privacy Policy <span>↗</span></Link><Link href="/pages/terms">Terms &amp; Conditions <span>↗</span></Link></div></aside>
+        <aside className="legal-aside"><span className="legal-aside-kicker"><LocaleText>ORDER DELIVERY</LocaleText></span><h2><LocaleText>From checkout to your door.</LocaleText></h2><p><LocaleText>Review delivery options and charges before confirming an order.</LocaleText></p><div className="legal-aside-item"><Truck size={17}/> <LocaleText>Delivery information</LocaleText></div><div className="legal-policy-links"><Link href="/pages/returns">Returns &amp; Refunds <span>↗</span></Link><Link href="/pages/privacy">Privacy Policy <span>↗</span></Link><Link href="/pages/terms">Terms &amp; Conditions <span>↗</span></Link></div></aside>
         <article className="legal-content">
-          <p className="legal-intro">XEVRONA aims to make order delivery clear and dependable. The exact options, charges and estimates can vary by product and destination.</p>
-          {sections.map(section => <section className="legal-section" key={section.title}><h2>{section.title}</h2><p>{section.body}</p></section>)}
-          <div className="legal-thanks"><Truck size={18}/><p>Thank you for shopping with <strong>XEVRONA</strong>.</p></div>
+          <p className="legal-intro"><LocaleText>XEVRONA aims to make order delivery clear and dependable. The exact options, charges and estimates can vary by product and destination.</LocaleText></p>
+          {sections.map(section => <section className="legal-section" key=<LocaleText>{section.title}</LocaleText>><h2><LocaleText>{section.title}</LocaleText></h2><p><LocaleText>{section.body}</LocaleText></p></section>)}
+          <div className="legal-thanks"><Truck size={18}/><p><LocaleText>Thank you for shopping with </LocaleText><strong>XEVRONA</strong>.</p></div>
         </article>
       </div>
     </main>
