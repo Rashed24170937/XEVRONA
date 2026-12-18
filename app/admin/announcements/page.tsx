@@ -20,7 +20,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     ['URGENT', 'Urgent message'],
   ];
   return (
-    <AdminShell staff={staff} portal="admin" title="Live Announcement">
+    <AdminShell staff={staff} portal={staff.role === 'SUPER_ADMIN' ? 'super' : 'admin'} title="Live Announcement">
       <Panel title="Storefront announcement">
         <p className="muted">Publish a message in the top utility bar. Both Admin and Super Admin can manage this content. Use a short message so it remains readable on mobile.</p>
         {params.saved && <p className="success-note">Announcement settings saved.</p>}
