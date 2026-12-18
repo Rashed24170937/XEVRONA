@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { LocaleText } from '@/components/locale-text';
 import { ArrowLeft, ShieldCheck, Scale, ShoppingBag, Truck, CreditCard, RefreshCw, Globe2 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <main className="legal-page">
+    <LocaleText><main className="legal-page">
       <section className="legal-hero">
         <div className="legal-hero-inner">
           <Link href="/" className="legal-back"><ArrowLeft size={15} /> Back to Home</Link>
@@ -64,6 +65,6 @@ export default function TermsPage() {
           <div className="legal-thanks"><RefreshCw size={18}/><p>Thank you for choosing <strong>XEVRONA</strong>.<br/><span>Shop Smart. Shop Globally. Shop XEVRONA.</span></p></div>
         </article>
       </div>
-    </main>
+    </main></LocaleText>
   );
 }
