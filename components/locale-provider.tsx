@@ -35,6 +35,9 @@ const translations: Record<string, [string, string]> = {
   '6-digit code sent to ':['6-digit code sent to ','৬ সংখ্যার কোড পাঠানো হয়েছে: '],'Second security code sent to ':['Second security code sent to ','দ্বিতীয় নিরাপত্তা কোড পাঠানো হয়েছে: '],'By continuing, you agree to our':['By continuing, you agree to our','চালিয়ে যাওয়ার মাধ্যমে আপনি আমাদের'],
   'Checking…':['Checking…','যাচাই হচ্ছে…'],'Sending…':['Sending…','পাঠানো হচ্ছে…'],'Verifying…':['Verifying…','যাচাই করা হচ্ছে…'],'Only':['Only','মাত্র'],'left':['left','টি বাকি'],'In stock':['In stock','স্টকে আছে'],'Decrease':['Decrease','কমান'],'Increase':['Increase','বাড়ান'],'Added ✓':['Added ✓','যোগ হয়েছে ✓'],'Add to Cart':['Add to Cart','কার্টে যোগ করুন'],'Buy Now':['Buy Now','এখনই কিনুন'],
 
+
+  'Home':['Home','হোম'],'Unavailable':['Unavailable','অনুপলভ্য'],'in stock':['in stock','টি স্টকে আছে'],'Cash on delivery and online payment':['Cash on delivery and online payment','ক্যাশ অন ডেলিভারি ও অনলাইন পেমেন্ট'],'Delivery across Bangladesh':['Delivery across Bangladesh','বাংলাদেশজুড়ে ডেলিভারি'],'You may also like':['You may also like','আপনার পছন্দ হতে পারে'],
+
 };
 type LocaleContextValue = { locale: Locale; setLocale: (locale: Locale) => void; t: (text: string) => string };
 const LocaleContext = createContext<LocaleContextValue | null>(null);
