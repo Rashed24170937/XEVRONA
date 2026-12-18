@@ -2,8 +2,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useLocale } from './locale-provider';
 
 export function CustomerLogin() {
+  const { t } = useLocale();
   const search = useSearchParams();
   const [email,setEmail]=useState(()=>search.get('email')||''), [name,setName]=useState(''), [code,setCode]=useState(''), [password,setPassword]=useState('');
   const [step,setStep]=useState<'email'|'code'|'second'>(search.get('step')==='second'?'second':'email'), [mode,setMode]=useState<'password'|'otp'>('password'), [busy,setBusy]=useState(false), [error,setError]=useState('');
@@ -39,31 +41,31 @@ export function CustomerLogin() {
     } catch(e) { setError(e instanceof Error?e.message:'Please try again'); setBusy(false); }
   }
   return <div className="page-shell"><div className="form-card">
-    <p className="section-kicker">WELCOME TO XEVRONA</p><h1>{step==='email'?'Sign in or create account':step==='second'?'Additional verification':'Check your email'}</h1>
+    <p className="section-kicker">{t("WELCOME TO XEVRONA")}</p><h1>{step==='email'?'Sign in or create account':step==='second'?'Additional verification':'Check your email'}</h1>
     <p className="muted">{step==='email'?'Sign in with your email and password, or create an account using an email code.':step==='second'?'Enter the second verification code sent to your email.':'Enter the 6-digit code we sent. It expires in 10 minutes.'}</p>
     {providerMessage && <p className="form-error">{providerMessage}</p>}
     {step==='email' ? <>
-      <a className="button button-outline" style={{width:'100%',marginTop:18}} href="/api/customer/oauth/start/google">Continue with Google</a>
-      <a className="button button-outline" style={{width:'100%',marginTop:10}} href="/api/customer/oauth/start/facebook">Continue with Facebook</a>
-      <div style={{display:'flex',alignItems:'center',gap:12,margin:'20px 0',color:'#888',fontSize:12}}><span style={{height:1,background:'#ddd',flex:1}}/>OR CONTINUE WITH EMAIL<span style={{height:1,background:'#ddd',flex:1}}/></div>
+      <a className="button button-outline" style={{width:'100%',marginTop:18}} href="/api/customer/oauth/start/google">{t("Continue with Google")}</a>
+      <a className="button button-outline" style={{width:'100%',marginTop:10}} href="/api/customer/oauth/start/facebook">{t("Continue with Facebook")}</a>
+      <div style={{display:'flex',alignItems:'center',gap:12,margin:'20px 0',color:'#888',fontSize:12}}><span style={{height:1,background:'#ddd',flex:1}}/>{t("OR CONTINUE WITH EMAIL")}<span style={{height:1,background:'#ddd',flex:1}}/></div>
       {mode==='password' ? <form onSubmit={passwordLogin}>
-        <label className="lbl">Email address</label><input className="field" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/>
-        <label className="lbl">Password</label><input className="field" type="password" required minLength={6} maxLength={15} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/>
+        <label className="lbl">{t("Email address")}</label><input className="field" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/>
+        <label className="lbl">{t("Password")}</label><input className="field" type="password" required minLength={6} maxLength={15} value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/>
         {error && <p className="form-error">{error}</p>}
         <button className="button button-dark" style={{width:'100%'}} disabled={busy}>{busy?'Checking…':'Sign in with password'}</button>
-        <button type="button" className="link-btn" style={{marginTop:14}} onClick={()=>{setMode('otp');setError('');}}>New customer? Create account with email code</button>
+        <button type="button" className="link-btn" style={{marginTop:14}} onClick={()=>{setMode('otp');setError('');}}>{t("New customer? Create account with email code")}</button>
       </form> : <form onSubmit={request}>
-        <label className="lbl">Your name</label><input className="field" value={name} onChange={e=>setName(e.target.value)} maxLength={80} placeholder="Your name"/>
-        <label className="lbl">Email address</label><input className="field" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/>
+        <label className="lbl">{t("Your name")}</label><input className="field" value={name} onChange={e=>setName(e.target.value)} maxLength={80} placeholder={t('Your name')}/>
+        <label className="lbl">{t("Email address")}</label><input className="field" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email"/>
         {error && <p className="form-error">{error}</p>}
         <button className="button button-dark" style={{width:'100%'}} disabled={busy}>{busy?'Sending…':'Create account / Send email code'}</button>
-        <button type="button" className="link-btn" style={{marginTop:14}} onClick={()=>{setMode('password');setError('');}}>Already have an account? Sign in</button>
+        <button type="button" className="link-btn" style={{marginTop:14}} onClick={()=>{setMode('password');setError('');}}>{t("Already have an account? Sign in")}</button>
       </form>}
     </> : <form onSubmit={verify}>
       <label className="lbl">{step==='second'?'Second security code sent to ':'6-digit code sent to '}{email}</label><input className="field code-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} placeholder="••••••"/>
       {error && <p className="form-error">{error}</p>}
       <button className="button button-dark" style={{width:'100%'}} disabled={busy||code.length!==6}>{busy?'Verifying…':step==='second'?'Verify & Sign In':'Verify & Continue'}</button>
-      <button type="button" className="link-btn" style={{marginTop:14}} onClick={()=>{setStep('email');setCode('');setPassword('');setError('');}}>Back to sign in</button>
+      <button type="button" className="link-btn" style={{marginTop:14}} onClick={()=>{setStep('email');setCode('');setPassword('');setError('');}}>{t("Back to sign in")}</button>
     </form>}
     <p className="muted" style={{marginTop:20}}>By continuing, you agree to our <Link href="/pages/terms"><u>Terms & Conditions</u></Link>.</p>
   </div></div>;
