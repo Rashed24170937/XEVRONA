@@ -7,6 +7,7 @@ import { taka } from '@/lib/format';
 import { useLocale } from './locale-provider';
 
 function CartQuantityEditor({ qty, stock, onCommit }: { qty: number; stock: number; onCommit: (qty: number) => void }) {
+  const { t } = useLocale();
   const [draft, setDraft] = useState(String(qty));
   useEffect(() => setDraft(String(qty)), [qty]);
   const commit = () => {
