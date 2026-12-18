@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import { LocaleText } from '@/components/locale-text';
 import type { Metadata } from 'next';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | XEVRONA',
+  title: '<LocaleText>Privacy </LocaleText>Policy | XEVRONA',
   description: 'Learn how XEVRONA uses and protects personal information when you browse, create an account or place an order.',
 };
 
@@ -16,7 +17,7 @@ const sections = [
   { title: '6. Your Choices and Requests', body: 'You may contact us to request access to, correction of, or deletion of personal information, subject to identity checks and records we are required or permitted to retain by law. You can also update certain account details through available account settings.' },
   { title: '7. Children', body: 'The website is not intended to invite children to provide personal information independently. If you believe a child has provided personal information without appropriate permission, contact us so we can review the request.' },
   { title: '8. International Processing', body: 'Depending on the location of our hosting and service providers, information may be processed in countries other than the country where you live. We take reasonable steps to use service providers and safeguards appropriate to the services involved and applicable legal requirements.' },
-  { title: '9. Changes to This Policy', body: 'We may update this policy as our services or legal requirements change. The latest version will be published on this page with its updated date.' },
+  { title: '9. Changes to This<LocaleText> Policy</LocaleText>', body: 'We may update this policy as our services or legal requirements change. The latest version will be published on this page with its updated date.' },
   { title: '10. Contact', body: 'For privacy questions or requests, contact support@xevrona.shop or use the contact details shown on our website.' },
 ];
 
@@ -24,18 +25,18 @@ export default function PrivacyPolicyPage() {
   return (
     <main className="legal-page">
       <section className="legal-hero"><div className="legal-hero-inner">
-        <Link href="/" className="legal-back"><ArrowLeft size={15} /> Back to Home</Link>
-        <div className="legal-eyebrow"><ShieldCheck size={15} /> CUSTOMER INFORMATION</div>
-        <h1>Privacy <em>Policy</em></h1>
+        <Link href="/" className="legal-back"><ArrowLeft size={15} /> <LocaleText>Back to Home</LocaleText></Link>
+        <div className="legal-eyebrow"><ShieldCheck size={15} /> <LocaleText>CUSTOMER INFORMATION</LocaleText></div>
+        <h1><LocaleText>Privacy </LocaleText><em>Policy</em></h1>
         <p>How XEVRONA handles information when you use our website.</p>
         <span className="legal-updated">POLICY INFORMATION</span>
       </div></section>
       <div className="legal-layout">
-        <aside className="legal-aside"><span className="legal-aside-kicker">YOUR PRIVACY</span><h2>Your information matters.</h2><p>This policy explains what information may be used and why.</p><div className="legal-aside-item"><ShieldCheck size={17}/> Information &amp; security</div><div className="legal-policy-links"><Link href="/pages/terms">Terms &amp; Conditions <span>↗</span></Link><Link href="/pages/shipping">Shipping Policy <span>↗</span></Link><Link href="/pages/returns">Returns &amp; Refunds <span>↗</span></Link></div></aside>
+        <aside className="legal-aside"><span className="legal-aside-kicker"><LocaleText>YOUR PRIVACY</LocaleText></span><h2><LocaleText>Your information matters.</LocaleText></h2><p><LocaleText>This policy explains what information may be used and why.</LocaleText></p><div className="legal-aside-item"><ShieldCheck size={17}/> <LocaleText>Information &amp; security</LocaleText></div><div className="legal-policy-links"><Link href="/pages/terms">Terms &amp; Conditions <span>↗</span></Link><Link href="/pages/shipping">Shipping<LocaleText> Policy</LocaleText> <span>↗</span></Link><Link href="/pages/returns">Returns &amp; Refunds <span>↗</span></Link></div></aside>
         <article className="legal-content">
-          <p className="legal-intro">This Privacy Policy applies to your use of xevrona.shop, including browsing, account activity, purchases and customer support.</p>
-          {sections.map(section => <section className="legal-section" key={section.title}><h2>{section.title}</h2><p>{section.body}</p></section>)}
-          <div className="legal-thanks"><ShieldCheck size={18}/><p>Thank you for trusting <strong>XEVRONA</strong> with your shopping experience.</p></div>
+          <p className="legal-intro">This <LocaleText>Privacy </LocaleText>Policy applies to your use of xevrona.shop, including browsing, account activity, purchases and customer support.</p>
+          {sections.map(section => <section className="legal-section" key=<LocaleText>{section.title}</LocaleText>><h2><LocaleText>{section.title}</LocaleText></h2><p><LocaleText>{section.body}</LocaleText></p></section>)}
+          <div className="legal-thanks"><ShieldCheck size={18}/><p><LocaleText>Thank you for trusting </LocaleText><strong>XEVRONA</strong> with your shopping experience.</p></div>
         </article>
       </div>
     </main>
