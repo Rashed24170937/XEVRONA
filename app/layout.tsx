@@ -4,6 +4,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { getSettings } from '@/lib/settings';
 import { prisma } from '@/lib/prisma';
+import { LocaleProvider } from '@/components/locale-provider';
 
 const SITE_URL = 'https://xevrona.shop';
 export const dynamic = 'force-dynamic';
@@ -39,10 +40,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
   return (
     <html lang="en"><head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} /></head>
-      <body>
+      <body><LocaleProvider>
         <SiteHeader name={s.storeName} announcement={announcementEnabled ? s.announcement : ''} announcementBn={announcementSettings.announcementBn || ''} announcementType={announcementSettings.announcementType || 'INFO'} announcementLink={announcementSettings.announcementLink || ''} />
         <main>{children}</main><SiteFooter s={s} />
-      </body>
+      </LocaleProvider></body>
     </html>
   );
 }
