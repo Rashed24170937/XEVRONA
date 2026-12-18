@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { LocaleText } from '@/components/locale-text';
 import { ArrowRight, BadgeCheck, CreditCard, Headset, ShieldCheck, Truck, Globe2, Sparkles } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
   if (slug !== 'about') notFound();
 
   return (
-    <div className="about-page">
+    <LocaleText><div className="about-page">
       <section className="about-hero">
         <div className="about-hero-inner">
           <div className="about-eyebrow"><Sparkles size={14} /> THE XEVRONA STORY</div>
@@ -74,6 +75,6 @@ export default async function AboutPage({ params }: { params: Promise<{ slug: st
           <div className="about-contact-note"><ShieldCheck size={17} /> We’re committed to a more trusted shopping experience.</div>
         </div>
       </section>
-    </div>
+    </div></LocaleText>
   );
 }
