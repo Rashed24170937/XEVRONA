@@ -518,3 +518,69 @@ textarea.field { resize: vertical; }
 .top-user-avatar{width:36px;height:36px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e9e5db;color:#172b49;font-weight:700}
 .top-user-avatar span{font-size:14px}
 @media(max-width:600px){.staff-avatar{width:64px;height:64px}.top-user-avatar{width:32px;height:32px}}
+
+
+/* ---------- XEVRONA premium utility bar ---------- */
+.utility-frame {
+  padding: 9px 2.4% 0;
+  background: #ff8738;
+  border-radius: 0 0 13px 13px;
+}
+.utility-bar {
+  min-height: 42px;
+  display: grid;
+  grid-template-columns: minmax(190px, .85fr) minmax(260px, 1.5fr) minmax(390px, 1.45fr);
+  align-items: center;
+  gap: 16px;
+  padding: 5px 2.8%;
+  background: #102746;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.13);
+  font-family: var(--display);
+  font-size: 12px;
+}
+.utility-languages, .utility-benefits, .utility-benefits span {
+  display: flex;
+  align-items: center;
+}
+.utility-languages { gap: 9px; white-space: nowrap; }
+.utility-languages button {
+  color: #d7deea; background: transparent; border: 0; padding: 3px 0;
+  font: 600 12px var(--font); cursor: pointer;
+}
+.utility-languages button.selected { color: #fff; }
+.utility-separator { color: #9ca9bb; margin: 0 5px; }
+.utility-benefits { justify-content: flex-end; gap: 17px; white-space: nowrap; }
+.utility-benefits span { gap: 8px; color: #f3f5f8; }
+.utility-benefits svg { width: 17px; height: 17px; stroke-width: 2; }
+.utility-benefits i { width: 1px; height: 19px; background: #8290a3; opacity: .8; }
+.live-announcement {
+  min-width: 0; display: flex; justify-content: center; align-items: center;
+  color: #ffe0a0; text-align: center; font-size: 12px; font-weight: 700;
+  letter-spacing: .15px; line-height: 1.35;
+}
+.live-announcement > span, .live-announcement a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.live-announcement a { color: inherit; text-decoration: none; }
+.live-announcement a:hover { color: #fff; text-decoration: underline; }
+.live-announcement svg { width: 16px; height: 16px; flex: none; }
+.announcement-coupon { color: #ffe3a3; }
+.announcement-discount { color: #f9d27c; }
+.announcement-urgent { color: #ffb3a9; }
+.announcement-info { color: #dbe8ff; }
+.announcement-icon { display: inline-flex; }
+.success-note { padding: 10px 12px; background: #e8f4eb; color: #27623a; font-size: 13px; border-radius: 6px; }
+@media (max-width: 1050px) {
+  .utility-bar { grid-template-columns: auto minmax(170px, 1fr); }
+  .utility-benefits { grid-column: 1 / -1; justify-content: center; padding: 3px 0 5px; }
+  .live-announcement { justify-content: flex-end; }
+}
+@media (max-width: 700px) {
+  .utility-frame { padding: 6px 3% 0; border-radius: 0 0 9px 9px; }
+  .utility-bar { grid-template-columns: 1fr; gap: 5px; padding: 7px 10px 8px; }
+  .utility-languages { justify-content: center; }
+  .live-announcement { grid-row: 2; justify-content: center; padding: 2px 4px 5px; font-size: 11px; }
+  .utility-benefits { grid-row: 3; gap: 10px; padding: 4px 0 1px; font-size: 9px; }
+  .utility-benefits span { gap: 4px; }
+  .utility-benefits svg { width: 13px; height: 13px; }
+  .utility-benefits i { height: 14px; }
+}
