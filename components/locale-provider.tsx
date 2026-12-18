@@ -111,7 +111,7 @@ const translations: Record<string, [string, string]> = {
   "THE XEVRONA STORY": ["THE XEVRONA STORY", "XEVRONA-এর গল্প"],
   "Shopping made": ["Shopping made", "কেনাকাটা হোক"],
   "simple. Trust": ["simple. Trust", "সহজ। আস্থা হোক"],
-  "made essential.": ["made essential.", "অপরিহার্য।"],
+  "made essential.": ["made essential.", "প্রয়োজনীয় সবকিছুর নির্ভরতার ঠিকানা।"],
   "Welcome to XEVRONA.shop — a modern marketplace built around the things that matter most: authenticity, convenience and confidence in every order.": ["Welcome to XEVRONA.shop — a modern marketplace built around the things that matter most: authenticity, convenience and confidence in every order.", "XEVRONA.shop-এ স্বাগতম—আসল পণ্য, সুবিধা এবং প্রতিটি অর্ডারে আস্থাকে গুরুত্ব দিয়ে তৈরি একটি আধুনিক মার্কেটপ্লেস।"],
   "Explore Our Collection": ["Explore Our Collection", "আমাদের সংগ্রহ দেখুন"],
   "QUALITY · TRUST · VALUE": ["QUALITY · TRUST · VALUE", "গুণমান · আস্থা · মূল্য"],
