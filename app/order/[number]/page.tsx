@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LocaleText } from '@/components/locale-text';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
@@ -21,13 +22,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <div className="page-shell" style={{ maxWidth: 760 }}>
       {!failed && <ClearCart />}
       <div className="order-head">
-        <div className="section-kicker">{failed ? 'Order not completed' : 'Thank you! We received your order'}</div>
+        <div className="section-kicker">{failed ? '<LocaleText>Order not completed</LocaleText>' : '<LocaleText>Thank you! We received your order</LocaleText>'}</div>
         <h1 className="page-title" style={{ marginBottom: 6 }}>#{o.number}</h1>
         <p className="muted">{fmtDate(o.createdAt)}</p>
       </div>
 
       {failed ? (
-        <p className="form-error">This order is {STATUS_LABEL[o.status]}{o.paymentStatus === 'FAILED' ? ' (payment was unsuccessful)' : ''}. <Link href="/shop"><u>Order again</u></Link> or contact us.</p>
+        <p className="form-error">This order is {STATUS_LABEL[o.status]}{o.paymentStatus === 'FAILED' ? ' (payment was unsuccessful)' : ''}. <Link href="/shop"><u><LocaleText>Order again</LocaleText></u></Link> <LocaleText>or contact us.</LocaleText></p>
       ) : (
         <div className="timeline">
           {STEPS.map((s, i) => <div key={s} className={i <= idx ? 'done' : ''}><i />{STATUS_LABEL[s]}</div>)}
@@ -36,17 +37,17 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
       <div className="order-box">
         {o.items.map((i) => <div className="sum-row" key={i.id}><span>{i.name} × {i.qty}</span><b>{taka(i.price * i.qty)}</b></div>)}
-        <div className="sum-row"><span>Delivery Charge</span><b>{o.shipping === 0 ? 'Free' : taka(o.shipping)}</b></div>
+        <div className="sum-row"><span><LocaleText>Delivery Charge</LocaleText></span><b>{o.shipping === 0 ? 'Free' : taka(o.shipping)}</b></div>
         <div className="sum-row total"><span>Total</span><b>{taka(o.total)}</b></div>
       </div>
 
       <div className="order-box">
-        <div className="sum-row"><span>Payment Method</span><b>{METHOD_LABEL[o.paymentMethod]}</b></div>
-        <div className="sum-row"><span>Payment Status</span><b className={`pill ${STATUS_TONE[o.paymentStatus]}`}>{PAY_STATUS_LABEL[o.paymentStatus]}</b></div>
-        {(o.paymentMethod === 'BKASH' || o.paymentMethod === 'NAGAD') && o.paymentStatus === 'UNPAID' && <p className="muted">Your Transaction ID is being verified. You will be notified once it is confirmed.</p>}
+        <div className="sum-row"><span><LocaleText>Payment Method</LocaleText></span><b>{METHOD_LABEL[o.paymentMethod]}</b></div>
+        <div className="sum-row"><span><LocaleText>Payment Status</LocaleText></span><b className={`pill ${STATUS_TONE[o.paymentStatus]}`}>{PAY_STATUS_LABEL[o.paymentStatus]}</b></div>
+        {(o.paymentMethod === 'BKASH' || o.paymentMethod === 'NAGAD') && o.paymentStatus === 'UNPAID' && <p className="muted"><LocaleText>Your Transaction ID is being verified. You will be notified once it is confirmed.</LocaleText></p>}
         {o.trackingCode && <div className="sum-row"><span>{o.courier || 'Courier'} Tracking</span><b>{o.trackingCode}</b></div>}
       </div>
-      <Link href="/shop" className="text-link">← Continue Shopping</Link>
+      <Link href="/shop" className="text-link">← <LocaleText>Continue Shopping</LocaleText></Link>
     </div>
   );
 }
