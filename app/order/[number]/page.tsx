@@ -22,16 +22,16 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <div className="page-shell" style={{ maxWidth: 760 }}>
       {!failed && <ClearCart />}
       <div className="order-head">
-        <div className="section-kicker">{failed ? '<LocaleText>Order not completed</LocaleText>' : '<LocaleText>Thank you! We received your order</LocaleText>'}</div>
+        <div className="section-kicker">{failed ? <LocaleText>Order not completed</LocaleText> : <LocaleText>Thank you! We received your order</LocaleText>}</div>
         <h1 className="page-title" style={{ marginBottom: 6 }}>#{o.number}</h1>
         <p className="muted">{fmtDate(o.createdAt)}</p>
       </div>
 
       {failed ? (
-        <p className="form-error">This order is {STATUS_LABEL[o.status]}{o.paymentStatus === 'FAILED' ? ' (payment was unsuccessful)' : ''}. <Link href="/shop"><u><LocaleText>Order again</LocaleText></u></Link> <LocaleText>or contact us.</LocaleText></p>
+        <p className="form-error">This order is <LocaleText>{STATUS_LABEL[o.status]}</LocaleText>{o.paymentStatus === 'FAILED' ? ' (payment was unsuccessful)' : ''}. <Link href="/shop"><u><LocaleText>Order again</LocaleText></u></Link> <LocaleText>or contact us.</LocaleText></p>
       ) : (
         <div className="timeline">
-          {STEPS.map((s, i) => <div key={s} className={i <= idx ? 'done' : ''}><i />{STATUS_LABEL[s]}</div>)}
+          {STEPS.map((s, i) => <div key={s} className={i <= idx ? 'done' : ''}><i /><LocaleText>{STATUS_LABEL[s]}</LocaleText></div>)}
         </div>
       )}
 
@@ -42,8 +42,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </div>
 
       <div className="order-box">
-        <div className="sum-row"><span><LocaleText>Payment Method</LocaleText></span><b>{METHOD_LABEL[o.paymentMethod]}</b></div>
-        <div className="sum-row"><span><LocaleText>Payment Status</LocaleText></span><b className={`pill ${STATUS_TONE[o.paymentStatus]}`}>{PAY_STATUS_LABEL[o.paymentStatus]}</b></div>
+        <div className="sum-row"><span><LocaleText>Payment Method</LocaleText></span><b><LocaleText>{METHOD_LABEL[o.paymentMethod]}</LocaleText></b></div>
+        <div className="sum-row"><span><LocaleText>Payment Status</LocaleText></span><b className={`pill ${STATUS_TONE[o.paymentStatus]}`}><LocaleText>{PAY_STATUS_LABEL[o.paymentStatus]}</LocaleText></b></div>
         {(o.paymentMethod === 'BKASH' || o.paymentMethod === 'NAGAD') && o.paymentStatus === 'UNPAID' && <p className="muted"><LocaleText>Your Transaction ID is being verified. You will be notified once it is confirmed.</LocaleText></p>}
         {o.trackingCode && <div className="sum-row"><span>{o.courier || 'Courier'} Tracking</span><b>{o.trackingCode}</b></div>}
       </div>
