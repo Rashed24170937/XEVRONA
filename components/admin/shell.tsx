@@ -7,6 +7,7 @@ const storeNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/profile', label: 'My Profile', icon: UserRound },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
+  { href: '/admin/announcements', label: 'Live Announcement', icon: ScrollText },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/admin/products', label: 'Products', icon: Package },
   { href: '/admin/categories', label: 'Categories', icon: Tags },
