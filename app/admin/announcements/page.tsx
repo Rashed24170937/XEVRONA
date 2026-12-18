@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { AdminShell } from '@/components/admin/shell';
@@ -8,6 +9,7 @@ export const metadata = { title: 'Live Announcement', robots: { index: false } }
 
 export default async function AnnouncementsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const staff = await requireStaff('admin');
+  if (staff.role !== 'ADMIN' && staff.role !== 'SUPER_ADMIN') redirect('/admin');
   const params = await searchParams;
   const rows = await prisma.setting.findMany({ where: { key: { in: ['announcement', 'announcementBn', 'announcementType', 'announcementLink', 'announcementEnabled'] } } });
   const values = Object.fromEntries(rows.map((row) => [row.key, row.value]));
