@@ -1,7 +1,14 @@
 'use client';
+import { Children, cloneElement, isValidElement, type ReactNode } from 'react';
 import { useLocale } from './locale-provider';
 
-export function LocaleText({ children }: { children: string }) {
+function translateNode(node: ReactNode, t: (value: string) => string): ReactNode {
+  if (typeof node === 'string') return t(node);
+  if (Array.isArray(node)) return node.map((child, index) => <span key={index}>{translateNode(child, t)}</span>);
+  if (isValidElement(node)) return cloneElement(node, undefined, translateNode(node.props.children, t));
+  return node;
+}
+export function LocaleText({ children }: { children: ReactNode }) {
   const { t } = useLocale();
-  return <>{t(children)}</>;
+  return <>{translateNode(children, t)}</>;
 }
