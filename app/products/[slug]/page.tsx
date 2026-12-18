@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { taka } from '@/lib/format';
 import { AddToCart } from '@/components/add-to-cart';
 import { ProductCard } from '@/components/product-card';
+import { LocaleText } from '@/components/locale-text';
 
 const SITE_URL = 'https://xevrona.shop';
 type Props = { params: Promise<{ slug: string }> };
@@ -71,10 +72,10 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div className="page-shell">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
-      <div className="breadcrumbs"><Link href="/">Home</Link> / <Link href="/shop">Shop</Link> / {p.name}</div>
+      <div className="breadcrumbs"><Link href="/"><LocaleText>Home</LocaleText></Link> / <Link href="/shop"><LocaleText>Shop</LocaleText></Link> / {p.name}</div>
       <div className="detail-grid">
         <div className="gallery">
-          {p.images[0] ? <img className="detail-image" src={p.images[0]} alt={p.name} /> : <div className="img-empty tall">No image</div>}
+          {p.images[0] ? <img className="detail-image" src={p.images[0]} alt={p.name} /> : <div className="img-empty tall"><LocaleText>No image</LocaleText></div>}
           {p.images.length > 1 && <div className="thumbs">{p.images.slice(1, 5).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}</div>}
         </div>
         <div className="detail-info">
@@ -82,13 +83,13 @@ export default async function ProductPage({ params }: Props) {
           <h1>{p.name}</h1>
           <div className="detail-price">{taka(p.price)} {off > 0 && <><del>{taka(p.comparePrice!)}</del> <span className="off">-{off}%</span></>}</div>
           {p.description && <p style={{ whiteSpace: 'pre-line' }}>{p.description}</p>}
-          <div className="detail-note">{p.stock > 0 && p.availabilityLabel ? p.availabilityLabel : 'Unavailable'} · {p.stock} in stock</div>
+          <div className="detail-note">{p.stock > 0 && p.availabilityLabel ? p.availabilityLabel : <LocaleText>Unavailable</LocaleText>} · {p.stock} <LocaleText>in stock</LocaleText></div>
           <AddToCart id={p.id} slug={p.slug} name={p.name} price={p.price} image={p.images[0] || ''} stock={p.availabilityLabel.toLowerCase() === 'unavailable' ? 0 : p.stock} />
-          <div className="detail-note">✓ Cash on delivery and online payment</div>
-          <div className="detail-note">✓ Delivery across Bangladesh</div>
+          <div className="detail-note">✓ <LocaleText>Cash on delivery and online payment</LocaleText></div>
+          <div className="detail-note">✓ <LocaleText>Delivery across Bangladesh</LocaleText></div>
         </div>
       </div>
-      {related.length > 0 && (<><h2 className="sub-title" style={{ marginTop: 70 }}>You may also like</h2><div className="product-grid">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div></>)}
+      {related.length > 0 && (<><h2 className="sub-title" style={{ marginTop: 70 }}><LocaleText>You may also like</LocaleText></h2><div className="product-grid">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div></>)}
     </div>
   );
 }
