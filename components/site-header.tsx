@@ -25,7 +25,7 @@ export function SiteHeader({ name, announcement, announcementBn, announcementTyp
   return (
     <>
       <div className="utility-frame">
-        <div className="utility-bar">
+        <div className={`utility-bar ${announcement ? "" : "utility-no-announcement"}`}>
           <div className="utility-languages" aria-label="Language options">
             <Globe2 size={17} />
             <button type="button" className={locale === 'en' ? 'selected' : ''} onClick={() => setLocale('en')}>English</button>
