@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from './cart-store';
 import { taka } from '@/lib/format';
+import { useLocale } from './locale-provider';
 
 type SavedAddress = {id:string;label:string;recipient:string;phone:string;address:string;district:string;isDefault:boolean};
 type Cfg = {
@@ -13,6 +14,7 @@ type Cfg = {
 
 export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddresses?: SavedAddress[] }) {
   const { items, ready, subtotal, clear } = useCart();
+  const { t } = useLocale();
   const router = useRouter();
   const methods = [
     cfg.cod && { id: 'COD', title: 'Cash on Delivery', hint: 'Pay when you receive the product' },
@@ -35,7 +37,7 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
 
   if (!ready) return <p className="muted">Loading…</p>;
   if (items.length === 0)
-    return <div className="empty-state"><h1>Cart is empty</h1><Link href="/shop" className="button button-dark" style={{ marginTop: 20 }}>View Products</Link></div>;
+    return <div className="empty-state"><h1>{t("Cart is empty")}</h1><Link href="/shop" className="button button-dark" style={{ marginTop: 20 }}>{t("View Products")}</Link></div>;
   if (methods.length === 0) return <p className="muted">No payment method is available right now. Please try again later.</p>;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -81,8 +83,8 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
   return (
     <form className="checkout-grid" onSubmit={submit}>
       <div>
-        <h2 className="sub-title">Delivery Information</h2>
-        {savedAddresses.length>0&&<label className="field">Saved delivery address<select value={addressId} onChange={e=>{const a=savedAddresses.find(x=>x.id===e.target.value);setAddressId(e.target.value);setDelivery(a?{name:a.recipient,phone:a.phone,address:a.address,district:a.district}:{name:'',phone:'',address:'',district:''});}}>{savedAddresses.map(a=><option key={a.id} value={a.id}>{a.label}{a.isDefault?' (Default)':''} — {a.address}, {a.district}</option>)}</select></label>}
+        <h2 className="sub-title">{t("Delivery Information")}</h2>
+        {savedAddresses.length>0&&<label className="field">{t("Saved delivery address")}<select value={addressId} onChange={e=>{const a=savedAddresses.find(x=>x.id===e.target.value);setAddressId(e.target.value);setDelivery(a?{name:a.recipient,phone:a.phone,address:a.address,district:a.district}:{name:'',phone:'',address:'',district:''});}}>{savedAddresses.map(a=><option key={a.id} value={a.id}>{a.label}{a.isDefault?' (Default)':''} — {a.address}, {a.district}</option>)}</select></label>}
         <input className="field" name="name" placeholder="Your name *" value={delivery.name} onChange={e=>setDelivery(d=>({...d,name:e.target.value}))} required />
         <input className="field" name="phone" placeholder="Mobile number * (01XXXXXXXXX)" inputMode="tel" value={delivery.phone} onChange={e=>setDelivery(d=>({...d,phone:e.target.value}))} required />
         <input className="field" name="email" type="email" placeholder="Email (optional, for order confirmation)" />
@@ -91,13 +93,13 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
         <textarea className="field" name="note" rows={2} placeholder="Order note (optional)" />
         <input name="website" tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: '-9999px' }} aria-hidden />
 
-        <h2 className="sub-title">Delivery Area</h2>
+        <h2 className="sub-title">{t("Delivery Area")}</h2>
         <div className="choice-row">
           <label className={`choice ${area === 'INSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'INSIDE_DHAKA'} onChange={() => setArea('INSIDE_DHAKA')} />Inside Dhaka <b>{taka(cfg.shipInside)}</b></label>
           <label className={`choice ${area === 'OUTSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'OUTSIDE_DHAKA'} onChange={() => setArea('OUTSIDE_DHAKA')} />Outside Dhaka <b>{taka(cfg.shipOutside)}</b></label>
         </div>
 
-        <h2 className="sub-title">Payment Method</h2>
+        <h2 className="sub-title">{t("Payment Method")}</h2>
         {methods.map((m) => (
           <label key={m.id} className={`choice block ${method === m.id ? 'on' : ''}`}>
             <input type="radio" checked={method === m.id} onChange={() => setMethod(m.id)} />
@@ -114,12 +116,12 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
       </div>
 
       <aside className="summary">
-        <h2 className="sub-title" style={{ marginTop: 0 }}>Order Summary</h2>
+        <h2 className="sub-title" style={{ marginTop: 0 }}>{t("Order Summary")}</h2>
         {items.map((i) => (
           <div className="sum-row" key={i.id}><span>{i.name} × {i.qty}</span><b>{taka(i.price * i.qty)}</b></div>
         ))}
         <div className="sum-row"><span>Subtotal</span><b>{taka(subtotal)}</b></div>
-        <div className="sum-row"><span>Delivery Charge</span><b>{shipping === 0 ? 'Free' : taka(shipping)}</b></div>
+        <div className="sum-row"><span>{t("Delivery Charge")}</span><b>{shipping === 0 ? 'Free' : taka(shipping)}</b></div>
         <div className="sum-row total"><span>Total</span><b>{taka(subtotal + shipping)}</b></div>
         {error && <p className="form-error">{error}</p>}
         <button className="button button-dark" style={{ width: '100%', marginTop: 14 }} disabled={busy}>
