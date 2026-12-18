@@ -43,7 +43,8 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
             <Item {...superNav[2]} />
             <Item {...storeNav[3]} />
             <Item {...storeNav[4]} />
-            <Item {...storeNav[6]} />
+            <Item {...storeNav[5]} />
+            <Item {...storeNav[7]} />
             <div className="nav-group">Super Admin</div>
             {superNav.slice(3).map((n) => <Item key={n.href} {...n} />)}
           </>
