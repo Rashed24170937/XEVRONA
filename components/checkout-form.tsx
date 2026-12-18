@@ -95,8 +95,8 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
 
         <h2 className="sub-title">{t("Delivery Area")}</h2>
         <div className="choice-row">
-          <label className={`choice ${area === 'INSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'INSIDE_DHAKA'} onChange={() => setArea('INSIDE_DHAKA')} / >{t('Inside Dhaka')} <b>{taka(cfg.shipInside)}</b></label>
-          <label className={`choice ${area === 'OUTSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'OUTSIDE_DHAKA'} onChange={() => setArea('OUTSIDE_DHAKA')} / >{t('Outside Dhaka')} <b>{taka(cfg.shipOutside)}</b></label>
+          <label className={`choice ${area === 'INSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'INSIDE_DHAKA'} onChange={() => setArea('INSIDE_DHAKA')} />{t('Inside Dhaka')} <b>{taka(cfg.shipInside)}</b></label>
+          <label className={`choice ${area === 'OUTSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'OUTSIDE_DHAKA'} onChange={() => setArea('OUTSIDE_DHAKA')} />{t('Outside Dhaka')} <b>{taka(cfg.shipOutside)}</b></label>
         </div>
 
         <h2 className="sub-title">{t("Payment Method")}</h2>
