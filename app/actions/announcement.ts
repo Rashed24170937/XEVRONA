@@ -10,6 +10,7 @@ const str = (fd: FormData, key: string) => String(fd.get(key) ?? '').trim();
 
 export async function saveAnnouncement(fd: FormData) {
   const staff = await requireStaff('admin');
+  if (staff.role !== 'ADMIN' && staff.role !== 'SUPER_ADMIN') redirect('/admin');
   const message = str(fd, 'announcement').slice(0, 240);
   const messageBn = str(fd, 'announcementBn').slice(0, 240);
   const type = ['DISCOUNT', 'COUPON', 'URGENT', 'INFO'].includes(str(fd, 'announcementType')) ? str(fd, 'announcementType') : 'INFO';
