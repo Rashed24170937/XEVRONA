@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { ProductCard } from '@/components/product-card';
 import { getSettings } from '@/lib/settings';
 import { PremiumHeroSlider } from '@/components/premium-hero-slider';
+import { LocaleText } from '@/components/locale-text';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -25,15 +26,15 @@ export default async function Home() {
       <PremiumHeroSlider />
 
       <div className="trust-row">
-        <div className="trust-item"><Banknote /> Cash on Delivery</div>
-        <div className="trust-item"><Truck /> Nationwide Delivery</div>
-        <div className="trust-item"><ShieldCheck /> Secure Payment</div>
+        <div className="trust-item"><Banknote /> <LocaleText>Cash on Delivery</LocaleText></div>
+        <div className="trust-item"><Truck /> <LocaleText>Nationwide Delivery</LocaleText></div>
+        <div className="trust-item"><ShieldCheck /> <LocaleText>Secure Payment</LocaleText></div>
         <div className="trust-item"><Headphones /> Support: {s.phone}</div>
       </div>
 
       {categories.length > 0 && (
         <section className="section">
-          <div className="section-head"><div><div className="section-kicker">Categories</div><h2>Made for your taste</h2></div></div>
+          <div className="section-head"><div><div className="section-kicker"><LocaleText>Categories</LocaleText></div><h2><LocaleText>Made for your taste</LocaleText></h2></div></div>
           <div className="category-grid">
             {categories.map((c) => (
               <Link key={c.id} href={`/shop?category=${c.slug}`} className="category-tile">
@@ -47,19 +48,19 @@ export default async function Home() {
 
       <section className="section" id="shop">
         <div className="section-head">
-          <div><div className="section-kicker">Curated</div><h2>Popular Products</h2></div>
-          <Link href="/shop" className="text-link">View all →</Link>
+          <div><div className="section-kicker"><LocaleText>Curated</LocaleText></div><h2><LocaleText>Popular Products</LocaleText></h2></div>
+          <Link href="/shop" className="text-link"><LocaleText>View all →</LocaleText></Link>
         </div>
-        {list.length === 0 ? <p className="muted">No products have been added yet.</p> : <div className="product-grid">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
+        {list.length === 0 ? <p className="muted"><LocaleText>No products have been added yet.</LocaleText></p> : <div className="product-grid">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>}
       </section>
 
       <section className="story">
         <div className="story-image" />
         <div className="story-copy">
-          <div className="section-kicker">Our Promise</div>
-          <h2>No compromise on quality,<br />transparent on price.</h2>
-          <p>Every product is verified before it is listed. You get updates from order to delivery, and if anything goes wrong, we are here for you.</p>
-          <Link href="/pages/returns" className="text-link" style={{ alignSelf: 'flex-start', marginTop: 22 }}>Return Policy →</Link>
+          <div className="section-kicker"><LocaleText>Our Promise</LocaleText></div>
+          <h2><LocaleText>No compromise on quality,</LocaleText><br /><LocaleText>transparent on price.</LocaleText></h2>
+          <p><LocaleText>Every product is verified before it is listed. You get updates from order to delivery, and if anything goes wrong, we are here for you.</LocaleText></p>
+          <Link href="/pages/returns" className="text-link" style={{ alignSelf: 'flex-start', marginTop: 22 }}><LocaleText>Return Policy →</LocaleText></Link>
         </div>
       </section>
     </>
