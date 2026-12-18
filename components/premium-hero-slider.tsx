@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { useLocale } from './locale-provider';
 
 const slides = [
   { slug: 'fashion', label: 'FASHION', image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1920&q=82', position: 'center 42%' },
@@ -16,6 +17,7 @@ const AUTOPLAY_MS = 5500;
 const SWIPE_THRESHOLD = 45;
 
 export function PremiumHeroSlider() {
+  const { t } = useLocale();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStart = useRef<number | null>(null);
@@ -40,7 +42,7 @@ export function PremiumHeroSlider() {
     <section
       className="premium-slider"
       aria-roledescription="carousel"
-      aria-label="XEVRONA featured collections"
+      aria-label={t("XEVRONA EXCLUSIVE")}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }}
@@ -58,10 +60,10 @@ export function PremiumHeroSlider() {
       </div>
       <div className="premium-slide-shade" />
       <div className="premium-slide-content" key={`copy-${slide.slug}`}>
-        <div className="premium-slide-kicker"><span /> XEVRONA EXCLUSIVE <span /></div>
-        <h1><span>Everything you need.</span><span>All in one place.</span></h1>
-        <p>Discover fashion, electronics, beauty, toys and everyday essentials — all brought together at XEVRONA.</p>
-        <Link href={`/shop?category=${slide.slug}`} className="premium-slide-cta">Explore {slide.label} <ArrowUpRight size={17} /></Link>
+        <div className="premium-slide-kicker"><span /> {t("XEVRONA EXCLUSIVE")} <span /></div>
+        <h1><span>{t("Everything you need.")}</span><span>{t("All in one place.")}</span></h1>
+        <p>{t("Discover fashion, electronics, beauty, toys and everyday essentials — all brought together at XEVRONA.")}</p>
+        <Link href={`/shop?category=${slide.slug}`} className="premium-slide-cta">{t("Explore")} {t(slide.label)} <ArrowUpRight size={17} /></Link>
       </div>
       <div className="premium-slide-progress" key={active} />
     </section>
