@@ -32,7 +32,7 @@ export default async function Shop({ searchParams }: { searchParams: Promise<Rec
       <form className="filters" action="/shop">
         <input className="field" name="q" defaultValue={q} placeholder="Search products…" />
         <select className="field" name="sort" defaultValue={sp.sort || ''}>
-          <option value="">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+          <option value=""><LocaleText>Newest first</LocaleText></option><option value="low"><LocaleText>Price: low to high</LocaleText></option><option value="high"><LocaleText>Price: high to low</LocaleText></option>
         </select>
         {category && <input type="hidden" name="category" value={category} />}
         <button className="button button-dark">Search</button>
