@@ -551,6 +551,7 @@ textarea.field { resize: vertical; }
 .utility-languages button.selected { color: #fff; }
 .utility-separator { color: #9ca9bb; margin: 0 5px; }
 .utility-benefits { justify-content: flex-end; gap: 17px; white-space: nowrap; }
+.utility-no-announcement { grid-template-columns: 1fr auto; }
 .utility-benefits span { gap: 8px; color: #f3f5f8; }
 .utility-benefits svg { width: 17px; height: 17px; stroke-width: 2; }
 .utility-benefits i { width: 1px; height: 19px; background: #8290a3; opacity: .8; }
