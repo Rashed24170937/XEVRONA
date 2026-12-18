@@ -35,7 +35,7 @@ export default function ReturnsPolicyPage() {
         <aside className="legal-aside"><span className="legal-aside-kicker"><LocaleText>AFTER YOUR ORDER</LocaleText></span><h2><LocaleText>We’re here to help.</LocaleText></h2><p><LocaleText>Contact our team with your order reference before sending an item back.</LocaleText></p><div className="legal-aside-item"><RefreshCw size={17}/> <LocaleText>Returns &amp; refunds</LocaleText></div><div className="legal-policy-links"><Link href="/pages/shipping">Shipping Policy <span>↗</span></Link><Link href="/pages/privacy">Privacy Policy <span>↗</span></Link><Link href="/pages/terms">Terms &amp; Conditions <span>↗</span></Link></div></aside>
         <article className="legal-content">
           <p className="legal-intro"><LocaleText>We want you to feel confident shopping with XEVRONA. This page explains how to contact us and how return or refund requests are reviewed.</LocaleText></p>
-          {sections.map(section => <section className="legal-section" key=<LocaleText>{section.title}</LocaleText>><h2><LocaleText>{section.title}</LocaleText></h2><p><LocaleText>{section.body}</LocaleText></p></section>)}
+          {sections.map(section => <section className="legal-section" key={section.title}><h2><LocaleText>{section.title}</LocaleText></h2><p><LocaleText>{section.body}</LocaleText></p></section>)}
           <div className="legal-thanks"><RefreshCw size={18}/><p><LocaleText>Thank you for giving us the opportunity to help.</LocaleText></p></div>
         </article>
       </div>
