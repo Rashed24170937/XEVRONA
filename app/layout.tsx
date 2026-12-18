@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [s, announcementRows] = await Promise.all([
     getSettings(),
-    prisma.setting.findMany({ where: { key: { in: ['announcementBn', 'announcementType', 'announcementLink', 'announcementEnabled'] } } }),
+    prisma.setting.findMany({ where: { key: { in: ['announcementBn', 'announcementType', 'announcementLink', 'announcementEnabled'] } } }).catch((error) => { console.error('Announcement settings load failed', error); return []; }),
   ]);
   const announcementSettings = Object.fromEntries(announcementRows.map((row) => [row.key, row.value]));
   const announcementEnabled = announcementSettings.announcementEnabled !== 'false';
