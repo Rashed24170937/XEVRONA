@@ -33,7 +33,7 @@ export default function ShippingPolicyPage() {
         <aside className="legal-aside"><span className="legal-aside-kicker"><LocaleText>ORDER DELIVERY</LocaleText></span><h2><LocaleText>From checkout to your door.</LocaleText></h2><p><LocaleText>Review delivery options and charges before confirming an order.</LocaleText></p><div className="legal-aside-item"><Truck size={17}/> <LocaleText>Delivery information</LocaleText></div><div className="legal-policy-links"><Link href="/pages/returns">Returns &amp; Refunds <span>↗</span></Link><Link href="/pages/privacy">Privacy Policy <span>↗</span></Link><Link href="/pages/terms">Terms &amp; Conditions <span>↗</span></Link></div></aside>
         <article className="legal-content">
           <p className="legal-intro"><LocaleText>XEVRONA aims to make order delivery clear and dependable. The exact options, charges and estimates can vary by product and destination.</LocaleText></p>
-          {sections.map(section => <section className="legal-section" key=<LocaleText>{section.title}</LocaleText>><h2><LocaleText>{section.title}</LocaleText></h2><p><LocaleText>{section.body}</LocaleText></p></section>)}
+          {sections.map(section => <section className="legal-section" key={section.title}><h2><LocaleText>{section.title}</LocaleText></h2><p><LocaleText>{section.body}</LocaleText></p></section>)}
           <div className="legal-thanks"><Truck size={18}/><p><LocaleText>Thank you for shopping with </LocaleText><strong>XEVRONA</strong>.</p></div>
         </article>
       </div>
