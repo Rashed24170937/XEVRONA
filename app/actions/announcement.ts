@@ -15,7 +15,7 @@ export async function saveAnnouncement(fd: FormData) {
   const type = ['DISCOUNT', 'COUPON', 'URGENT', 'INFO'].includes(str(fd, 'announcementType')) ? str(fd, 'announcementType') : 'INFO';
   const link = str(fd, 'announcementLink');
   const enabled = fd.get('announcementEnabled') === 'on';
-  if (link && !/^https:\/\//i.test(link) && !link.startsWith('/')) {
+  if (link && !/^https:\/\//i.test(link) && (!link.startsWith('/') || link.startsWith('//'))) {
     redirect('/admin/announcements?error=link');
   }
   if (enabled && !message && !messageBn) redirect('/admin/announcements?error=message');
