@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Menu, Search, ShoppingBag, UserRound, X, ShieldCheck, Truck, Headphones, Globe2, ChevronDown, Megaphone, TicketPercent, AlertTriangle, Info } from 'lucide-react';
+import { Menu, Search, ShoppingBag, UserRound, X, ShieldCheck, Truck, Headphones, Megaphone, TicketPercent, AlertTriangle, Info } from 'lucide-react';
 import { useCart } from './cart-store';
 
 type AnnouncementType = 'DISCOUNT' | 'COUPON' | 'URGENT' | 'INFO';
@@ -27,11 +27,10 @@ export function SiteHeader({ name, announcement, announcementBn, announcementTyp
       <div className="utility-frame">
         <div className={`utility-bar ${announcement ? "" : "utility-no-announcement"}`}>
           <div className="utility-languages" aria-label="Language options">
-            <Globe2 size={17} />
+            
             <button type="button" className={locale === 'en' ? 'selected' : ''} onClick={() => setLocale('en')}>English</button>
             <span className="utility-separator">|</span>
             <button type="button" className={locale === 'bn' ? 'selected' : ''} onClick={() => setLocale('bn')}>বাংলা</button>
-            <ChevronDown size={13} />
           </div>
           {announcement && (
             <div className={`live-announcement announcement-${type.toLowerCase()}`} role="status">
