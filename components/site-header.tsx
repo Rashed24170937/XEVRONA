@@ -40,7 +40,7 @@ export function SiteHeader({ name, announcement, announcementBn, announcementTyp
           )}
           <div className="utility-benefits">
             <span><ShieldCheck />Secure Shopping</span><i />
-            <span><Truck />Worldwide Shipping</span><i />
+            <span><Truck />Nationwide Delivery</span><i />
             <span><Headphones />24/7 Support</span>
           </div>
         </div>
