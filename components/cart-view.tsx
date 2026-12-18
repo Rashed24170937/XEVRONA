@@ -4,6 +4,7 @@ import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useCart } from './cart-store';
 import { taka } from '@/lib/format';
+import { useLocale } from './locale-provider';
 
 function CartQuantityEditor({ qty, stock, onCommit }: { qty: number; stock: number; onCommit: (qty: number) => void }) {
   const [draft, setDraft] = useState(String(qty));
@@ -16,7 +17,7 @@ function CartQuantityEditor({ qty, stock, onCommit }: { qty: number; stock: numb
   };
   return (
     <input
-      aria-label="Quantity"
+      aria-label={t("Quantity")}
       type="number"
       inputMode="numeric"
       min={1}
@@ -32,18 +33,19 @@ function CartQuantityEditor({ qty, stock, onCommit }: { qty: number; stock: numb
 }
 export function CartView() {
   const { items, ready, setQty, remove, subtotal } = useCart();
-  if (!ready) return <div className="empty-state"><p className="muted">Loading…</p></div>;
+  const { t } = useLocale();
+  if (!ready) return <div className="empty-state"><p className="muted">{t("Loading…")}</p></div>;
   if (items.length === 0)
     return (
       <div className="empty-state">
-        <h1>Your cart is empty</h1>
-        <p className="muted">Add your favourite products to the cart.</p>
-        <Link className="button button-dark" href="/shop" style={{ marginTop: 20 }}>Start Shopping</Link>
+        <h1>{t("Your cart is empty")}</h1>
+        <p className="muted">{t("Add your favourite products to the cart.")}</p>
+        <Link className="button button-dark" href="/shop" style={{ marginTop: 20 }}>{t("Start Shopping")}</Link>
       </div>
     );
   return (
     <>
-      <h1 className="page-title">Shopping Cart</h1>
+      <h1 className="page-title">{t("Shopping Cart")}</h1>
       {items.map((i) => (
         <div className="cart-row" key={i.id}>
           <img src={i.image} alt={i.name} />
@@ -51,19 +53,19 @@ export function CartView() {
             <Link href={`/products/${i.slug}`}><b>{i.name}</b></Link>
             <div className="muted">{taka(i.price)}</div>
             <div className="qty small">
-              <button aria-label="Decrease quantity" onClick={() => setQty(i.id, i.qty - 1)}>−</button><CartQuantityEditor qty={i.qty} stock={i.stock} onCommit={(qty) => setQty(i.id, qty)} /><button aria-label="Increase quantity" onClick={() => setQty(i.id, i.qty + 1)}>+</button>
+              <button aria-label={t("Decrease quantity")} onClick={() => setQty(i.id, i.qty - 1)}>−</button><CartQuantityEditor qty={i.qty} stock={i.stock} onCommit={(qty) => setQty(i.id, qty)} /><button aria-label={t("Increase quantity")} onClick={() => setQty(i.id, i.qty + 1)}>+</button>
             </div>
           </div>
           <div className="cart-line">
             <b>{taka(i.price * i.qty)}</b>
-            <button aria-label="Remove" onClick={() => remove(i.id)}><Trash2 size={16} /></button>
+            <button aria-label={t("Remove")} onClick={() => remove(i.id)}><Trash2 size={16} /></button>
           </div>
         </div>
       ))}
       <div className="cart-total">
-        <div><span>Subtotal</span><b>{taka(subtotal)}</b></div>
-        <p className="muted">Delivery charge will be added at checkout.</p>
-        <Link href="/checkout" className="button button-dark" style={{ width: '100%' }}>Go to Checkout</Link>
+        <div><span>{t("Subtotal")}</span><b>{taka(subtotal)}</b></div>
+        <p className="muted">{t("Delivery charge will be added at checkout.")}</p>
+        <Link href="/checkout" className="button button-dark" style={{ width: '100%' }}>{t("Go to Checkout")}</Link>
       </div>
     </>
   );
