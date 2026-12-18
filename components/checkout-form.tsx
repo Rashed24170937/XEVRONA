@@ -17,10 +17,10 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
   const { t } = useLocale();
   const router = useRouter();
   const methods = [
-    cfg.cod && { id: 'COD', title: 'Cash on Delivery', hint: 'Pay when you receive the product' },
-    cfg.ssl && { id: 'SSLCOMMERZ', title: 'Online Payment', hint: 'Card, bKash, Nagad, Rocket, Banking' },
-    cfg.bkash && { id: 'BKASH', title: 'bKash (Send Money)', hint: `Send to ${cfg.bkashNumber}` },
-    cfg.nagad && { id: 'NAGAD', title: 'Nagad (Send Money)', hint: `Send to ${cfg.nagadNumber}` },
+    cfg.cod && { id: 'COD', title: t('Cash on Delivery'), hint: t('Pay when you receive the product') },
+    cfg.ssl && { id: 'SSLCOMMERZ', title: t('Online Payment'), hint: t('Card, bKash, Nagad, Rocket, Banking') },
+    cfg.bkash && { id: 'BKASH', title: t('bKash (Send Money)'), hint: `Send to ${cfg.bkashNumber}` },
+    cfg.nagad && { id: 'NAGAD', title: t('Nagad (Send Money)'), hint: `Send to ${cfg.nagadNumber}` },
   ].filter(Boolean) as { id: string; title: string; hint: string }[];
 
   const initialAddress = savedAddresses.find(a=>a.isDefault) || savedAddresses[0];
@@ -35,14 +35,14 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
   const free = cfg.freeShipOver > 0 && subtotal >= cfg.freeShipOver;
   const shipping = free ? 0 : area === 'INSIDE_DHAKA' ? cfg.shipInside : cfg.shipOutside;
 
-  if (!ready) return <p className="muted">Loading…</p>;
+  if (!ready) return <p className="muted">{t('Loading…')}</p>;
   if (items.length === 0)
     return <div className="empty-state"><h1>{t("Cart is empty")}</h1><Link href="/shop" className="button button-dark" style={{ marginTop: 20 }}>{t("View Products")}</Link></div>;
-  if (methods.length === 0) return <p className="muted">No payment method is available right now. Please try again later.</p>;
+  if (methods.length === 0) return <p className="muted">{t('No payment method is available right now. Please try again later.')}</p>;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!acceptedTerms) { setError('Please accept the Terms & Conditions before placing your order.'); return; }
+    if (!acceptedTerms) { setError(t('Please accept the Terms & Conditions before placing your order.')); return; }
     setError('');
     setBusy(true);
     const f = new FormData(e.currentTarget);
@@ -95,8 +95,8 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
 
         <h2 className="sub-title">{t("Delivery Area")}</h2>
         <div className="choice-row">
-          <label className={`choice ${area === 'INSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'INSIDE_DHAKA'} onChange={() => setArea('INSIDE_DHAKA')} />Inside Dhaka <b>{taka(cfg.shipInside)}</b></label>
-          <label className={`choice ${area === 'OUTSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'OUTSIDE_DHAKA'} onChange={() => setArea('OUTSIDE_DHAKA')} />Outside Dhaka <b>{taka(cfg.shipOutside)}</b></label>
+          <label className={`choice ${area === 'INSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'INSIDE_DHAKA'} onChange={() => setArea('INSIDE_DHAKA')} / >{t('Inside Dhaka')} <b>{taka(cfg.shipInside)}</b></label>
+          <label className={`choice ${area === 'OUTSIDE_DHAKA' ? 'on' : ''}`}><input type="radio" checked={area === 'OUTSIDE_DHAKA'} onChange={() => setArea('OUTSIDE_DHAKA')} / >{t('Outside Dhaka')} <b>{taka(cfg.shipOutside)}</b></label>
         </div>
 
         <h2 className="sub-title">{t("Payment Method")}</h2>
@@ -108,9 +108,9 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
         ))}
         {manual && (
           <div className="manual-box">
-            <p>Please send {taka(subtotal + shipping)} to <b>{method === 'BKASH' ? cfg.bkashNumber : cfg.nagadNumber}</b> via Send Money, then enter the details below. We will verify and confirm your order.</p>
-            <input className="field" name="senderNumber" placeholder="Number you sent from *" required />
-            <input className="field" name="trxId" placeholder="Transaction ID *" required />
+            <p>{t('Please send')} {taka(subtotal + shipping)} {t('to')} <b>{method === 'BKASH' ? cfg.bkashNumber : cfg.nagadNumber}</b> {t('via Send Money, then enter the details below. We will verify and confirm your order.')}</p>
+            <input className="field" name="senderNumber" placeholder={t('Number you sent from *')} required />
+            <input className="field" name="trxId" placeholder={t('Transaction ID *')} required />
           </div>
         )}
       </div>
@@ -120,14 +120,14 @@ export function CheckoutForm({ cfg, savedAddresses = [] }: { cfg: Cfg; savedAddr
         {items.map((i) => (
           <div className="sum-row" key={i.id}><span>{i.name} × {i.qty}</span><b>{taka(i.price * i.qty)}</b></div>
         ))}
-        <div className="sum-row"><span>Subtotal</span><b>{taka(subtotal)}</b></div>
+        <div className="sum-row"><span>{t('Subtotal')}</span><b>{taka(subtotal)}</b></div>
         <div className="sum-row"><span>{t("Delivery Charge")}</span><b>{shipping === 0 ? 'Free' : taka(shipping)}</b></div>
-        <div className="sum-row total"><span>Total</span><b>{taka(subtotal + shipping)}</b></div>
+        <div className="sum-row total"><span>{t('Total')}</span><b>{taka(subtotal + shipping)}</b></div>
         {error && <p className="form-error">{error}</p>}
         <button className="button button-dark" style={{ width: '100%', marginTop: 14 }} disabled={busy}>
-          {busy ? 'Please wait…' : method === 'SSLCOMMERZ' ? 'Go to Payment' : 'Confirm Order'}
+          {busy ? t('Please wait…') : method === 'SSLCOMMERZ' ? t('Go to Payment') : t('Confirm Order')}
         </button>
-        <label className="checkout-terms"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} required /><span>I have read and agree to the <Link href="/pages/terms" target="_blank"><u>Terms &amp; Conditions</u></Link>.</span></label>
+        <label className="checkout-terms"><input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} required /><span>{t('I have read and agree to the')} <Link href="/pages/terms" target="_blank"><u>{t('Terms & Conditions')}</u></Link>.</span></label>
       </aside>
     </form>
   );
