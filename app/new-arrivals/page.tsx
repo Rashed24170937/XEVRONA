@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import { ProductCard } from '@/components/product-card';
+import { LocaleText } from '@/components/locale-text';
 
 export const metadata: Metadata = {
   title: 'New Arrivals',
@@ -24,12 +25,12 @@ export default async function NewArrivalsPage() {
     <main className="new-arrivals-page">
       <section className="new-arrivals-hero">
         <div className="new-arrivals-hero-inner">
-          <div className="new-arrivals-eyebrow"><Sparkles size={15} /> THE LATEST EDIT</div>
-          <h1>Just Arrived<span>.</span></h1>
-          <p>Fresh finds, newly added. Explore the latest arrivals at XEVRONA, selected to bring something new to your everyday.</p>
+          <div className="new-arrivals-eyebrow"><Sparkles size={15} /> <LocaleText>THE LATEST EDIT</LocaleText></div>
+          <h1><LocaleText>Just Arrived.</LocaleText></h1>
+          <p><LocaleText>Fresh finds, newly added. Explore the latest arrivals at XEVRONA, selected to bring something new to your everyday.</LocaleText></p>
           <div className="new-arrivals-hero-bottom">
-            <span>NEW SEASON · NEW DISCOVERIES</span>
-            <Link href="/shop">Explore all products <ArrowUpRight size={16} /></Link>
+            <span><LocaleText>NEW SEASON · NEW DISCOVERIES</LocaleText></span>
+            <Link href="/shop"><LocaleText>Explore all products</LocaleText> <ArrowUpRight size={16} /></Link>
           </div>
         </div>
         <div className="new-arrivals-hero-mark" aria-hidden="true">X</div>
@@ -38,17 +39,17 @@ export default async function NewArrivalsPage() {
       <section className="new-arrivals-content">
         <div className="new-arrivals-heading">
           <div>
-            <div className="new-arrivals-kicker">FRESH TO XEVRONA</div>
-            <h2>New Arrivals</h2>
-            <p>Only products added in the last 30 days.</p>
+            <div className="new-arrivals-kicker"><LocaleText>FRESH TO XEVRONA</LocaleText></div>
+            <h2><LocaleText>New Arrivals</LocaleText></h2>
+            <p><LocaleText>Only products added in the last 30 days.</LocaleText></p>
           </div>
-          <div className="new-arrivals-count"><strong>{products.length.toString().padStart(2, '0')}</strong><span>NEW<br />FINDS</span></div>
+          <div className="new-arrivals-count"><strong>{products.length.toString().padStart(2, '0')}</strong><span><LocaleText>NEW FINDS</LocaleText></span></div>
         </div>
         {products.length === 0 ? (
           <div className="new-arrivals-empty">
             <Sparkles size={25} />
-            <h3>Something new is on its way.</h3>
-            <p>There are no new arrivals just yet. Please check back soon.</p>
+            <h3><LocaleText>Something new is on its way.</LocaleText></h3>
+            <p><LocaleText>There are no new arrivals just yet. Please check back soon.</LocaleText></p>
           </div>
         ) : (
           <div className="product-grid new-arrivals-grid">
