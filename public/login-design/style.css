@@ -1674,3 +1674,29 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .container.premium-transition .info-panel::after { animation: none !important; }
 }
+
+
+/* Robust floating labels for typed values, invalid-but-allowed identifiers,
+   browser-restored values and Chrome/Safari autofill. */
+.input-box input:not(:placeholder-shown) + label,
+.input-box input:focus + label,
+.input-box input:-webkit-autofill + label,
+.input-box input:autofill + label {
+  top: -7px !important;
+  color: #FFE7A3 !important;
+  font-size: 10px !important;
+  line-height: 1.2;
+  letter-spacing: .025em;
+}
+
+.input-box input {
+  padding-top: 14px;
+}
+
+.input-box label {
+  z-index: 1;
+  max-width: calc(100% - 34px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
