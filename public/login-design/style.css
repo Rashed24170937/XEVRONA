@@ -1985,21 +1985,20 @@ body::after {
 }
 
 
-/* FINAL: slide-only Login <-> Register transition (no blur at any viewport). */
-.form-box,
-.form-box.login,
-.form-box.register,
-.container.active .form-box.login,
-.container.active .form-box.register,
-.info-text,
-.info-text.login-info,
-.info-text.register-info,
-.container.active .info-text.login-info,
-.container.active .info-text.register-info {
-  filter: none !important;
-}
-
-@media (max-width: 700px) {
+/* Phone-only slide transition. Desktop keeps its original transition styling. */
+@media (max-width: 900px) {
+  .form-box,
+  .form-box.login,
+  .form-box.register,
+  .container.active .form-box.login,
+  .container.active .form-box.register,
+  .info-text,
+  .info-text.login-info,
+  .info-text.register-info,
+  .container.active .info-text.login-info,
+  .container.active .info-text.register-info {
+    filter: none !important;
+  }
   .form-box,
   .form-box.login,
   .form-box.register,
