@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function LoginPage() {
-  redirect('/login-design/');
+  redirect('/login-design/index.html');
 }
