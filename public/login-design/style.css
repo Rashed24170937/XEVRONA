@@ -1906,3 +1906,28 @@ body::after {
   html, body { background-color: #0B192C !important; }
   body { background-attachment: fixed !important; }
 }
+
+
+/* Exact requested areas: the blank space ABOVE and BELOW the auth card.
+   Paint the wallpaper on the page canvas itself; do not alter the card. */
+.page {
+  background-color: #0B192C !important;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(212,175,55,.78) 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 78%, rgba(212,175,55,.72) 0 1px, transparent 2px),
+    repeating-linear-gradient(135deg, transparent 0 74px, rgba(212,175,55,.095) 75px, transparent 77px 148px),
+    linear-gradient(135deg, #0B192C 0%, #0E223D 52%, #081629 100%) !important;
+  background-attachment: fixed !important;
+  background-size: auto, auto, auto, cover !important;
+}
+@media (min-width: 901px) {
+  .page {
+    min-height: 100vh !important;
+    background-color: #0B192C !important;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(212,175,55,.78) 0 1px, transparent 2px),
+      radial-gradient(circle at 88% 78%, rgba(212,175,55,.72) 0 1px, transparent 2px),
+      repeating-linear-gradient(135deg, transparent 0 74px, rgba(212,175,55,.095) 75px, transparent 77px 148px),
+      linear-gradient(135deg, #0B192C 0%, #0E223D 52%, #081629 100%) !important;
+  }
+}
