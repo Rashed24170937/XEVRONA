@@ -32,8 +32,8 @@ input {
 
 .container {
   position: relative;
-  width: min(750px, 95vw);
-  height: 450px;
+  width: min(1000px, 95vw);
+  height: min(600px, calc(100vh - 48px));
   overflow: hidden;
   border: 2px solid var(--champagne);
   border-radius: 2px;
@@ -68,7 +68,7 @@ input {
   height: 100%;
   display: flex;
   align-items: center;
-  padding: 36px 42px;
+  padding: 48px 58px;
   background: var(--deep-navy);
   transition: transform .7s ease, opacity .7s ease, filter .7s ease;
 }
@@ -106,7 +106,7 @@ input {
 .form-box h1 {
   margin: 0 0 26px;
   color: var(--text-light);
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 700;
   text-align: center;
   transition: transform .55s ease, opacity .55s ease, filter .55s ease;
@@ -276,14 +276,14 @@ input {
 
 .info-text h2 {
   margin: 0 0 12px;
-  font-size: clamp(20px, 3vw, 27px);
+  font-size: clamp(24px, 3vw, 32px);
   line-height: 1.2;
   font-weight: 700;
 }
 
 .info-text p {
   margin: 0;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.8;
 }
 
@@ -390,7 +390,7 @@ input {
   height: 100%;
   display: flex;
   align-items: center;
-  padding: 36px 42px;
+  padding: 48px 58px;
   background: var(--deep-navy);
 }
 
