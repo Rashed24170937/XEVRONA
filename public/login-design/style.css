@@ -719,3 +719,25 @@ input {
     height: 660px;
   }
 }
+
+
+/* Brighter luminous-gold frame and soft edge glow. */
+.container {
+  border-color: #FFD978;
+  box-shadow:
+    0 0 8px rgba(255, 217, 120, .82),
+    0 0 18px rgba(255, 190, 75, .58),
+    0 0 34px rgba(242, 200, 121, .34),
+    inset 0 0 7px rgba(255, 225, 155, .16);
+}
+
+@media (max-width: 700px) {
+  .container {
+    border-color: #FFE08A;
+    box-shadow:
+      0 0 9px rgba(255, 224, 138, .9),
+      0 0 20px rgba(255, 190, 75, .62),
+      0 0 38px rgba(242, 200, 121, .38),
+      inset 0 0 8px rgba(255, 225, 155, .18);
+  }
+}
