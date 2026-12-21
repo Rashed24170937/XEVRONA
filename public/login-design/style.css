@@ -1486,3 +1486,191 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .container.premium-transition .info-panel::after { animation: none !important; }
 }
+
+
+/* Phone/tablet compact viewport correction: also catches Android Chrome's
+   desktop-site/zoomed layout widths, which previously kept the desktop split card. */
+@media (max-width: 900px), (pointer: coarse) and (max-device-width: 900px) {
+  .page {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100svh;
+    padding: max(18px, env(safe-area-inset-top)) 14px 28px;
+    overflow: visible;
+  }
+
+  .container {
+    width: min(100%, 460px);
+    height: 680px;
+    min-height: 680px;
+    margin: 0 auto;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+
+  /* A custom angled crest replaces the flat desktop-side panel on phones. */
+  .info-panel {
+    z-index: 3;
+    inset: 0 0 auto;
+    height: 158px;
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 77% 100%, 0 88%) !important;
+    border-radius: 20px 20px 0 0;
+    background:
+      radial-gradient(ellipse at 82% 8%, rgba(255,255,255,.34), transparent 36%),
+      repeating-linear-gradient(132deg, transparent 0 20px, rgba(255,255,255,.11) 21px 22px, transparent 23px 42px),
+      linear-gradient(122deg, #263F60 0%, #B98532 52%, #FFE7A3 100%);
+    filter: drop-shadow(0 7px 10px rgba(3, 12, 22, .24));
+    transition: clip-path .82s cubic-bezier(.2,.8,.2,1), filter .7s ease;
+  }
+
+  .info-panel::before {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    bottom: 15px;
+    height: 2px;
+    opacity: .9;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.72) 35%, #FFF0C4 78%, transparent);
+    transform: skewY(-3deg);
+    pointer-events: none;
+  }
+
+  .info-text,
+  .info-text.login-info,
+  .info-text.register-info {
+    top: 20px;
+    left: 18px;
+    right: 18px;
+    bottom: auto;
+    width: auto;
+    text-align: center;
+    color: #071B2D;
+    transition: opacity .38s ease, transform .72s cubic-bezier(.2,.8,.2,1), filter .5s ease;
+  }
+
+  .info-text h2 {
+    margin: 0 0 8px;
+    color: #071B2D;
+    font-size: clamp(20px, 5vw, 24px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: .035em;
+    text-shadow: 0 1px 0 rgba(255,255,255,.52), 0 2px 8px rgba(255,255,255,.18);
+  }
+
+  .info-text p {
+    max-width: 370px;
+    margin: 0 auto;
+    color: #102A43;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.58;
+    text-shadow: 0 1px 0 rgba(255,255,255,.48);
+  }
+
+  .info-text.register-info {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(26px, 8px, 0) scale(.97);
+  }
+
+  .container.active .info-text.login-info {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(-26px, -8px, 0) scale(.97);
+  }
+
+  .container.active .info-text.register-info {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0,0,0) scale(1);
+  }
+
+  .form-box {
+    z-index: 2;
+    top: 158px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc(100% - 158px);
+    padding: 30px clamp(24px, 7vw, 38px) 26px;
+    align-items: flex-start;
+    overflow-y: auto;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(38,63,96,.46), transparent 62%),
+      linear-gradient(180deg, #102A43 0%, #0A2034 100%);
+    transition: transform .78s cubic-bezier(.2,.8,.2,1), opacity .48s ease, filter .55s ease;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .form-box form { margin: auto 0; }
+  .form-box.login { transform: translate3d(0,0,0); opacity: 1; }
+  .form-box.register { transform: translate3d(42px,0,0); opacity: 0; pointer-events: none; }
+  .container.active .form-box.login { transform: translate3d(-42px,0,0); opacity: 0; pointer-events: none; }
+  .container.active .form-box.register { transform: translate3d(0,0,0); opacity: 1; pointer-events: auto; }
+
+  .form-box h1 {
+    margin-bottom: 26px;
+    font-size: 30px;
+    text-shadow: 0 2px 14px rgba(0,0,0,.2);
+  }
+
+  .input-box input:not(:placeholder-shown) + label,
+  .input-box input:-webkit-autofill + label {
+    top: -5px;
+    color: #FFE7A3;
+    font-size: 11px;
+  }
+
+  .input-box input { font-size: 15px; }
+  .input-box label { color: #E9D5A7; }
+  .field-icon { color: #E9D5A7; }
+
+  .verify-box {
+    z-index: 4;
+    top: 158px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 158px);
+    padding: 30px clamp(24px, 7vw, 38px);
+    overflow-y: auto;
+    background: linear-gradient(180deg, #102A43 0%, #0A2034 100%);
+  }
+
+  .container.premium-transition .info-panel::after {
+    content: "";
+    position: absolute;
+    inset: -35% auto -35% -45%;
+    width: 38%;
+    pointer-events: none;
+    opacity: 0;
+    transform: skewX(-18deg) translateX(-180%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.18) 30%, rgba(255,250,232,.72) 50%, rgba(255,255,255,.18) 70%, transparent);
+    animation: phone-champagne-sweep .96s cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  .container.premium-transition .form-box { filter: drop-shadow(0 12px 20px rgba(0,0,0,.2)); }
+
+  @keyframes phone-champagne-sweep {
+    0% { opacity: 0; transform: skewX(-18deg) translateX(-180%); }
+    18% { opacity: .95; }
+    100% { opacity: 0; transform: skewX(-18deg) translateX(520%); }
+  }
+}
+
+@media (max-width: 390px), (pointer: coarse) and (max-device-width: 430px) {
+  .container { height: 690px; min-height: 690px; }
+  .info-panel { height: 166px; }
+  .form-box { top: 166px; height: calc(100% - 166px); }
+  .verify-box { top: 166px; height: calc(100% - 166px); }
+  .info-text, .info-text.login-info, .info-text.register-info { top: 18px; }
+  .info-text p { font-size: 11.5px; line-height: 1.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container.premium-transition .info-panel::after { animation: none !important; }
+}
