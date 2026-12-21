@@ -249,7 +249,7 @@ input {
 
 .info-panel {
   position: absolute;
-  z-index: 3;
+  z-index: 1;
   inset: 0;
   overflow: hidden;
   clip-path: polygon(0 0, 50% 0, 80% 100%, 0 100%);
