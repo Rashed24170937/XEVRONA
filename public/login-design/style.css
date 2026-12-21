@@ -1951,3 +1951,35 @@ body::after {
     background-attachment: scroll !important;
   }
 }
+
+
+/* Mobile login/register transition clarity: keep the premium slide and fade,
+   but never blur the form fields or welcome copy during the swap. */
+@media (max-width: 900px) {
+  .form-box,
+  .form-box.login,
+  .form-box.register,
+  .container.active .form-box.login,
+  .container.active .form-box.register,
+  .info-text,
+  .info-text.login-info,
+  .info-text.register-info,
+  .container.active .info-text.login-info,
+  .container.active .info-text.register-info {
+    filter: none !important;
+  }
+
+  .form-box {
+    transition:
+      transform .78s cubic-bezier(.22, 1, .36, 1),
+      opacity .48s ease !important;
+  }
+
+  .info-text,
+  .info-text.login-info,
+  .info-text.register-info {
+    transition:
+      transform .68s cubic-bezier(.22, 1, .36, 1),
+      opacity .38s ease !important;
+  }
+}
