@@ -2132,3 +2132,174 @@ body::after {
     opacity: 0 !important;
   }
 }
+
+
+/* XEVRONA mobile premium polish — intentionally scoped to phone widths.
+   Desktop/tablet styling and the approved slide-only transition stay intact. */
+@media (max-width: 700px) {
+  .page {
+    padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+  }
+
+  .container {
+    border-width: 1.5px;
+    border-radius: 22px;
+    box-shadow:
+      0 14px 42px rgba(0, 0, 0, .34),
+      0 0 10px rgba(255, 224, 138, .72),
+      0 0 25px rgba(255, 190, 75, .30),
+      inset 0 0 0 1px rgba(255, 245, 210, .10);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .info-panel {
+    background:
+      radial-gradient(ellipse at 50% -30%, rgba(255,255,255,.28), transparent 65%),
+      repeating-linear-gradient(135deg, transparent 0 21px, rgba(255,255,255,.075) 22px 23px, transparent 24px 44px),
+      linear-gradient(128deg, #263F60 0%, #9B793F 58%, #D7B56D 100%);
+  }
+
+  .info-text h2 {
+    letter-spacing: .065em;
+    text-shadow: 0 1px 0 rgba(255,255,255,.16);
+  }
+
+  .info-text p {
+    text-wrap: pretty;
+  }
+
+  .form-box,
+  .verify-box {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(64, 99, 132, .16), transparent 58%),
+      linear-gradient(180deg, #102A43 0%, #0B2035 100%);
+  }
+
+  .form-box h1,
+  .verify-box h1 {
+    letter-spacing: .025em;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .18);
+  }
+
+  .input-box {
+    margin-bottom: 21px;
+  }
+
+  .input-box input {
+    min-height: 48px;
+    border-bottom: 1.5px solid rgba(214, 190, 139, .48);
+    transition: border-color .22s ease, background-color .22s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .input-box:focus-within input {
+    border-bottom-color: #FFE08A;
+    background: linear-gradient(180deg, transparent 65%, rgba(255, 224, 138, .055));
+  }
+
+  .input-box:focus-within label {
+    color: #FFE08A;
+  }
+
+  .field-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .password-toggle {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    top: 5px;
+    right: -8px;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color .2s ease, background-color .2s ease, transform .18s ease;
+  }
+
+  .password-toggle:active {
+    transform: scale(.92);
+    background: rgba(255, 224, 138, .12);
+  }
+
+  .btn {
+    min-height: 50px;
+    border: 1px solid rgba(255, 235, 184, .95);
+    background: linear-gradient(115deg, #263F60 0%, #9A7436 52%, #D8B66C 100%);
+    box-shadow:
+      0 7px 18px rgba(0, 0, 0, .22),
+      inset 0 1px 0 rgba(255, 255, 255, .24);
+    letter-spacing: .025em;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .16s ease, box-shadow .2s ease, filter .2s ease;
+  }
+
+  .btn:active {
+    transform: translateY(1px) scale(.985);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255,255,255,.16);
+    filter: brightness(.96);
+  }
+
+  .btn:disabled {
+    filter: saturate(.65);
+    box-shadow: none;
+  }
+
+  .switch-text {
+    line-height: 1.75;
+  }
+
+  .switch-text a,
+  .text-link {
+    display: inline-block;
+    padding: 5px 2px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .password-toggle:focus-visible,
+  .btn:focus-visible,
+  .switch-text a:focus-visible,
+  .text-link:focus-visible {
+    outline: 2px solid #FFE08A;
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+
+  .error,
+  .form-status {
+    overflow-wrap: anywhere;
+  }
+
+  .verify-box .input-box input {
+    letter-spacing: .28em;
+    text-align: center;
+  }
+}
+
+@media (max-width: 390px) {
+  .info-text,
+  .register-info {
+    top: 23px;
+    right: 17px;
+    left: 17px;
+  }
+
+  .info-text h2 {
+    font-size: clamp(18px, 5.3vw, 21px);
+  }
+
+  .info-text p {
+    font-size: 10px;
+    line-height: 1.55;
+  }
+
+  .form-box {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+}
