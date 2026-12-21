@@ -878,3 +878,80 @@ input {
     transform: translateX(-48px);
   }
 }
+
+
+/* Reference-style cross-slide: forms exchange sides while the gold diagonal sweeps across. */
+@media (min-width: 701px) {
+  .form-box {
+    will-change: transform, opacity;
+    transition:
+      transform .92s cubic-bezier(.76, 0, .24, 1),
+      opacity .55s ease,
+      filter .62s ease;
+  }
+
+  .form-box.login {
+    transform: translateX(0);
+  }
+
+  .form-box.register {
+    transform: translateX(110%);
+  }
+
+  .container.active .form-box.login {
+    transform: translateX(-110%);
+  }
+
+  .container.active .form-box.register {
+    transform: translateX(0);
+  }
+
+  .info-panel {
+    will-change: clip-path;
+    transition: clip-path .92s cubic-bezier(.76, 0, .24, 1);
+  }
+
+  .info-text.login-info,
+  .info-text.register-info {
+    transition:
+      transform .72s cubic-bezier(.22, 1, .36, 1),
+      opacity .42s ease,
+      filter .48s ease;
+  }
+
+  .info-text.login-info h2,
+  .info-text.login-info p,
+  .info-text.register-info h2,
+  .info-text.register-info p {
+    transition:
+      transform .62s cubic-bezier(.22, 1, .36, 1),
+      opacity .42s ease;
+  }
+
+  .container:not(.active) .register-info {
+    transform: translateX(-55px);
+  }
+
+  .container.active .login-info {
+    transform: translateX(55px);
+  }
+
+  .container.active .register-info {
+    transform: translateX(0);
+  }
+
+  .container:not(.active) .register-info h2,
+  .container:not(.active) .register-info p {
+    transform: translateX(-24px);
+  }
+
+  .container.active .login-info h2,
+  .container.active .login-info p {
+    transform: translateX(24px);
+  }
+
+  .container.active .register-info h2,
+  .container.active .register-info p {
+    transform: translateX(0);
+  }
+}
