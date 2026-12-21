@@ -2065,3 +2065,33 @@ body::after {
     opacity: 1 !important;
   }
 }
+
+/* Final phone transition override: slide/fade only, absolutely no blur filters.
+   Scoped below 900px so desktop-site and desktop layouts remain untouched. */
+@media (max-width: 900px) {
+  .container.premium-transition .form-box,
+  .container.premium-transition .info-panel,
+  .container.premium-transition .info-text,
+  .container.premium-transition .info-text h2,
+  .container.premium-transition .info-text p,
+  .container.transitioning .form-box,
+  .container.transitioning .info-panel,
+  .container.transitioning .info-text,
+  .container.transitioning .info-text h2,
+  .container.transitioning .info-text p,
+  .container.active .info-text.login-info,
+  .container.active .info-text.register-info {
+    filter: none !important;
+    -webkit-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    text-shadow: none;
+  }
+
+  .container.premium-transition .form-box,
+  .container.premium-transition .info-text,
+  .container.transitioning .form-box,
+  .container.transitioning .info-text {
+    transition-property: transform, opacity !important;
+  }
+}
