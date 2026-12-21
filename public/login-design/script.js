@@ -1,16 +1,29 @@
 const container = document.getElementById("authCard");
 const loginLink = document.getElementById("loginLink");
 const registerLink = document.getElementById("registerLink");
+let flashTimer;
+
+function playTransition() {
+  container.classList.remove("transitioning");
+  void container.offsetWidth;
+  container.classList.add("transitioning");
+  clearTimeout(flashTimer);
+  flashTimer = window.setTimeout(() => {
+    container.classList.remove("transitioning");
+  }, 700);
+}
 
 registerLink.addEventListener("click", (event) => {
   event.preventDefault();
   container.classList.add("active");
+  playTransition();
   document.getElementById("registerUsername").focus({ preventScroll: true });
 });
 
 loginLink.addEventListener("click", (event) => {
   event.preventDefault();
   container.classList.remove("active");
+  playTransition();
   document.getElementById("loginUsername").focus({ preventScroll: true });
 });
 
