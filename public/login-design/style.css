@@ -799,3 +799,82 @@ input {
     clip-path: none;
   }
 }
+
+
+/* Final desktop refinement: sharper gold diagonals, elevated copy, and a smooth panel swap. */
+@media (min-width: 701px) {
+  .container::after,
+  .container.transitioning::after {
+    display: none;
+    animation: none;
+  }
+
+  .form-box {
+    transition:
+      transform .82s cubic-bezier(.22, 1, .36, 1),
+      opacity .58s ease,
+      filter .72s ease;
+  }
+
+  .info-panel {
+    background:
+      repeating-linear-gradient(135deg, transparent 0 19px, rgba(255,255,255,.10) 20px 21px, transparent 22px 40px),
+      linear-gradient(132deg, #B98532 0%, #E6BD68 48%, #FFE3A0 100%);
+    clip-path: polygon(42% 0, 100% 0, 100% 100%, 68% 100%);
+    transition: clip-path .88s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .container.active .info-panel {
+    clip-path: polygon(0 0, 68% 0, 42% 100%, 0 100%);
+  }
+
+  .info-text,
+  .info-text.login-info,
+  .info-text.register-info {
+    top: 88px;
+    bottom: auto;
+    width: 40%;
+    color: #102A43;
+  }
+
+  .info-text.login-info {
+    left: auto;
+    right: 30px;
+    text-align: right;
+  }
+
+  .info-text.register-info {
+    left: 30px;
+    right: auto;
+    text-align: left;
+  }
+
+  .info-text h2 {
+    color: #102A43;
+    text-shadow: 0 1px 0 rgba(255,255,255,.18);
+  }
+
+  .info-text p {
+    color: #102A43;
+  }
+
+  .info-text.login-info,
+  .info-text.register-info {
+    transition:
+      transform .68s cubic-bezier(.22, 1, .36, 1),
+      opacity .48s ease,
+      filter .55s ease;
+  }
+
+  .container.active .login-info {
+    transform: translateX(48px);
+  }
+
+  .container.active .register-info {
+    transform: translateX(0);
+  }
+
+  .container:not(.active) .register-info {
+    transform: translateX(-48px);
+  }
+}
