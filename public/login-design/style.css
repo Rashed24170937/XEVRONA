@@ -1720,3 +1720,79 @@ body::before,
   opacity: 0 !important;
   background: none !important;
 }
+
+
+/* White-and-navy visual theme: replace gold accents and welcome panels with white. */
+:root {
+  --champagne: #FFFFFF;
+}
+
+.container {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 25px rgba(255,255,255,.24);
+}
+
+.info-panel {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 17px, rgba(16,42,67,.045) 18px 19px, transparent 20px 36px),
+    linear-gradient(135deg, #FFFFFF 0%, #F7F9FC 52%, #EAF0F6 100%) !important;
+}
+
+.info-text,
+.info-text h2,
+.info-text p {
+  color: #102A43 !important;
+  text-shadow: none !important;
+}
+
+.input-box input:focus,
+.input-box input:valid {
+  border-bottom-color: #FFFFFF;
+}
+
+.input-box input:focus + label,
+.input-box input:valid + label,
+.input-box input:not(:placeholder-shown) + label,
+.input-box input:-webkit-autofill + label,
+.input-box input:autofill + label {
+  color: #FFFFFF !important;
+}
+
+.input-box label,
+.field-icon,
+.switch-text a,
+.error,
+.form-status {
+  color: #FFFFFF;
+}
+
+.btn {
+  color: #102A43;
+  border-color: #FFFFFF;
+  background: linear-gradient(110deg, #FFFFFF, #EAF0F6);
+}
+
+.btn:hover {
+  color: #102A43;
+  background: linear-gradient(110deg, #EAF0F6, #FFFFFF);
+  box-shadow: 0 0 18px rgba(255,255,255,.32);
+}
+
+.password-toggle:focus-visible,
+.btn:focus-visible,
+.switch-text a:focus-visible {
+  outline-color: #FFFFFF;
+}
+
+/* Replace mobile welcome-panel gold gradients with crisp white surfaces. */
+@media (max-width: 900px) {
+  .info-panel {
+    background:
+      radial-gradient(ellipse at 82% 8%, rgba(255,255,255,.85), transparent 36%),
+      repeating-linear-gradient(132deg, transparent 0 20px, rgba(16,42,67,.045) 21px 22px, transparent 23px 42px),
+      linear-gradient(122deg, #FFFFFF 0%, #F7F9FC 52%, #EAF0F6 100%) !important;
+  }
+  .info-panel::before {
+    background: linear-gradient(90deg, transparent, rgba(16,42,67,.24) 35%, #FFFFFF 78%, transparent);
+  }
+}
