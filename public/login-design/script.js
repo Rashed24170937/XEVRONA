@@ -24,14 +24,12 @@ loginLink.addEventListener("click", (event) => {
   event.preventDefault();
   container.classList.add("active");
   playTransition();
-  document.getElementById("registerUsername").focus({ preventScroll: true });
 });
 
 registerLink.addEventListener("click", (event) => {
   event.preventDefault();
   container.classList.remove("active");
   playTransition();
-  document.getElementById("loginEmail").focus({ preventScroll: true });
 });
 
 document.querySelectorAll(".password-toggle").forEach((toggle) => {
