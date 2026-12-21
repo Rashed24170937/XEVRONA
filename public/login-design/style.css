@@ -979,3 +979,62 @@ input {
       inset 0 0 9px rgba(255, 231, 163, .26);
   }
 }
+
+
+/* Premium transition choreography: a restrained champagne sweep and layered depth. */
+@media (min-width: 701px) {
+  .info-panel {
+    isolation: isolate;
+  }
+
+  .info-panel::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: -35% auto -35% -45%;
+    width: 34%;
+    pointer-events: none;
+    opacity: 0;
+    transform: skewX(-18deg) translateX(-180%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, .08) 28%,
+      rgba(255, 248, 225, .42) 50%,
+      rgba(255, 255, 255, .10) 72%,
+      transparent 100%
+    );
+  }
+
+  .container.premium-transition .info-panel::after {
+    animation: champagne-sweep 1.08s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .container.premium-transition .form-box {
+    filter: drop-shadow(0 12px 22px rgba(3, 13, 24, .18));
+  }
+
+  .container.premium-transition .info-text h2,
+  .container.premium-transition .info-text p {
+    text-shadow: 0 1px 0 rgba(255,255,255,.24);
+  }
+
+  @keyframes champagne-sweep {
+    0% {
+      opacity: 0;
+      transform: skewX(-18deg) translateX(-180%);
+    }
+    18% { opacity: .9; }
+    72% { opacity: .72; }
+    100% {
+      opacity: 0;
+      transform: skewX(-18deg) translateX(520%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container.premium-transition .info-panel::after {
+    animation: none;
+  }
+}
