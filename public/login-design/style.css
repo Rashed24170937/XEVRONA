@@ -1700,3 +1700,23 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+
+/* Clean white outer backdrop; keep the navy-and-gold auth card unchanged. */
+html,
+body {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+}
+
+body,
+body::before,
+.page,
+.page::before {
+  background-color: #FFFFFF;
+}
+
+.page::before {
+  opacity: 0 !important;
+  background: none !important;
+}
