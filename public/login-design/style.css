@@ -1198,3 +1198,55 @@ body {
     transition: none !important;
   }
 }
+
+
+/* Final mobile stability fix: anchor the auth card to the top instead of re-centering
+   whenever the browser chrome or on-screen keyboard changes the viewport height. */
+@media (max-width: 700px) {
+  html {
+    min-height: 100%;
+    overflow-x: hidden;
+    background: #081827;
+  }
+
+  body {
+    min-height: 100%;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  .page {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    min-height: 100svh;
+    height: auto;
+    padding:
+      max(18px, env(safe-area-inset-top))
+      14px
+      max(22px, env(safe-area-inset-bottom));
+    overflow: visible;
+  }
+
+  .container {
+    flex: 0 0 auto;
+    width: min(100%, 440px);
+    height: 660px;
+    margin: 0 auto;
+    position: relative;
+    top: auto;
+    left: auto;
+  }
+}
+
+@media (max-width: 390px) {
+  .page {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .container {
+    height: 640px;
+  }
+}
