@@ -1796,3 +1796,70 @@ body::before,
     background: linear-gradient(90deg, transparent, rgba(16,42,67,.24) 35%, #FFFFFF 78%, transparent);
   }
 }
+
+
+/* XEVRONA luxury navy-and-gold wallpaper behind the auth card.
+   The card and its login/register interaction remain unchanged. */
+html,
+body {
+  min-height: 100%;
+  background-color: #0B192C !important;
+}
+body {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(5, 18, 34, .18) 0%, rgba(5, 18, 34, .42) 58%, rgba(5, 18, 34, .1) 100%),
+    repeating-linear-gradient(135deg, transparent 0 82px, rgba(212,175,55,.10) 83px, transparent 85px 166px),
+    linear-gradient(135deg, #0B192C 0%, #0E223D 48%, #081629 100%) !important;
+  background-attachment: fixed !important;
+}
+body::before {
+  content: "X";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: rgba(104, 130, 161, .055);
+  font-family: Arial, sans-serif;
+  font-size: min(92vw, 620px);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 1px rgba(212,175,55,.04);
+}
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .72;
+  background:
+    radial-gradient(circle at 9% 13%, #D4AF37 0 1px, transparent 2px),
+    radial-gradient(circle at 13% 18%, rgba(212,175,55,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 11%, #D4AF37 0 1px, transparent 2px),
+    radial-gradient(circle at 93% 16%, rgba(212,175,55,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 8% 86%, rgba(212,175,55,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 92% 89%, #D4AF37 0 1px, transparent 2px),
+    linear-gradient(135deg, transparent 0 8%, rgba(212,175,55,.62) 8.08%, transparent 8.22% 91%, rgba(212,175,55,.5) 91.08%, transparent 91.22%),
+    linear-gradient(45deg, transparent 0 5%, rgba(212,175,55,.24) 5.08%, transparent 5.2% 95%, rgba(212,175,55,.22) 95.08%, transparent 95.2%);
+}
+.page,
+.page::before {
+  background: transparent !important;
+}
+.page::before {
+  opacity: 0 !important;
+}
+@media (max-width: 900px) {
+  body {
+    background-attachment: scroll !important;
+    background-size: auto, 280px 280px, cover !important;
+  }
+  body::before {
+    font-size: min(105vw, 500px);
+  }
+}
