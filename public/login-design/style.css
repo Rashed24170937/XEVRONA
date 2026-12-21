@@ -1863,3 +1863,46 @@ body::after {
     font-size: min(105vw, 500px);
   }
 }
+
+
+/* Desktop-site outer canvas only: wallpaper fills the entire viewport around
+   the unchanged authentication card. Keep the wallpaper behind page content. */
+html {
+  min-height: 100%;
+  background: #0B192C !important;
+}
+body {
+  min-height: 100vh !important;
+  margin: 0;
+  background-color: #0B192C !important;
+  background-image:
+    radial-gradient(ellipse at 50% 50%, rgba(5,18,34,.08) 0%, rgba(5,18,34,.42) 78%),
+    repeating-linear-gradient(135deg, transparent 0 78px, rgba(212,175,55,.11) 79px, transparent 81px 156px),
+    linear-gradient(135deg, #0B192C 0%, #0E223D 48%, #081629 100%) !important;
+  background-attachment: fixed !important;
+}
+body::before {
+  z-index: 0 !important;
+  color: rgba(170,190,214,.055) !important;
+  text-shadow: 0 0 1px rgba(212,175,55,.08) !important;
+}
+body::after {
+  z-index: 0 !important;
+}
+.page {
+  position: relative !important;
+  z-index: 1 !important;
+  min-height: 100vh;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+.page::before {
+  content: none !important;
+  display: none !important;
+}
+/* Only the area outside .container receives the wallpaper; card surfaces
+   retain their own existing styles. */
+@media (min-width: 901px) {
+  html, body { background-color: #0B192C !important; }
+  body { background-attachment: fixed !important; }
+}
