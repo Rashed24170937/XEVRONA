@@ -1,6 +1,15 @@
 const container = document.getElementById("authCard");
-const loginLink = document.getElementById("loginLink");
-const registerLink = document.getElementById("registerLink");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const verifyBox = document.getElementById("verifyBox");
+const verifyForm = document.getElementById("verifyForm");
+const loginLink = document.getElementById("registerLink");
+const registerLink = document.getElementById("loginLink");
+
+let verifyMode = "login";
+let verifyEmail = "";
+let verifyName = "";
+let verifyPassword = "";
 let flashTimer;
 
 function playTransition() {
@@ -8,30 +17,27 @@ function playTransition() {
   void container.offsetWidth;
   container.classList.add("transitioning");
   clearTimeout(flashTimer);
-  flashTimer = window.setTimeout(() => {
-    container.classList.remove("transitioning");
-  }, 700);
+  flashTimer = window.setTimeout(() => container.classList.remove("transitioning"), 700);
 }
 
-registerLink.addEventListener("click", (event) => {
+loginLink.addEventListener("click", (event) => {
   event.preventDefault();
   container.classList.add("active");
   playTransition();
   document.getElementById("registerUsername").focus({ preventScroll: true });
 });
 
-loginLink.addEventListener("click", (event) => {
+registerLink.addEventListener("click", (event) => {
   event.preventDefault();
   container.classList.remove("active");
   playTransition();
-  document.getElementById("loginUsername").focus({ preventScroll: true });
+  document.getElementById("loginEmail").focus({ preventScroll: true });
 });
 
 document.querySelectorAll(".password-toggle").forEach((toggle) => {
   toggle.addEventListener("click", () => {
     const input = document.getElementById(toggle.dataset.target);
     const showing = input.type === "text";
-
     input.type = showing ? "password" : "text";
     toggle.setAttribute("aria-pressed", String(!showing));
     toggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
@@ -40,56 +46,128 @@ document.querySelectorAll(".password-toggle").forEach((toggle) => {
 
 function showError(input, message) {
   const error = document.getElementById(input.id + "Error");
-  error.textContent = message;
+  if (error) error.textContent = message;
   input.setAttribute("aria-invalid", message ? "true" : "false");
 }
 
 function validateForm(form) {
   let valid = true;
-  const fields = form.querySelectorAll("input");
-
-  fields.forEach((input) => {
+  form.querySelectorAll("input").forEach((input) => {
     let message = "";
-
-    if (!input.value.trim()) {
-      message = "This field is required.";
-    } else if (input.type === "email" && !input.validity.valid) {
-      message = "Enter a valid email address.";
-    } else if (input.type === "password" && input.value.length < 6) {
-      message = "Password must be at least 6 characters.";
-    }
-
+    if (!input.value.trim()) message = "This field is required.";
+    else if (input.type === "email" && !input.validity.valid) message = "Enter a valid email address.";
+    else if (input.type === "password" && input.value.length < 6) message = "Password must be at least 6 characters.";
+    else if (input.type === "password" && input.maxLength > 0 && input.value.length > input.maxLength) message = "Password must be 15 characters or fewer.";
     showError(input, message);
-    if (message && valid) valid = false;
+    if (message) valid = false;
   });
-
   return valid;
 }
 
 document.querySelectorAll(".input-box input").forEach((input) => {
   input.addEventListener("input", () => {
-    if (input.getAttribute("aria-invalid") === "true") {
-      showError(input, "");
-    }
+    if (input.getAttribute("aria-invalid") === "true") showError(input, "");
   });
 });
 
-document.getElementById("loginForm").addEventListener("submit", (event) => {
+async function post(url, body) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+
+function openVerification(mode, email, name, password) {
+  verifyMode = mode;
+  verifyEmail = email;
+  verifyName = name;
+  verifyPassword = password;
+  loginForm.closest(".form-box").hidden = true;
+  registerForm.closest(".form-box").hidden = true;
+  verifyBox.hidden = false;
+  document.getElementById("verifyTitle").textContent = mode === "register" ? "Verify your account" : "Verify your login";
+  document.getElementById("verifyCopy").textContent = "Enter the 6-digit code sent to " + email + ". It expires in 10 minutes.";
+  document.getElementById("verifyStatus").textContent = "";
+  document.getElementById("verifyCode").value = "";
+  document.getElementById("verifyCode").focus();
+}
+
+function closeVerification() {
+  verifyBox.hidden = true;
+  loginForm.closest(".form-box").hidden = false;
+  registerForm.closest(".form-box").hidden = false;
+  document.getElementById(container.classList.contains("active") ? "registerUsername" : "loginEmail").focus();
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const status = document.getElementById("loginStatus");
   status.textContent = "";
-
   if (!validateForm(event.currentTarget)) return;
-
-  status.textContent = "Details look good. Connect your login API to continue.";
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const button = event.currentTarget.querySelector(".btn");
+  button.disabled = true;
+  try {
+    await post("/api/customer/password-login", { email, password });
+    openVerification("login", email, "", "");
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
 
-document.getElementById("registerForm").addEventListener("submit", (event) => {
+document.getElementById("registerForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const status = document.getElementById("registerStatus");
   status.textContent = "";
-
   if (!validateForm(event.currentTarget)) return;
-
-  status.textContent = "Details look good. Connect your registration API to continue.";
+  const name = document.getElementById("registerUsername").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+  const button = event.currentTarget.querySelector(".btn");
+  button.disabled = true;
+  try {
+    await post("/api/customer/register/request", { name, email, password });
+    openVerification("register", email, name, password);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
 });
+
+document.getElementById("verifyCode").addEventListener("input", (event) => {
+  event.target.value = event.target.value.replace(/\D/g, "").slice(0, 6);
+  showError(event.target, "");
+});
+
+verifyForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const codeInput = document.getElementById("verifyCode");
+  const status = document.getElementById("verifyStatus");
+  const button = verifyForm.querySelector(".btn");
+  if (!/^\d{6}$/.test(codeInput.value)) {
+    showError(codeInput, "Enter the 6-digit code.");
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "";
+  try {
+    const data = verifyMode === "register"
+      ? await post("/api/customer/register/verify", { name: verifyName, email: verifyEmail, password: verifyPassword, code: codeInput.value })
+      : await post("/api/customer/otp/verify", { email: verifyEmail, code: codeInput.value });
+    window.location.href = data.redirect || "/";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("backToForm").addEventListener("click", closeVerification);
