@@ -162,6 +162,13 @@ verifyForm.addEventListener("submit", async (event) => {
     const data = verifyMode === "register"
       ? await post("/api/customer/register/verify", { name: verifyName, email: verifyEmail, password: verifyPassword, code: codeInput.value })
       : await post("/api/customer/otp/verify", { email: verifyEmail, code: codeInput.value });
+    if (data.secondFactorRequired) {
+      codeInput.value = "";
+      document.getElementById("verifyCopy").textContent = "One more security code was sent to " + verifyEmail + ". Enter it to finish signing in.";
+      status.textContent = "Additional verification is required.";
+      codeInput.focus();
+      return;
+    }
     window.location.href = data.redirect || "/";
   } catch (error) {
     status.textContent = error.message;
