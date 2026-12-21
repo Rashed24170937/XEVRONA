@@ -539,3 +539,182 @@ input {
     height: 600px;
   }
 }
+
+/* Mobile-first premium layout: retain the same brand language with a stacked welcome panel. */
+@media (max-width: 700px) {
+  html {
+    min-height: 100%;
+    background: var(--deep-navy);
+  }
+
+  body {
+    min-height: 100svh;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(242, 200, 121, .12), transparent 55%),
+      var(--deep-navy);
+  }
+
+  .page {
+    min-height: 100svh;
+    padding: 18px 14px;
+  }
+
+  .container {
+    width: min(100%, 440px);
+    height: 660px;
+    min-height: 0;
+    border: 1.5px solid rgba(242, 200, 121, .9);
+    border-radius: 22px;
+    box-shadow: 0 12px 42px rgba(0, 0, 0, .28), 0 0 22px rgba(242, 200, 121, .22);
+  }
+
+  .info-panel {
+    inset: 0 0 auto;
+    height: 150px;
+    clip-path: none;
+    border-radius: 20px 20px 0 0;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(255,255,255,.2), transparent 34%),
+      repeating-linear-gradient(135deg, transparent 0 17px, rgba(245, 240, 232, .07) 18px 19px, transparent 20px 36px),
+      linear-gradient(125deg, #263F60 0%, #D7A94E 100%);
+  }
+
+  .container.active .info-panel {
+    clip-path: none;
+  }
+
+  .info-text,
+  .register-info {
+    top: 27px;
+    right: 22px;
+    bottom: auto;
+    left: 22px;
+    width: auto;
+    text-align: center;
+  }
+
+  .info-text h2 {
+    margin: 0 0 8px;
+    color: #102A43;
+    font-size: clamp(20px, 5.6vw, 24px);
+    letter-spacing: .07em;
+    line-height: 1.2;
+  }
+
+  .info-text p {
+    max-width: 330px;
+    margin: 0 auto;
+    color: #102A43;
+    font-size: 11px;
+    line-height: 1.65;
+  }
+
+  .form-box {
+    top: 150px;
+    width: 100%;
+    height: calc(100% - 150px);
+    padding: 30px clamp(24px, 7vw, 38px) 26px;
+    align-items: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: linear-gradient(180deg, #102A43 0%, #0D243A 100%);
+  }
+
+  .form-box form {
+    margin: auto 0;
+  }
+
+  .form-box h1 {
+    margin: 0 0 25px;
+    font-size: 29px;
+    letter-spacing: .02em;
+  }
+
+  .input-box {
+    margin-bottom: 20px;
+  }
+
+  .input-box input {
+    height: 46px;
+    font-size: 15px;
+  }
+
+  .input-box label {
+    top: 16px;
+    font-size: 13px;
+  }
+
+  .field-icon {
+    top: 16px;
+    width: 19px;
+    height: 19px;
+  }
+
+  .btn {
+    min-height: 48px;
+    margin-top: 5px;
+    font-size: 15px;
+  }
+
+  .switch-text {
+    margin-top: 20px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .form-status {
+    font-size: 11px;
+  }
+
+  .verify-box {
+    top: 150px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 150px);
+    padding: 30px clamp(24px, 7vw, 38px);
+    overflow-y: auto;
+    background: linear-gradient(180deg, #102A43 0%, #0D243A 100%);
+  }
+
+  .verify-box form {
+    margin: auto 0;
+  }
+
+  .verify-box h1 {
+    font-size: 25px;
+  }
+
+  .verify-copy {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 390px) {
+  .page {
+    padding: 12px 10px;
+  }
+
+  .container {
+    height: 640px;
+    border-radius: 18px;
+  }
+
+  .info-panel {
+    border-radius: 16px 16px 0 0;
+  }
+
+  .form-box {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 700px) {
+  .page {
+    align-items: start;
+  }
+
+  .container {
+    height: 660px;
+  }
+}
