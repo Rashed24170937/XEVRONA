@@ -1490,7 +1490,7 @@ body {
 
 /* Phone/tablet compact viewport correction: also catches Android Chrome's
    desktop-site/zoomed layout widths, which previously kept the desktop split card. */
-@media (max-width: 900px), (pointer: coarse) and (max-device-width: 900px) {
+@media (max-width: 900px) {
   .page {
     display: flex;
     align-items: flex-start;
@@ -1662,7 +1662,7 @@ body {
   }
 }
 
-@media (max-width: 390px), (pointer: coarse) and (max-device-width: 430px) {
+@media (max-width: 390px) {
   .container { height: 690px; min-height: 690px; }
   .info-panel { height: 166px; }
   .form-box { top: 166px; height: calc(100% - 166px); }
