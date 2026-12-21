@@ -1101,3 +1101,100 @@ input {
     line-height: 1.65;
   }
 }
+
+
+/* Stable premium page backdrop and calmer motion: keep the card anchored while its panels slide. */
+html, body {
+  min-height: 100%;
+  background-color: #081827;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 72% 58% at 12% 8%, rgba(38, 63, 96, .72) 0%, transparent 72%),
+    radial-gradient(ellipse 55% 48% at 88% 88%, rgba(191, 143, 61, .19) 0%, transparent 72%),
+    radial-gradient(ellipse 38% 34% at 78% 12%, rgba(242, 200, 121, .10) 0%, transparent 75%),
+    linear-gradient(135deg, #071522 0%, #102A43 48%, #0A1B2B 100%);
+  background-attachment: fixed;
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(38, 63, 96, .16), transparent 68%);
+}
+
+.page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(255, 231, 163, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 231, 163, .045) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse at center, black 0%, transparent 78%);
+}
+
+.container {
+  transform: none !important;
+  animation: none !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (min-width: 701px) {
+  .form-box {
+    filter: none !important;
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transition:
+      transform .82s cubic-bezier(.2, .72, .2, 1),
+      opacity .48s ease;
+  }
+
+  .container.premium-transition .form-box {
+    filter: none !important;
+  }
+
+  .info-panel {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transition: clip-path .82s cubic-bezier(.2, .72, .2, 1);
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(242, 200, 121, .15), transparent 52%),
+      radial-gradient(ellipse at 100% 100%, rgba(38, 63, 96, .62), transparent 62%),
+      linear-gradient(155deg, #071522 0%, #102A43 58%, #091A29 100%);
+    background-attachment: scroll;
+  }
+
+  .page::before {
+    opacity: .14;
+    background-size: 38px 38px;
+  }
+
+  .container {
+    transform: none !important;
+  }
+}
+
+/* Keep the motion smooth for visitors who prefer reduced animation. */
+@media (prefers-reduced-motion: reduce) {
+  .form-box,
+  .info-panel,
+  .info-text,
+  .info-text h2,
+  .info-text p {
+    transition: none !important;
+  }
+}
