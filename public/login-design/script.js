@@ -13,11 +13,13 @@ let verifyPassword = "";
 let flashTimer;
 
 function playTransition() {
-  container.classList.remove("transitioning");
+  container.classList.remove("transitioning", "premium-transition");
   void container.offsetWidth;
-  container.classList.add("transitioning");
+  container.classList.add("transitioning", "premium-transition");
   clearTimeout(flashTimer);
-  flashTimer = window.setTimeout(() => container.classList.remove("transitioning"), 700);
+  flashTimer = window.setTimeout(() => {
+    container.classList.remove("transitioning", "premium-transition");
+  }, 1100);
 }
 
 loginLink.addEventListener("click", (event) => {
