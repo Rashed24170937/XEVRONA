@@ -376,6 +376,71 @@ input {
   transform: translateX(0);
 }
 
+
+[hidden] {
+  display: none !important;
+}
+
+.verify-box {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 36px 42px;
+  background: var(--deep-navy);
+}
+
+.verify-box form {
+  width: 100%;
+}
+
+.verify-box h1 {
+  margin: 0 0 12px;
+  color: var(--text-light);
+  font-size: 25px;
+  text-align: center;
+}
+
+.verify-copy {
+  margin: 0 0 25px;
+  color: var(--text-light);
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.text-link {
+  padding: 0;
+  color: var(--champagne);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.btn:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+@media (max-width: 700px) {
+  .verify-box {
+    top: 118px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 118px);
+    padding: 32px 38px;
+  }
+}
+
 @media (max-width: 700px) {
   .page {
     padding: 18px 12px;
