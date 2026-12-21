@@ -298,6 +298,65 @@ input {
   transition-delay: calc(.1s * var(--i));
 }
 
+
+.form-box form > h1,
+.form-box form > .input-box,
+.form-box form > .btn,
+.form-box form > .switch-text {
+  opacity: 1;
+  transform: translateX(0);
+  transition: transform .55s ease, opacity .55s ease;
+}
+
+.container.active .login form > h1,
+.container.active .login form > .input-box,
+.container.active .login form > .btn,
+.container.active .login form > .switch-text {
+  opacity: 0;
+  transform: translateX(-24px);
+}
+
+.register form > h1,
+.register form > .input-box,
+.register form > .btn,
+.register form > .switch-text {
+  opacity: 0;
+  transform: translateX(24px);
+}
+
+.container.active .register form > h1,
+.container.active .register form > .input-box,
+.container.active .register form > .btn,
+.container.active .register form > .switch-text {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.info-text h2,
+.info-text p {
+  opacity: 1;
+  transform: translateX(0);
+  transition: transform .55s ease, opacity .55s ease;
+}
+
+.register-info h2,
+.register-info p {
+  opacity: 0;
+  transform: translateX(-18px);
+}
+
+.container.active .login-info h2,
+.container.active .login-info p {
+  opacity: 0;
+  transform: translateX(18px);
+}
+
+.container.active .register-info h2,
+.container.active .register-info p {
+  opacity: 1;
+  transform: translateX(0);
+}
+
 @media (max-width: 700px) {
   .page {
     padding: 18px 12px;
