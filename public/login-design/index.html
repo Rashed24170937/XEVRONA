@@ -19,12 +19,12 @@
           <h1 style="--i:0">Login</h1>
 
           <div class="input-box" style="--i:1">
-            <input id="loginUsername" name="username" type="text" autocomplete="username" required aria-describedby="loginUsernameError">
-            <label for="loginUsername">Username</label>
+            <input id="loginEmail" name="email" type="email" autocomplete="email" required aria-describedby="loginEmailError">
+            <label for="loginEmail">Email</label>
             <span class="field-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
             </span>
-            <small class="error" id="loginUsernameError" aria-live="polite"></small>
+            <small class="error" id="loginEmailError" aria-live="polite"></small>
           </div>
 
           <div class="input-box" style="--i:2">
@@ -65,7 +65,7 @@
           </div>
 
           <div class="input-box" style="--i:3">
-            <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="6" required aria-describedby="registerPasswordError">
+            <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="15" required aria-describedby="registerPasswordError">
             <label for="registerPassword">Password</label>
             <button class="field-icon password-toggle" type="button" aria-label="Show password" aria-pressed="false" data-target="registerPassword">
               <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
@@ -78,6 +78,21 @@
           <p class="form-status" id="registerStatus" aria-live="polite"></p>
         </form>
       </div>
+
+      <section class="verify-box" id="verifyBox" hidden aria-labelledby="verifyTitle">
+        <form id="verifyForm" novalidate>
+          <h1 id="verifyTitle">Verify your email</h1>
+          <p class="verify-copy" id="verifyCopy">Enter the 6-digit code sent to your email.</p>
+          <div class="input-box" style="--i:1">
+            <input id="verifyCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="verifyCodeError">
+            <label for="verifyCode">6-digit code</label>
+            <small class="error" id="verifyCodeError" aria-live="polite"></small>
+          </div>
+          <button class="btn" type="submit" style="--i:2">Verify &amp; Continue</button>
+          <p class="switch-text"><button type="button" class="text-link" id="backToForm">Back to form</button></p>
+          <p class="form-status" id="verifyStatus" aria-live="polite"></p>
+        </form>
+      </section>
 
       <aside class="info-panel" aria-live="polite">
         <div class="info-text login-info">
