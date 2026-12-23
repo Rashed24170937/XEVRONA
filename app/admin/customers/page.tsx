@@ -45,7 +45,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
           {q && <Link href="/admin/customers" className="button button-outline sm">Clear</Link>}
         </form>
         <div className="table-wrap"><table className="tbl">
-          <thead><tr><th>Name</th><th>Mobile</th><th>Account</th><th>District</th><th>Orders</th><th>Total purchased</th><th>Latest</th><th>Details</th></tr></thead>
+          <thead><tr><th>Name</th><th>Mobile</th><th>Account</th><th>District</th><th>Orders</th><th>Total order value</th><th>Latest</th><th>Details</th></tr></thead>
           <tbody>{groups.map((group) => {
             const customer = info.get(group.phone);
             const account = accounts.get(group.phone);
