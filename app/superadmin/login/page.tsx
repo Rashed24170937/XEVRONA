@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Super Admin Login', robots: { index:
 
 export default async function Login() {
   const staff = await getStaff();
-  if (staff?.role === 'SUPER_ADMIN') redirect('/super');
+  if (staff?.role === 'SUPER_ADMIN') redirect('/superadmin');
   return (
     <div className="auth">
       <div className="auth-art"><div className="wordmark">XEVRONA</div><p>Super Admin</p></div>
