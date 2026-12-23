@@ -1,16 +1,32 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { getStaff } from '@/lib/auth';
 import { getStats } from '@/lib/stats';
+import { LoginForm } from '@/components/admin/login-form';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel, StatCard } from '@/components/admin/ui';
 import { AreaChart, BarList } from '@/components/admin/charts';
 import { taka } from '@/lib/format';
 
-export const metadata = { title: 'Super Admin Dashboard', robots: { index: false } };
+export const metadata = { title: 'XEVRONA Super Admin Panel', robots: { index: false } };
 
 export default async function SuperHome() {
-  const staff = await requireStaff('super');
+  const staff = await getStaff();
+
+  // The canonical /superadmin URL is also the Super Admin sign-in entry point.
+  if (!staff) {
+    return (
+      <div className="auth">
+        <div className="auth-art"><div className="wordmark">XEVRONA</div><p>Super Admin</p></div>
+        <div className="auth-form">
+          <h1>Super Admin Login</h1>
+          <p className="muted">Sign in with your authorised Super Admin email and password.</p>
+          <LoginForm portal="super" />
+        </div>
+      </div>
+    );
+  }
+
   const st = await getStats();
   const [orders, paid, activeTeam] = await Promise.all([
     prisma.order.aggregate({ where: { status: { notIn: ['CANCELLED', 'RETURNED'] } }, _sum: { total: true }, _count: true }),
