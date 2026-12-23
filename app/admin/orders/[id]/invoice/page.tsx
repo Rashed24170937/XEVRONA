@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PrintButton } from '@/components/admin/print-button';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { requireStaff } from '@/lib/auth';
@@ -16,8 +17,6 @@ export default async function OrderInvoice({ params }: { params: Promise<{ id: s
     <main style={{ maxWidth: 900, margin: '32px auto', padding: 24, color: '#172b3a', background: '#fff', fontFamily: 'Arial, sans-serif' }}>
       <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24 }}>
         <Link href={`/admin/orders/${order.id}`}>← Back to order</Link>
-        <button type="button" onClick={undefined as never} style={{ display: 'none' }}>Print</button>
-        <a href="#" onClick={undefined as never} style={{ display: 'none' }}>Print</a>
       </div>
       <header style={{ display: 'flex', justifyContent: 'space-between', gap: 24, borderBottom: '2px solid #102A43', paddingBottom: 20 }}>
         <div><h1 style={{ margin: 0, letterSpacing: 2 }}>XEVRONA</h1><p style={{ margin: '6px 0', color: '#526579' }}>Order Invoice</p></div>
@@ -38,8 +37,7 @@ export default async function OrderInvoice({ params }: { params: Promise<{ id: s
       </div>
       {order.note && <p><b>Customer note:</b> {order.note}</p>}
       <footer style={{ marginTop: 48, paddingTop: 16, borderTop: '1px solid #ddd', textAlign: 'center', color: '#667' }}>Thank you for shopping with XEVRONA.</footer>
-      <div className="no-print" style={{ marginTop: 24, textAlign: 'right' }}><button type="button" style={{ padding: '10px 20px', background: '#102A43', color: 'white', border: 0, borderRadius: 6, cursor: 'pointer' }} onClick={() => {}}>Print / Save PDF</button></div>
-      <script />
+      <div className="no-print" style={{ marginTop: 24, textAlign: 'right' }}><PrintButton /></div>
       <style>{'@media print { .no-print { display:none !important; } body { margin:0; } }'}</style>
     </main>
   );
