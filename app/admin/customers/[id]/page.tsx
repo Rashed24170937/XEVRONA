@@ -10,7 +10,6 @@ export const metadata = { title: 'Customer Details', robots: { index: false } };
 export default async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
   const staff = await requireStaff('admin');
   const { id: phone } = await params;
-  const eligibleOrderWhere = { phone, status: { notIn: ['CANCELLED', 'RETURNED'] as const } };
   const [customer, orders, orderSummary] = await Promise.all([
     prisma.customer.findFirst({
       where: { phone },
@@ -23,7 +22,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
       take: 100,
     }),
     prisma.order.aggregate({
-      where: eligibleOrderWhere,
+      where: { phone, status: { notIn: ['CANCELLED', 'RETURNED'] } },
       _count: { _all: true },
       _sum: { total: true },
     }),
