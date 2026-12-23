@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users, UserRound } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShoppingBag, Store, Tags, Users, UserRound } from 'lucide-react';
 
 type Staff = { image?: string | null; name: string; email: string; role: string; canReadProducts?: boolean; canCreateProducts?: boolean; canManageInventory?: boolean };
 
@@ -18,16 +18,15 @@ const storeNav = [
 
 const ownerNav = [
   { href: '/super/team', label: 'Admin Team & Permissions', icon: Users },
-  { href: '/super/settings', label: 'Website Settings', icon: Settings },
+  { href: '/super/settings', label: 'Website & Security Settings', icon: Settings },
   { href: '/super/logs', label: 'Activity & Audit Logs', icon: ScrollText },
-  { href: '/admin/profit', label: 'Profit & Finance', icon: Store },
 ];
 
 export function AdminShell({ staff, portal, title, children }: { staff: Staff; portal: 'admin' | 'super'; title: string; children: React.ReactNode }) {
-  const isSuper = staff.role === 'SUPER_ADMIN';
-  const canReadProducts = isSuper || staff.canReadProducts;
-  const canCreateProducts = isSuper || staff.canCreateProducts;
-  const canManageInventory = isSuper || staff.canManageInventory;
+  const isSuper = portal === 'super' && staff.role === 'SUPER_ADMIN';
+  const canReadProducts = staff.role === 'SUPER_ADMIN' || staff.canReadProducts;
+  const canCreateProducts = staff.role === 'SUPER_ADMIN' || staff.canCreateProducts;
+  const canManageInventory = staff.role === 'SUPER_ADMIN' || staff.canManageInventory;
   const visibleStoreNav = storeNav.filter((n) => {
     if ((n.href === '/admin/products' || n.href === '/admin/categories') && !canReadProducts) return false;
     if (n.href.startsWith('/admin/inventory/') && !canManageInventory) return false;
@@ -40,15 +39,16 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
     <div className="adm">
       <input type="checkbox" id="nav-toggle" className="nav-toggle" />
       <aside className="sidebar">
-        <div className="side-brand">XEVRONA<small>{isSuper ? 'UNIFIED CONTROL CENTER · OWNER' : 'UNIFIED CONTROL CENTER · ADMIN'}</small></div>
-        <div className="nav-group">Store Management</div>
-        {visibleStoreNav.map((n) => <Item key={n.href} {...n} />)}
-        {!canReadProducts && canCreateProducts && <Link href="/admin/products/new" className="nav-item"><Package size={17} />New Product</Link>}
-        {isSuper && <>
-          <div className="nav-group">Owner Controls</div>
+        <div className="side-brand">XEVRONA<small>{isSuper ? 'OWNER CONTROL CENTER' : 'ADMIN CONTROL CENTER'}</small></div>
+        {isSuper ? <>
+          <div className="nav-group">Super Admin Controls</div>
           {ownerNav.map((n) => <Item key={n.href} {...n} />)}
-          <div className="nav-group">Security</div>
-          <Link href="/super" className="nav-item"><ShieldCheck size={17} />Owner Overview</Link>
+          <div className="nav-group">Store Overview</div>
+          <Link href="/superadmin" className="nav-item"><LayoutDashboard size={17} />Super Admin Dashboard</Link>
+        </> : <>
+          <div className="nav-group">Store Management</div>
+          {visibleStoreNav.map((n) => <Item key={n.href} {...n} />)}
+          {!canReadProducts && canCreateProducts && <Link href="/admin/products/new" className="nav-item"><Package size={17} />New Product</Link>}
         </>}
         <div className="nav-group">Site</div>
         <a className="nav-item" href="/" target="_blank" rel="noreferrer"><Store size={17} />View Store</a>
@@ -60,7 +60,7 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
           <h1>{title}</h1>
           <div className="top-user">
             <div className="top-user-avatar">{staff.image ? <img src={staff.image} alt="" /> : <span>{staff.name.trim().charAt(0).toUpperCase()}</span>}</div>
-            <div><b>{staff.name}</b><small>{isSuper ? 'Super Admin · Full Access' : 'Admin · Assigned Access'}</small></div>
+            <div><b>{staff.name}</b><small>{isSuper ? 'Super Admin · Owner Controls' : 'Admin · Assigned Access'}</small></div>
             <form action="/api/auth/logout" method="post">
               <input type="hidden" name="portal" value={portal} />
               <button className="icon-btn" title="Log out"><LogOut size={17} /></button>
