@@ -62,7 +62,7 @@ export default async function AdminHome() {
             <Panel title="Best Sellers"><BarList rows={st.top.map((t) => ({ label: t.name, value: t.qty, note: `${t.qty} units` }))} /></Panel>
           </div>
           <div className="grid-2">
-            <Panel title="Recent Orders" action={<Link href="/admin/orders" className="text-link">View all</Link>}>
+            {staff.canReadOrders && <Panel title="Recent Orders" action={<Link href="/admin/orders" className="text-link">View all</Link>}>
               <div className="table-wrap"><table className="tbl">
                 <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
                 <tbody>{st.recent.map((o) => (
