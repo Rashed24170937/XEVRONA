@@ -145,6 +145,8 @@ model Product {
   comparePrice Int?
   purchaseCost Int @default(0)
   stock        Int         @default(0)
+  lowStockThreshold Int @default(5)
+  inventoryMovements InventoryMovement[]
   availabilityLabel String  @default("Available")
   images       String[]
   badge        String?
@@ -227,6 +229,27 @@ model OrderItem {
   unitCost  Int      @default(0)
   costRecorded Boolean @default(false)
   qty       Int
+}
+
+model InventoryMovement {
+  id           String   @id @default(cuid())
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId    String?
+  productName  String
+  variantLabel String?
+  movementType String
+  quantityDelta Int
+  stockBefore  Int
+  stockAfter   Int
+  reason       String
+  reference    String?
+  actor        String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([productId, createdAt])
+  @@index([movementType, createdAt])
 }
 
 model Setting {
