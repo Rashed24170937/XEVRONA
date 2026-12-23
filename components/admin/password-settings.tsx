@@ -36,7 +36,7 @@ export function PasswordSettings({hasPassword, currentEmail, portal}:{hasPasswor
   return <>
     <form className="stack" onSubmit={submit}>
       {hasPassword&&<><label className="lbl">Current password</label><input className="field" type="password" autoComplete="current-password" required value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></>}
-      <label className="lbl">New password</label><input className="field" type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="12–128 characters"/>
+      <label className="lbl">New password</label><input className="field" type="password" autoComplete="new-password" minLength={6} maxLength={16} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="6–16 characters"/>
       <label className="lbl">Confirm new password</label><input className="field" type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter it again"/>
       {message&&<p className="muted">{message}</p>}
       <button className="button button-dark" disabled={busy}>{busy?'Saving…':hasPassword?'Change Password':'Set Password'}</button>
