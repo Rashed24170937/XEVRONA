@@ -12,7 +12,6 @@ function getAuthSecret() {
 export async function middleware(req: NextRequest) {
   const hostname = req.nextUrl.hostname.toLowerCase();
 
-  // Keep one public origin for SEO: HTTPS on the apex domain.
   if (hostname === `www.${CANONICAL_HOST}` || hostname === CANONICAL_HOST && req.nextUrl.protocol !== 'https:') {
     const url = req.nextUrl.clone();
     url.hostname = CANONICAL_HOST;
@@ -23,33 +22,38 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isSuperPortal = pathname.startsWith('/superadmin') || pathname.startsWith('/super');
   const isAdminPortal = pathname.startsWith('/admin');
-
-  // Public storefront routes must not pass through staff authentication.
   if (!isSuperPortal && !isAdminPortal) return NextResponse.next();
   if (pathname.endsWith('/login')) return NextResponse.next();
 
-  const portal = isSuperPortal ? 'super' : 'admin';
   const token = req.cookies.get('xv_staff')?.value;
   try {
     if (!token) throw new Error('no token');
     const { payload } = await jwtVerify(token, getAuthSecret());
-    // Super Admin routes require an explicit SUPER_ADMIN role claim.
-    // Legacy sessions without a role must sign in again to receive a role-bound token.
-    if (portal === 'super' && payload.role !== 'SUPER_ADMIN') {
-      const url = req.nextUrl.clone();
-      url.pathname = '/admin';
-      url.search = '';
-      return NextResponse.redirect(url);
+
+    // The two browser control panels are mutually exclusive. Super Admins
+    // operate owner controls in their own portal, never by entering /admin.
+    // API routes remain available to role-checked server handlers.
+    if (!pathname.startsWith('/api/')) {
+      if (isAdminPortal && payload.role === 'SUPER_ADMIN') {
+        const url = req.nextUrl.clone();
+        url.pathname = '/superadmin';
+        url.search = '';
+        return NextResponse.redirect(url);
+      }
+      if (isSuperPortal && payload.role !== 'SUPER_ADMIN') {
+        const url = req.nextUrl.clone();
+        url.pathname = '/admin';
+        url.search = '';
+        return NextResponse.redirect(url);
+      }
     }
     return NextResponse.next();
   } catch {
     const url = req.nextUrl.clone();
-    url.pathname = portal === 'super' ? '/superadmin/login' : '/admin/login';
+    url.pathname = isSuperPortal ? '/superadmin/login' : '/admin/login';
     url.search = '';
     return NextResponse.redirect(url);
   }
 }
 
-export const config = {
-  matcher: ['/:path*'],
-};
+export const config = { matcher: ['/:path*'] };
