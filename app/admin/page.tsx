@@ -43,7 +43,7 @@ export default async function AdminHome() {
                   <tr key={o.id}><td><Link href={`/admin/orders/${o.id}`}><b>{o.number}</b></Link><small>{fmtDate(o.createdAt)}</small></td><td>{o.name}<small>{o.phone}</small></td><td>{taka(o.total)}</td><td><Pill code={o.status} label={STATUS_LABEL[o.status]} /></td></tr>
                 ))}{st.recent.length === 0 && <tr><td colSpan={4} className="muted">No orders yet</td></tr>}</tbody>
               </table></div>
-            </Panel>
+            </Panel>}
             <Panel title="Recent Owner Activity" action={<Link href="/super/logs" className="text-link">All logs</Link>}>
               <ul className="log">{ownerData[3].map((l) => <li key={l.id}><b>{l.action}</b> {l.detail && <span>— {l.detail}</span>}<small>{l.actor} · {fmtDate(l.createdAt)}</small></li>)}{ownerData[3].length === 0 && <li className="muted">No activity recorded</li>}</ul>
             </Panel>

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { OrderStatus, PaymentStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { requireAdminPermission, requireProductPermission, requireStaff } from '@/lib/auth';
+import { requireAdminPermission, requireProductPermission } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { setOrderStatus } from '@/lib/orders';
 import { shortId, slugify } from '@/lib/format';
