@@ -20,6 +20,7 @@ const ownerNav = [
   { href: '/super/team', label: 'Admin Team & Permissions', icon: Users },
   { href: '/super/settings', label: 'Website & Security Settings', icon: Settings },
   { href: '/super/logs', label: 'Activity & Audit Logs', icon: ScrollText },
+  { href: '/superadmin/profit', label: 'Profit & Finance', icon: ScrollText },
 ];
 
 export function AdminShell({ staff, portal, title, children }: { staff: Staff; portal: 'admin' | 'super'; title: string; children: React.ReactNode }) {
