@@ -16,5 +16,6 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
     canPublish: isSuper || staff.canPublishProducts,
     canArchive: isSuper || staff.canArchiveProducts,
     canUploadImages: isSuper || staff.canEditProducts || staff.canCreateProducts,
+    canManageCost: isSuper,
   }} /></AdminShell>;
 }
