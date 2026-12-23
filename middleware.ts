@@ -21,7 +21,7 @@ export async function middleware(req: NextRequest) {
   }
 
   const { pathname } = req.nextUrl;
-  const isSuperPortal = pathname.startsWith('/superdomain') || pathname.startsWith('/super');
+  const isSuperPortal = pathname.startsWith('/superadmin') || pathname.startsWith('/super');
   const isAdminPortal = pathname.startsWith('/admin');
 
   // Public storefront routes must not pass through staff authentication.
@@ -44,7 +44,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   } catch {
     const url = req.nextUrl.clone();
-    url.pathname = portal === 'super' ? '/superdomain/login' : '/admin/login';
+    url.pathname = portal === 'super' ? '/superadmin/login' : '/admin/login';
     url.search = '';
     return NextResponse.redirect(url);
   }
