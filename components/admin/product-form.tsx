@@ -4,8 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { saveProduct, updateProductInventory, updateProductVisibility } from '@/app/actions/admin';
 
-type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; stock?: number; availabilityLabel?: string; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[]; variants?: { color: string; size: string | null; price: number; stock: number; image: string | null }[] };
-type Permissions = { canEdit: boolean; canManageInventory: boolean; canPublish: boolean; canArchive: boolean; canUploadImages: boolean };
+type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; purchaseCost?: number; stock?: number; availabilityLabel?: string; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[]; variants?: { color: string; size: string | null; price: number; stock: number; image: string | null }[] };
+type Permissions = { canEdit: boolean; canManageInventory: boolean; canPublish: boolean; canArchive: boolean; canUploadImages: boolean; canManageCost: boolean };
 
 export function ProductForm({ p = {}, categories, error, permissions }: { p?: P; categories: { id: string; name: string }[]; error?: string; permissions: Permissions }) {
   const [images, setImages] = useState<string[]>(p.images || []);
@@ -40,6 +40,7 @@ export function ProductForm({ p = {}, categories, error, permissions }: { p?: P;
         <label className="full"><span className="lbl">Product name *</span><input className="field" name="name" defaultValue={p.name} required /></label>
         <label><span className="lbl">Price (৳) *</span><input className="field" name="price" type="number" min={1} defaultValue={p.price} required /></label>
         <label><span className="lbl">Previous price (৳) — to show a discount</span><input className="field" name="comparePrice" type="number" min={0} defaultValue={p.comparePrice ?? ''} /></label>
+        {permissions.canManageCost && <label><span className="lbl">Purchase cost (৳) — private</span><input className="field" name="purchaseCost" type="number" min={0} step={1} defaultValue={p.purchaseCost ?? 0} required /><small className="muted">Only visible to Super Admin. Used for profit reports.</small></label>}
         <label><span className="lbl">Stock quantity *</span><input className="field" name="stock" type="number" min={0} step={1} defaultValue={p.stock ?? 0} disabled={!permissions.canManageInventory} /></label>
         <label><span className="lbl">Availability text</span><input className="field" name="availabilityLabel" maxLength={40} defaultValue={p.availabilityLabel || 'Available'} placeholder="Available" /></label>
         <label><span className="lbl">Category</span>

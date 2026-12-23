@@ -109,6 +109,8 @@ export async function createOrder(input: CheckoutInput) {
             name: p.name,
             image: variant?.image || p.images[0] || null,
             price,
+            unitCost: variant ? p.purchaseCost : p.purchaseCost,
+            costRecorded: true,
             qty,
           })),
         },

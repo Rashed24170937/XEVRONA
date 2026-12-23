@@ -39,6 +39,7 @@ export async function saveProduct(fd: FormData) {
     description: str(fd, 'description') || null,
     price: num(fd, 'price'),
     comparePrice: num(fd, 'comparePrice') || null,
+    purchaseCost: staff.role === 'SUPER_ADMIN' ? num(fd, 'purchaseCost') : (existing?.purchaseCost ?? 0),
     stock: canInventory ? num(fd, 'stock') : (existing?.stock ?? 0),
     availabilityLabel: str(fd, 'availabilityLabel').slice(0, 40) || 'Available',
     badge: str(fd, 'badge') || null,

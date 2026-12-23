@@ -13,5 +13,6 @@ export default async function NewProduct({ searchParams }: { searchParams: Promi
     canPublish: isSuper || staff.canPublishProducts,
     canArchive: isSuper || staff.canArchiveProducts,
     canUploadImages: true,
+    canManageCost: isSuper,
   }} /></AdminShell>;
 }
