@@ -41,6 +41,7 @@ export async function saveProduct(fd: FormData) {
     comparePrice: num(fd, 'comparePrice') || null,
     purchaseCost: staff.role === 'SUPER_ADMIN' ? num(fd, 'purchaseCost') : (existing?.purchaseCost ?? 0),
     stock: canInventory ? num(fd, 'stock') : (existing?.stock ?? 0),
+    lowStockThreshold: canInventory ? Math.min(1000000, num(fd, 'lowStockThreshold')) : (existing?.lowStockThreshold ?? 5),
     availabilityLabel: str(fd, 'availabilityLabel').slice(0, 40) || 'Available',
     badge: str(fd, 'badge') || null,
     featured: fd.get('featured') === 'on',
@@ -65,6 +66,13 @@ export async function saveProduct(fd: FormData) {
   if (id && existing) {
     await prisma.$transaction(async (tx) => {
       await tx.product.update({ where: { id }, data });
+      if (canInventory && existing.stock !== data.stock) {
+        await tx.inventoryMovement.create({ data: {
+          productId: id, productName: existing.name, movementType: 'ADJUSTMENT',
+          quantityDelta: data.stock - existing.stock, stockBefore: existing.stock, stockAfter: data.stock,
+          reason: 'Manual stock adjustment', actor: staff.email,
+        } });
+      }
       if (variants) {
         await tx.productVariant.deleteMany({ where: { productId: id } });
         if (variants.length) await tx.productVariant.createMany({ data: variants.map((variant) => ({ ...variant, productId: id })) });
@@ -73,6 +81,11 @@ export async function saveProduct(fd: FormData) {
     await audit(staff.email, 'Product updated', data.name);
   } else {
     const created = await prisma.product.create({ data: { ...data, slug: slugify(data.name) + '-' + shortId() } });
+    if (data.stock > 0) await prisma.inventoryMovement.create({ data: {
+      productId: created.id, productName: created.name, movementType: 'INITIAL',
+      quantityDelta: data.stock, stockBefore: 0, stockAfter: data.stock,
+      reason: 'Initial stock', actor: staff.email,
+    } });
     if (variants?.length) await prisma.productVariant.createMany({ data: variants.map((variant) => ({ ...variant, productId: created.id })) });
     await audit(staff.email, 'New Product', data.name);
   }
@@ -91,7 +104,14 @@ export async function updateProductInventory(fd: FormData) {
   if (!rawStockText || !Number.isInteger(rawStock) || rawStock < 0 || rawStock > 1_000_000_000) {
     redirect(`/admin/products/${id}?error=${encodeURIComponent('Enter a valid stock quantity')}`);
   }
-  await prisma.product.update({ where: { id }, data: { stock: rawStock } });
+  await prisma.$transaction(async (tx) => {
+    await tx.product.update({ where: { id }, data: { stock: rawStock } });
+    if (rawStock !== product.stock) await tx.inventoryMovement.create({ data: {
+      productId: id, productName: product.name, movementType: 'ADJUSTMENT',
+      quantityDelta: rawStock - product.stock, stockBefore: product.stock, stockAfter: rawStock,
+      reason: 'Manual stock adjustment', actor: staff.email,
+    } });
+  });
   await audit(staff.email, 'Inventory updated', `${product.name}: ${product.stock} → ${rawStock}`);
   revalidatePath('/', 'layout');
   revalidatePath(`/admin/products/${id}`);
