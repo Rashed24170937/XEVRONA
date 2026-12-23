@@ -40,6 +40,7 @@ export default async function SuperHome() {
         </Panel>
         <Panel title="Owner Controls">
           <div className="stack">
+            <Link href="/superadmin/profit" className="text-link">Profit & Finance and product cost reports →</Link>
             <Link href="/super/settings" className="text-link">Website, delivery and payment settings →</Link>
             <Link href="/super/settings" className="text-link">Super Admin login and password security →</Link>
             <Link href="/super/logs" className="text-link">Security and activity history →</Link>
