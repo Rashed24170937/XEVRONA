@@ -28,7 +28,7 @@ export function LoginForm({portal}:{portal:'admin'|'super'}) {
   async function verify(e:React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg('');
     const r=await post('/api/auth/verify',{email,code,portal});
-    if(r.ok){window.location.href=r.data.redirect||(portal==='super'?'/super':'/admin');return}
+    if(r.ok){window.location.href=r.data.redirect||(portal==='super'?'/superadmin':'/admin');return}
     setBusy(false);setMsg(r.data.error||'Wrong code');
   }
 
