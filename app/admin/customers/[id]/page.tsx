@@ -10,7 +10,8 @@ export const metadata = { title: 'Customer Details', robots: { index: false } };
 export default async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
   const staff = await requireStaff('admin');
   const { id: phone } = await params;
-  const [customer, orders] = await Promise.all([
+  const eligibleOrderWhere = { phone, status: { notIn: ['CANCELLED', 'RETURNED'] as const } };
+  const [customer, orders, orderSummary] = await Promise.all([
     prisma.customer.findFirst({
       where: { phone },
       include: { addresses: { orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }] }, accountLogs: { orderBy: { createdAt: 'desc' }, take: 20 } },
@@ -21,10 +22,15 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
       orderBy: { createdAt: 'desc' },
       take: 100,
     }),
+    prisma.order.aggregate({
+      where: eligibleOrderWhere,
+      _count: { _all: true },
+      _sum: { total: true },
+    }),
   ]);
 
-  const completed = orders.filter((order) => !['CANCELLED', 'RETURNED'].includes(order.status));
-  const lifetimeSpend = completed.reduce((sum, order) => sum + order.total, 0);
+  const eligibleOrderCount = orderSummary._count._all;
+  const totalOrderValue = orderSummary._sum.total || 0;
   const latestOrder = orders[0];
 
   return (
@@ -41,8 +47,8 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
               <span>Account</span><b>{customer ? 'Registered customer' : 'Guest checkout'}</b>
               {customer?.createdAt && <><span>Joined</span><b>{fmtDate(customer.createdAt)}</b></>}
               <span>Total orders</span><b>{orders.length}</b>
-              <span>Completed / active purchases</span><b>{completed.length}</b>
-              <span>Lifetime purchase</span><b>{taka(lifetimeSpend)}</b>
+              <span>Non-cancelled orders</span><b>{eligibleOrderCount}</b>
+              <span>Total order value</span><b>{taka(totalOrderValue)}</b>
               {latestOrder && <><span>Last order</span><b>{fmtDate(latestOrder.createdAt)}</b></>}
             </div>
           </Panel>
@@ -64,7 +70,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
             </Panel>
           )}
         </div>
-        <Panel title={`Order History (${orders.length})`}>
+        <Panel title={`Order History (${orders.length}${eligibleOrderCount > orders.length ? ` · ${eligibleOrderCount} eligible total` : ""})`}>
           {orders.length ? <div className="stack">
             {orders.map((order) => (
               <div key={order.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--line, #e5e7eb)' }}>
