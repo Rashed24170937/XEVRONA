@@ -89,10 +89,12 @@ export async function createOrder(input: CheckoutInput) {
       if (variant) {
         const variantStock = await tx.productVariant.updateMany({ where: { id: variant.id, stock: { gte: qty } }, data: { stock: { decrement: qty } } });
         if (variantStock.count === 0) throw new OrderError(`"${p.name}" option is out of stock`);
+        const afterVariant = await tx.productVariant.findUnique({ where: { id: variant.id }, select: { stock: true } });
+        const variantStockAfter = afterVariant?.stock ?? Math.max(0, variant.stock - qty);
         await tx.inventoryMovement.create({ data: {
           productId: p.id, productName: p.name, variantLabel: [variant.color, variant.size].filter(Boolean).join(' / '),
-          movementType: 'SALE_VARIANT', quantityDelta: -qty, stockBefore: variant.stock, stockAfter: variant.stock - qty,
-          reason: 'Order variant stock deduction',
+          movementType: 'SALE_VARIANT', quantityDelta: -qty, stockBefore: variantStockAfter + qty, stockAfter: variantStockAfter,
+          reason: 'Order variant stock deduction', reference: number,
         } });
       }
     }
