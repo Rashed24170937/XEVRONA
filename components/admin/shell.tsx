@@ -43,12 +43,12 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
     <div className="adm">
       <input type="checkbox" id="nav-toggle" className="nav-toggle" />
       <aside className="sidebar">
-        <div className="side-brand">XEVRONA<small>{isSuper ? 'OWNER CONTROL CENTER' : 'ADMIN CONTROL CENTER'}</small></div>
+        <div className="side-brand">XEVRONA<small>{isSuper ? 'SUPER ADMIN PANEL' : 'ADMIN PANEL'}</small></div>
         {isSuper ? <>
           <div className="nav-group">Super Admin Controls</div>
           {ownerNav.map((n) => <Item key={n.href} {...n} />)}
           <div className="nav-group">Store Overview</div>
-          <Link href="/superadmin" className="nav-item"><LayoutDashboard size={17} />Super Admin Dashboard</Link>
+          <Link href="/superadmin" className="nav-item"><LayoutDashboard size={17} />Super Admin Panel Dashboard</Link>
         </> : <>
           <div className="nav-group">Store Management</div>
           {visibleStoreNav.map((n) => <Item key={n.href} {...n} />)}
