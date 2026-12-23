@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { saveProduct, updateProductInventory, updateProductVisibility } from '@/app/actions/admin';
 
-type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; purchaseCost?: number; stock?: number; availabilityLabel?: string; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[]; variants?: { color: string; size: string | null; price: number; stock: number; image: string | null }[] };
+type P = { id?: string; name?: string; description?: string | null; price?: number; comparePrice?: number | null; purchaseCost?: number; stock?: number; lowStockThreshold?: number; availabilityLabel?: string; badge?: string | null; featured?: boolean; active?: boolean; categoryId?: string | null; images?: string[]; variants?: { color: string; size: string | null; price: number; stock: number; image: string | null }[] };
 type Permissions = { canEdit: boolean; canManageInventory: boolean; canPublish: boolean; canArchive: boolean; canUploadImages: boolean; canManageCost: boolean };
 
 export function ProductForm({ p = {}, categories, error, permissions }: { p?: P; categories: { id: string; name: string }[]; error?: string; permissions: Permissions }) {
@@ -42,6 +42,7 @@ export function ProductForm({ p = {}, categories, error, permissions }: { p?: P;
         <label><span className="lbl">Previous price (৳) — to show a discount</span><input className="field" name="comparePrice" type="number" min={0} defaultValue={p.comparePrice ?? ''} /></label>
         {permissions.canManageCost && <label><span className="lbl">Purchase cost (৳) — private</span><input className="field" name="purchaseCost" type="number" min={0} step={1} defaultValue={p.purchaseCost ?? 0} required /><small className="muted">Only visible to Super Admin. Used for profit reports.</small></label>}
         <label><span className="lbl">Stock quantity *</span><input className="field" name="stock" type="number" min={0} step={1} defaultValue={p.stock ?? 0} disabled={!permissions.canManageInventory} /></label>
+        <label><span className="lbl">Low-stock alert at (units)</span><input className="field" name="lowStockThreshold" type="number" min={0} max={1000000} step={1} defaultValue={p.lowStockThreshold ?? 5} disabled={!permissions.canManageInventory} /><small className="muted">Alert when available stock reaches this level.</small></label>
         <label><span className="lbl">Availability text</span><input className="field" name="availabilityLabel" maxLength={40} defaultValue={p.availabilityLabel || 'Available'} placeholder="Available" /></label>
         <label><span className="lbl">Category</span>
           <select className="field" name="categoryId" defaultValue={p.categoryId || ''}><option value="">— None —</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
