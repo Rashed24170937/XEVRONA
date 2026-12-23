@@ -79,9 +79,11 @@ export async function createOrder(input: CheckoutInput) {
     for (const { p, variant, qty } of lines) {
       const productStock = await tx.product.updateMany({ where: { id: p.id, stock: { gte: qty } }, data: { stock: { decrement: qty } } });
       if (productStock.count === 0) throw new OrderError(`"${p.name}" is out of stock`);
+      const afterProduct = await tx.product.findUnique({ where: { id: p.id }, select: { stock: true } });
+      const stockAfter = afterProduct?.stock ?? Math.max(0, p.stock - qty);
       await tx.inventoryMovement.create({ data: {
         productId: p.id, productName: p.name, movementType: 'SALE', quantityDelta: -qty,
-        stockBefore: p.stock, stockAfter: p.stock - qty, reason: 'Order stock deduction',
+        stockBefore: stockAfter + qty, stockAfter, reason: 'Order stock deduction',
         reference: number,
       } });
       if (variant) {
