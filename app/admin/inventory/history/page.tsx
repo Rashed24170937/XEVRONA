@@ -18,7 +18,7 @@ export default async function InventoryHistory() {
             <tr key={m.id}>
               <td>{m.createdAt.toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })}</td>
               <td><b>{m.productName}</b>{m.variantLabel && <small>{m.variantLabel}</small>}</td>
-              <td>{m.movementType.replaceAll('_', ' ')}</td>
+              <td>{m.movementType.replace(/_/g, ' ')}</td>
               <td className={m.quantityDelta < 0 ? 'low' : ''}>{m.quantityDelta > 0 ? '+' : ''}{m.quantityDelta}</td>
               <td>{m.stockBefore} → {m.stockAfter}</td>
               <td>{m.reason}{m.reference && <small>{m.reference}</small>}</td>
