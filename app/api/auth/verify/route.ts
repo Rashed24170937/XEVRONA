@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   if (!staff) return NextResponse.json({ error: 'Wrong or expired code' }, { status: 401 });
 
   await createStaffSession(staff.id);
-  const redirect = p.data.portal === 'super' ? '/super' : '/admin';
+  const redirect = p.data.portal === 'super' ? '/superadmin' : '/admin';
   await audit(staff.email, 'Login', p.data.portal === 'super' ? 'Super Admin Panel' : 'Admin Panel');
   return NextResponse.json({ ok: true, redirect });
 }
