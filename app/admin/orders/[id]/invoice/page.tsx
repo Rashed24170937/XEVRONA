@@ -2,13 +2,13 @@ import Link from 'next/link';
 import { PrintButton } from '@/components/admin/print-button';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 import { taka, fmtDate, METHOD_LABEL, STATUS_LABEL, PAY_STATUS_LABEL } from '@/lib/format';
 
 export const metadata = { title: 'Order Invoice', robots: { index: false } };
 
 export default async function OrderInvoice({ params }: { params: Promise<{ id: string }> }) {
-  await requireStaff('admin');
+  await requireAdminPermission('canReadOrders');
   const { id } = await params;
   const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
   if (!order) notFound();

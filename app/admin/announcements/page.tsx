@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation';
-import { requireStaff } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel } from '@/components/admin/ui';
@@ -8,8 +7,7 @@ import { saveAnnouncement } from '@/app/actions/announcement';
 export const metadata = { title: 'Live Announcement', robots: { index: false } };
 
 export default async function AnnouncementsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const staff = await requireStaff('admin');
-  if (staff.role !== 'ADMIN' && staff.role !== 'SUPER_ADMIN') redirect('/admin');
+  const staff = await requireAdminPermission('canManageAnnouncements');
   const params = await searchParams;
   const rows = await prisma.setting.findMany({ where: { key: { in: ['announcement', 'announcementBn', 'announcementType', 'announcementLink', 'announcementEnabled'] } } });
   const values = Object.fromEntries(rows.map((row) => [row.key, row.value]));
@@ -20,9 +18,9 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
     ['URGENT', 'Urgent message'],
   ];
   return (
-    <AdminShell staff={staff} portal={staff.role === 'SUPER_ADMIN' ? 'super' : 'admin'} title="Live Announcement">
+    <AdminShell staff={staff} portal="admin" title="Live Announcement">
       <Panel title="Storefront announcement">
-        <p className="muted">Publish a message in the top utility bar. Both Admin and Super Admin can manage this content. Use a short message so it remains readable on mobile.</p>
+        <p className="muted">Publish a message in the top utility bar. Admins can manage this content only when the Super Admin grants announcement permission. Use a short message so it remains readable on mobile.</p>
         {params.saved && <p className="success-note">Announcement settings saved.</p>}
         {params.error && <p className="form-error">{params.error === 'link' ? 'Use a secure https:// URL or an internal path.' : 'Add a message before publishing.'}</p>}
         <form action={saveAnnouncement} className="stack">

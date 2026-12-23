@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel, Pill } from '@/components/admin/ui';
 import { updateOrder } from '@/app/actions/admin';
@@ -10,7 +10,7 @@ import { METHOD_LABEL, PAY_STATUS_LABEL, STATUS_LABEL, fmtDate, taka } from '@/l
 export const metadata = { title: 'Order Details', robots: { index: false } };
 
 export default async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
-  const staff = await requireStaff('admin');
+  const staff = await requireAdminPermission('canReadOrders');
   const { id } = await params;
   const o = await prisma.order.findUnique({ where: { id }, include: { items: true } });
   if (!o) notFound();
@@ -42,7 +42,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             </Panel>
           )}
         </div>
-        <Panel title="Manage Order">
+        {staff.canManageOrders ? (<Panel title="Manage Order">
           <p style={{ marginBottom: 12 }}><Pill code={o.status} label={STATUS_LABEL[o.status]} /> <Pill code={o.paymentStatus} label={PAY_STATUS_LABEL[o.paymentStatus]} /></p>
           <form action={updateOrder} className="stack">
             <input type="hidden" name="id" value={o.id} />
@@ -55,7 +55,9 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
             <p className="muted">Stock is restored automatically on cancel/return. When a Cash on Delivery order is marked “Delivered”, payment is set to “Paid” automatically.</p>
           </form>
           <Link href="/admin/orders" className="text-link" style={{ display: 'inline-block', marginTop: 14 }}>← All Orders</Link>
-        </Panel>
+        </Panel>) : (
+          <Panel title="Order Access"><p className="muted">You have view-only access. Ask the Super Admin to grant order management permission if you need to update orders or payments.</p></Panel>
+        )}
       </div>
     </AdminShell>
   );

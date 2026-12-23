@@ -36,7 +36,7 @@ export default async function AdminHome() {
             <Panel title="Best Sellers"><BarList rows={st.top.map((t) => ({ label: t.name, value: t.qty, note: `${t.qty} units` }))} /></Panel>
           </div>
           <div className="grid-2">
-            <Panel title="Recent Orders" action={<Link href="/admin/orders" className="text-link">View all</Link>}>
+            {staff.canReadOrders && <Panel title="Recent Orders" action={<Link href="/admin/orders" className="text-link">View all</Link>}>
               <div className="table-wrap"><table className="tbl">
                 <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
                 <tbody>{st.recent.map((o) => (
@@ -69,10 +69,10 @@ export default async function AdminHome() {
                   <tr key={o.id}><td><Link href={`/admin/orders/${o.id}`}><b>{o.number}</b></Link><small>{fmtDate(o.createdAt)}</small></td><td>{o.name}<small>{o.phone}</small></td><td>{taka(o.total)}</td><td><Pill code={o.status} label={STATUS_LABEL[o.status]} /></td></tr>
                 ))}{st.recent.length === 0 && <tr><td colSpan={4} className="muted">No orders yet</td></tr>}</tbody>
               </table></div>
-            </Panel>
-            <Panel title="Low Stock" action={<Link href="/admin/products" className="text-link">Products</Link>}>
+            </Panel>}
+            {staff.canManageInventory && <Panel title="Low Stock" action={<Link href="/admin/products" className="text-link">Products</Link>}>
               <BarList color="#a17b62" rows={st.lowStock.map((p) => ({ label: p.name, value: p.stock, note: `${p.stock} units` }))} />
-            </Panel>
+            </Panel>}
           </div>
         </>
       )}

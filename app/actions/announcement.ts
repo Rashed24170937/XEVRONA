@@ -3,14 +3,13 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? '').trim();
 
 export async function saveAnnouncement(fd: FormData) {
-  const staff = await requireStaff('admin');
-  if (staff.role !== 'ADMIN' && staff.role !== 'SUPER_ADMIN') redirect('/admin');
+  const staff = await requireAdminPermission('canManageAnnouncements');
   const message = str(fd, 'announcement').slice(0, 240);
   const messageBn = str(fd, 'announcementBn').slice(0, 240);
   const type = ['DISCOUNT', 'COUPON', 'URGENT', 'INFO'].includes(str(fd, 'announcementType')) ? str(fd, 'announcementType') : 'INFO';

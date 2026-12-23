@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel } from '@/components/admin/ui';
 import { fmtDate, METHOD_LABEL, PAY_STATUS_LABEL, STATUS_LABEL, taka } from '@/lib/format';
@@ -8,7 +8,7 @@ import { fmtDate, METHOD_LABEL, PAY_STATUS_LABEL, STATUS_LABEL, taka } from '@/l
 export const metadata = { title: 'Customer Details', robots: { index: false } };
 
 export default async function CustomerDetail({ params }: { params: Promise<{ id: string }> }) {
-  const staff = await requireStaff('admin');
+  const staff = await requireAdminPermission('canReadCustomers');
   const { id: phone } = await params;
   const [customer, orders, orderSummary] = await Promise.all([
     prisma.customer.findFirst({

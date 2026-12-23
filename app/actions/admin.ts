@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { OrderStatus, PaymentStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { requireProductPermission, requireStaff } from '@/lib/auth';
+import { requireAdminPermission, requireProductPermission, requireStaff } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { setOrderStatus } from '@/lib/orders';
 import { shortId, slugify } from '@/lib/format';
@@ -178,7 +178,7 @@ export async function deleteCategory(fd: FormData) {
 }
 
 export async function updateOrder(fd: FormData) {
-  const staff = await requireStaff('admin');
+  const staff = await requireAdminPermission('canManageOrders');
   const id = str(fd, 'id');
   await setOrderStatus(id, str(fd, 'status') as OrderStatus);
   const order = await prisma.order.update({

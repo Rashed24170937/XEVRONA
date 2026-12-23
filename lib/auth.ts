@@ -44,11 +44,24 @@ export async function getStaff() {
   }
 }
 
-// portal = 'super' means only Super Admin can enter
+// Each staff session is confined to its own portal on the server as well as middleware.
 export async function requireStaff(portal: 'admin' | 'super' = 'admin') {
   const staff = await getStaff();
   if (!staff) redirect(`/${portal}/login`);
   if (portal === 'super' && staff.role !== 'SUPER_ADMIN') redirect('/admin');
+  if (portal === 'admin' && staff.role !== 'ADMIN') redirect('/superadmin');
+  return staff;
+}
+
+export type AdminPermission =
+  | 'canReadOrders'
+  | 'canManageOrders'
+  | 'canReadCustomers'
+  | 'canManageAnnouncements';
+
+export async function requireAdminPermission(permission: AdminPermission) {
+  const staff = await requireStaff('admin');
+  if (!staff[permission]) redirect('/admin?error=access');
   return staff;
 }
 

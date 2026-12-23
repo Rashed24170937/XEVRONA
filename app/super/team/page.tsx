@@ -7,7 +7,7 @@ import { fmtDate } from '@/lib/format';
 
 export const metadata = { title: 'Admin Team', robots: { index: false } };
 
-const PRODUCT_PERMISSIONS = [
+const ADMIN_PERMISSIONS = [
   { key: 'canReadProducts', label: 'Read products' },
   { key: 'canCreateProducts', label: 'Create products' },
   { key: 'canEditProducts', label: 'Edit products' },
@@ -15,6 +15,10 @@ const PRODUCT_PERMISSIONS = [
   { key: 'canArchiveProducts', label: 'Archive products' },
   { key: 'canDeleteProducts', label: 'Delete products' },
   { key: 'canManageInventory', label: 'Manage inventory' },
+  { key: 'canReadOrders', label: 'View orders' },
+  { key: 'canManageOrders', label: 'Manage orders & payment status' },
+  { key: 'canReadCustomers', label: 'View customer profiles & history' },
+  { key: 'canManageAnnouncements', label: 'Manage storefront announcements' },
 ] as const;
 
 export default async function Team({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -27,7 +31,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<Rec
         <Panel title="Team Members">
           {sp.error === "member-exists" && <p className="form-error">This email already belongs to a team member. Existing account details were not changed.</p>}
           <div className="table-wrap"><table className="tbl">
-            <thead><tr><th>Name</th><th>Role</th><th>Product Permissions</th><th>Last Login</th><th></th></tr></thead>
+            <thead><tr><th>Name</th><th>Role</th><th>Assigned Permissions</th><th>Last Login</th><th></th></tr></thead>
             <tbody>{team.map((s) => (
               <tr key={s.id}>
                 <td><b>{s.name}</b><small>{s.email}</small></td>
@@ -35,7 +39,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<Rec
                 <td>{s.role === 'ADMIN' ? (
                   <form action={saveStaffPermissions} className="stack">
                     <input type="hidden" name="id" value={s.id} />
-                    {PRODUCT_PERMISSIONS.map(({ key, label }) => <label className="choice" key={key}><input type="checkbox" name={key} defaultChecked={s[key]} /> {label}</label>)}
+                    {ADMIN_PERMISSIONS.map(({ key, label }) => <label className="choice" key={key}><input type="checkbox" name={key} defaultChecked={s[key]} /> {label}</label>)}
                     <button className="button button-outline sm">Save permissions</button>
                   </form>
                 ) : 'All permissions'}</td>
@@ -55,11 +59,11 @@ export default async function Team({ searchParams }: { searchParams: Promise<Rec
             <input className="field" name="password" type="password" placeholder="Initial password (12+ characters) *" minLength={12} maxLength={128} required />
             <select className="field" name="role"><option value="ADMIN">Admin</option><option value="SUPER_ADMIN">Super Admin</option></select>
             <div className="stack">
-              <b>Initial product permissions</b>
-              {PRODUCT_PERMISSIONS.map(({ key, label }) => <label className="choice" key={key}><input type="checkbox" name={key} /> {label}</label>)}
+              <b>Initial permissions</b>
+              {ADMIN_PERMISSIONS.map(({ key, label }) => <label className="choice" key={key}><input type="checkbox" name={key} /> {label}</label>)}
             </div>
             <button className="button button-dark">Add</button>
-            <p className="muted">Super Admins have all permissions. Admin permissions can be changed here at any time.</p>
+            <p className="muted">Super Admin accounts use the separate owner portal. Admins can access only the permissions selected here; changes take effect immediately.</p>
           </form>
         </Panel>
       </div>

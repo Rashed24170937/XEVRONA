@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { OrderStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel, Pill } from '@/components/admin/ui';
 import { METHOD_LABEL, PAY_STATUS_LABEL, STATUS_LABEL, fmtDate, taka } from '@/lib/format';
@@ -9,7 +9,7 @@ import { METHOD_LABEL, PAY_STATUS_LABEL, STATUS_LABEL, fmtDate, taka } from '@/l
 export const metadata = { title: 'Orders', robots: { index: false } };
 
 export default async function Orders({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const staff = await requireStaff('admin');
+  const staff = await requireAdminPermission('canReadOrders');
   const sp = await searchParams;
   const status = sp.status && sp.status in STATUS_LABEL ? (sp.status as OrderStatus) : undefined;
   const q = sp.q?.trim();

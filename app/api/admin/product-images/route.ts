@@ -15,7 +15,7 @@ const allowedTypes: Record<string, string> = {
 export async function POST(request: Request) {
   const staff = await getStaff();
   if (!staff) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
-  if (staff.role !== 'SUPER_ADMIN' && !staff.canCreateProducts && !staff.canEditProducts) {
+  if (staff.role !== 'ADMIN' || (!staff.canCreateProducts && !staff.canEditProducts)) {
     return NextResponse.json({ error: 'You do not have permission to upload product images.' }, { status: 403 });
   }
 

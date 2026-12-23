@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireStaff } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
 function csvCell(value: unknown) {
@@ -9,7 +9,7 @@ function csvCell(value: unknown) {
 }
 
 export async function GET() {
-  await requireStaff('admin');
+  await requireAdminPermission('canReadOrders');
   const orders = await prisma.order.findMany({
     orderBy: { createdAt: 'desc' },
     take: 5000,

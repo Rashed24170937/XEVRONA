@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShoppingBag, Store, Tags, Users, UserRound } from 'lucide-react';
 
-type Staff = { image?: string | null; name: string; email: string; role: string; canReadProducts?: boolean; canCreateProducts?: boolean; canManageInventory?: boolean };
+type Staff = { image?: string | null; name: string; email: string; role: string; canReadProducts?: boolean; canCreateProducts?: boolean; canManageInventory?: boolean; canReadOrders?: boolean; canReadCustomers?: boolean; canManageAnnouncements?: boolean };
 
 const storeNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -31,6 +31,9 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
   const visibleStoreNav = storeNav.filter((n) => {
     if ((n.href === '/admin/products' || n.href === '/admin/categories') && !canReadProducts) return false;
     if (n.href.startsWith('/admin/inventory/') && !canManageInventory) return false;
+    if (n.href === '/admin/orders' && !staff.canReadOrders) return false;
+    if (n.href === '/admin/customers' && !staff.canReadCustomers) return false;
+    if (n.href === '/admin/announcements' && !staff.canManageAnnouncements) return false;
     return true;
   });
   const Item = ({ href, label, icon: Icon }: (typeof storeNav)[number]) => (

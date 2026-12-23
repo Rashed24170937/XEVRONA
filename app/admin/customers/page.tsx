@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { requireStaff } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel } from '@/components/admin/ui';
 import { fmtDate, taka } from '@/lib/format';
@@ -8,7 +8,7 @@ import { fmtDate, taka } from '@/lib/format';
 export const metadata = { title: 'Customers', robots: { index: false } };
 
 export default async function Customers({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const staff = await requireStaff('admin');
+  const staff = await requireAdminPermission('canReadCustomers');
   const { q: rawQuery } = await searchParams;
   const q = rawQuery?.trim();
   const groups = await prisma.order.groupBy({
