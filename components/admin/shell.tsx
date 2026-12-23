@@ -5,28 +5,29 @@ type Staff = { image?: string | null; name: string; email: string; role: string;
 
 const storeNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/profile', label: 'My Profile', icon: UserRound },
-  { href: '/admin/settings', label: 'Settings', icon: Settings },
-  { href: '/admin/announcements', label: 'Live Announcement', icon: ScrollText },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/admin/products', label: 'Products', icon: Package },
   { href: '/admin/categories', label: 'Categories', icon: Tags },
   { href: '/admin/customers', label: 'Customers', icon: Users },
+  { href: '/admin/announcements', label: 'Live Announcement', icon: ScrollText },
+  { href: '/admin/profile', label: 'My Profile', icon: UserRound },
+  { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
-const superNav = [
-  { href: '/super', label: 'Super Dashboard', icon: ShieldCheck },
-  { href: '/admin', label: 'Admin Dashboard', icon: LayoutDashboard },
-  { href: '/super/categories', label: 'Categories', icon: Tags },
-  { href: '/super/profile', label: 'My Profile', icon: UserRound },
-  { href: '/super/team', label: 'Admin Team', icon: Users },
-  { href: '/super/settings', label: 'Site Settings', icon: Settings },
-  { href: '/super/logs', label: 'Activity Log', icon: ScrollText },
+
+const ownerNav = [
+  { href: '/super/team', label: 'Admin Team & Permissions', icon: Users },
+  { href: '/super/settings', label: 'Website Settings', icon: Settings },
+  { href: '/super/logs', label: 'Activity & Audit Logs', icon: ScrollText },
 ];
 
 export function AdminShell({ staff, portal, title, children }: { staff: Staff; portal: 'admin' | 'super'; title: string; children: React.ReactNode }) {
   const isSuper = staff.role === 'SUPER_ADMIN';
   const canReadProducts = isSuper || staff.canReadProducts;
   const canCreateProducts = isSuper || staff.canCreateProducts;
+  const visibleStoreNav = storeNav.filter((n) => {
+    if ((n.href === '/admin/products' || n.href === '/admin/categories') && !canReadProducts) return false;
+    return true;
+  });
   const Item = ({ href, label, icon: Icon }: (typeof storeNav)[number]) => (
     <Link href={href} className="nav-item"><Icon size={17} />{label}</Link>
   );
@@ -34,27 +35,16 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
     <div className="adm">
       <input type="checkbox" id="nav-toggle" className="nav-toggle" />
       <aside className="sidebar">
-        <div className="side-brand">XEVRONA<small>{portal === 'super' ? 'SUPER ADMIN' : 'ADMIN'}</small></div>
-        {portal === 'super' ? (
-          <>
-            <div className="nav-group">Control Panel</div>
-            {superNav.slice(0, 2).map((n) => <Item key={n.href} {...n} />)}
-            <div className="nav-group">Store Management</div>
-            <Item {...superNav[2]} />
-            <Item {...storeNav[3]} />
-            <Item {...storeNav[4]} />
-            <Item {...storeNav[5]} />
-            <Item {...storeNav[7]} />
-            <div className="nav-group">Super Admin</div>
-            {superNav.slice(3).map((n) => <Item key={n.href} {...n} />)}
-          </>
-        ) : (
-          <>
-            <div className="nav-group">Admin Panel</div>
-            {storeNav.filter((n) => (n.href !== '/admin/products' && n.href !== '/admin/categories') || canReadProducts).map((n) => <Item key={n.href} {...n} />)}
-            {!canReadProducts && canCreateProducts && <Link href="/admin/products/new" className="nav-item"><Package size={17} />New Product</Link>}
-          </>
-        )}
+        <div className="side-brand">XEVRONA<small>{isSuper ? 'UNIFIED CONTROL CENTER · OWNER' : 'UNIFIED CONTROL CENTER · ADMIN'}</small></div>
+        <div className="nav-group">Store Management</div>
+        {visibleStoreNav.map((n) => <Item key={n.href} {...n} />)}
+        {!canReadProducts && canCreateProducts && <Link href="/admin/products/new" className="nav-item"><Package size={17} />New Product</Link>}
+        {isSuper && <>
+          <div className="nav-group">Owner Controls</div>
+          {ownerNav.map((n) => <Item key={n.href} {...n} />)}
+          <div className="nav-group">Security</div>
+          <Link href="/super" className="nav-item"><ShieldCheck size={17} />Owner Overview</Link>
+        </>}
         <div className="nav-group">Site</div>
         <a className="nav-item" href="/" target="_blank" rel="noreferrer"><Store size={17} />View Store</a>
       </aside>
@@ -65,7 +55,7 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
           <h1>{title}</h1>
           <div className="top-user">
             <div className="top-user-avatar">{staff.image ? <img src={staff.image} alt="" /> : <span>{staff.name.trim().charAt(0).toUpperCase()}</span>}</div>
-            <div><b>{staff.name}</b><small>{isSuper ? 'Super Admin' : 'Admin'}</small></div>
+            <div><b>{staff.name}</b><small>{isSuper ? 'Super Admin · Full Access' : 'Admin · Assigned Access'}</small></div>
             <form action="/api/auth/logout" method="post">
               <input type="hidden" name="portal" value={portal} />
               <button className="icon-btn" title="Log out"><LogOut size={17} /></button>
