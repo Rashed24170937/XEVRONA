@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { requireStaff } from '@/lib/auth';
 import { getStats } from '@/lib/stats';
