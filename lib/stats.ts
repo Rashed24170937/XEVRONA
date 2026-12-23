@@ -10,7 +10,7 @@ export async function getStats() {
   const [orders, pending, lowStock, activeProducts, recent, topRaw, byStatusRaw] = await Promise.all([
     prisma.order.findMany({ where: { createdAt: { gte: from } }, select: { createdAt: true, total: true, status: true } }),
     prisma.order.count({ where: { status: 'PENDING' } }),
-    prisma.product.findMany({ where: { active: true, stock: { lte: 5 } }, orderBy: { stock: 'asc' }, take: 6, select: { id: true, name: true, stock: true } }),
+    prisma.product.findMany({ where: { active: true }, orderBy: { stock: 'asc' }, select: { id: true, name: true, stock: true, lowStockThreshold: true } }).then((rows) => rows.filter((p) => p.stock <= p.lowStockThreshold).slice(0, 6)),
     prisma.product.count({ where: { active: true } }),
     prisma.order.findMany({ orderBy: { createdAt: 'desc' }, take: 7 }),
     prisma.orderItem.groupBy({
