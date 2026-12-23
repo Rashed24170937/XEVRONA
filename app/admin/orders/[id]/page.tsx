@@ -18,6 +18,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
   return (
     <AdminShell staff={staff} portal="admin" title={`Order ${o.number}`}>
+      <div style={{ marginBottom: 14 }}><Link href={`/admin/orders/${o.id}/invoice`} className="button button-outline sm">View / Print Invoice</Link></div>
       <div className="grid-2 uneven">
         <div className="stack">
           <Panel title="Products">
