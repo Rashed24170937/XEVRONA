@@ -23,7 +23,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<R
   });
   return (
     <AdminShell staff={staff} portal="admin" title="Orders">
-      <Panel title={`Orders (${orders.length})`}>
+      <Panel title={`Orders (${orders.length})`} action={<a className="button button-outline sm" href="/api/admin/orders/export">Export CSV</a>}>
         <div className="chips">
           <Link href="/admin/orders" className={!status ? 'on' : ''}>All</Link>
           {Object.entries(STATUS_LABEL).map(([k, v]) => <Link key={k} href={`/admin/orders?status=${k}`} className={status === k ? 'on' : ''}>{v}</Link>)}
