@@ -1,17 +1,32 @@
 import Link from 'next/link';
-import { requireStaff } from '@/lib/auth';
+import { getStaff } from '@/lib/auth';
 import { getStats } from '@/lib/stats';
+import { LoginForm } from '@/components/admin/login-form';
 import { AdminShell } from '@/components/admin/shell';
 import { Panel, Pill, StatCard } from '@/components/admin/ui';
 import { AreaChart, BarList } from '@/components/admin/charts';
 import { STATUS_LABEL, fmtDate, taka } from '@/lib/format';
 
-export const metadata = { title: 'XEVRONA Control Center', robots: { index: false } };
+export const metadata = { title: 'XEVRONA Admin Panel', robots: { index: false } };
 
 export default async function AdminHome() {
-  const staff = await requireStaff('admin');
-  const st = await getStats();
+  const staff = await getStaff();
 
+  // The canonical /admin URL is also the Admin sign-in entry point.
+  if (!staff) {
+    return (
+      <div className="auth">
+        <div className="auth-art"><div className="wordmark">XEVRONA</div><p>Admin Panel</p></div>
+        <div className="auth-form">
+          <h1>Admin Panel Login</h1>
+          <p className="muted">Enter your authorised Admin Member email and password to continue.</p>
+          <LoginForm portal="admin" />
+        </div>
+      </div>
+    );
+  }
+
+  const st = await getStats();
   return (
     <AdminShell staff={staff} portal="admin" title="XEVRONA Control Center">
       <div className="stats">
