@@ -29,6 +29,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
   ]);
 
   const eligibleOrderCount = orderSummary._count._all;
+  const totalOrderCount = await prisma.order.count({ where: { phone } });
   const totalOrderValue = orderSummary._sum.total || 0;
   const latestOrder = orders[0];
 
@@ -45,7 +46,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
               {customer?.xevronaId && <><span>XEVRONA ID</span><b>XV-{String(customer.xevronaId).padStart(6, '0')}</b></>}
               <span>Account</span><b>{customer ? 'Registered customer' : 'Guest checkout'}</b>
               {customer?.createdAt && <><span>Joined</span><b>{fmtDate(customer.createdAt)}</b></>}
-              <span>Total orders</span><b>{orders.length}</b>
+              <span>Total orders</span><b>{totalOrderCount}</b>
               <span>Non-cancelled orders</span><b>{eligibleOrderCount}</b>
               <span>Total order value</span><b>{taka(totalOrderValue)}</b>
               {latestOrder && <><span>Last order</span><b>{fmtDate(latestOrder.createdAt)}</b></>}
@@ -69,7 +70,7 @@ export default async function CustomerDetail({ params }: { params: Promise<{ id:
             </Panel>
           )}
         </div>
-        <Panel title={`Order History (${orders.length}${eligibleOrderCount > orders.length ? ` · ${eligibleOrderCount} eligible total` : ""})`}>
+        <Panel title={`Order History (showing ${orders.length} of ${totalOrderCount})`}>
           {orders.length ? <div className="stack">
             {orders.map((order) => (
               <div key={order.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--line, #e5e7eb)' }}>
