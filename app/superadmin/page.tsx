@@ -17,7 +17,7 @@ export default async function SuperHome() {
   if (!staff) {
     return (
       <div className="auth">
-        <div className="auth-art"><div className="wordmark">XEVRONA</div><p>Super Admin</p></div>
+        <div className="auth-art"><div className="wordmark">XEVRONA</div><p>Super Admin Panel</p></div>
         <div className="auth-form">
           <h1>Super Admin Login</h1>
           <p className="muted">Sign in with your authorised Super Admin email and password.</p>
@@ -35,7 +35,7 @@ export default async function SuperHome() {
   ]);
 
   return (
-    <AdminShell staff={staff} portal="super" title="Super Admin Dashboard">
+    <AdminShell staff={staff} portal="super" title="Super Admin Panel Dashboard">
       <div className="stats">
         <StatCard tone="ink" label="Total Sales" value={taka(orders._sum.total || 0)} sub={orders._count + " non-cancelled orders"} />
         <StatCard tone="sand" label="Paid Collection" value={taka(paid._sum.total || 0)} sub="Successfully marked paid" />
