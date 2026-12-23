@@ -177,18 +177,43 @@ export async function setOrderStatus(orderId: string, next: OrderStatus) {
 
     if (!isDead(o.status) && isDead(next)) {
       for (const i of o.items) {
-        if (i.productId) await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.qty } } });
-        if (i.variantId) await tx.productVariant.update({ where: { id: i.variantId }, data: { stock: { increment: i.qty } } });
+        if (i.productId) {
+          const p = await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.qty } } });
+          await tx.inventoryMovement.create({ data: {
+            productId: p.id, productName: i.name, movementType: 'ORDER_RESTOCK', quantityDelta: i.qty,
+            stockBefore: p.stock - i.qty, stockAfter: p.stock, reason: 'Order cancelled or returned',
+            reference: o.number,
+          } });
+        }
+        if (i.variantId) {
+          const v = await tx.productVariant.update({ where: { id: i.variantId }, data: { stock: { increment: i.qty } } });
+          await tx.inventoryMovement.create({ data: {
+            productId: i.productId, productName: i.name, variantLabel: i.variantLabel,
+            movementType: 'VARIANT_RESTOCK', quantityDelta: i.qty, stockBefore: v.stock - i.qty, stockAfter: v.stock,
+            reason: 'Order cancelled or returned', reference: o.number,
+          } });
+        }
       }
     }
     if (isDead(o.status) && !isDead(next)) {
       for (const i of o.items) {
         if (!i.productId) continue;
+        const before = await tx.product.findUnique({ where: { id: i.productId }, select: { stock: true } });
         const restored = await tx.product.updateMany({ where: { id: i.productId, stock: { gte: i.qty } }, data: { stock: { decrement: i.qty } } });
         if (restored.count !== 1) throw new OrderError(`Not enough stock to reactivate order item: ${i.name}`);
+        if (before) await tx.inventoryMovement.create({ data: {
+          productId: i.productId, productName: i.name, movementType: 'ORDER_REACTIVATED', quantityDelta: -i.qty,
+          stockBefore: before.stock, stockAfter: before.stock - i.qty, reason: 'Cancelled order reactivated', reference: o.number,
+        } });
         if (i.variantId) {
+          const variantBefore = await tx.productVariant.findUnique({ where: { id: i.variantId }, select: { stock: true } });
           const variantRestored = await tx.productVariant.updateMany({ where: { id: i.variantId, stock: { gte: i.qty } }, data: { stock: { decrement: i.qty } } });
           if (variantRestored.count !== 1) throw new OrderError(`Not enough variant stock to reactivate order item: ${i.name}`);
+          if (variantBefore) await tx.inventoryMovement.create({ data: {
+            productId: i.productId, productName: i.name, variantLabel: i.variantLabel,
+            movementType: 'VARIANT_REACTIVATED', quantityDelta: -i.qty, stockBefore: variantBefore.stock, stockAfter: variantBefore.stock - i.qty,
+            reason: 'Cancelled order reactivated', reference: o.number,
+          } });
         }
       }
     }
