@@ -19,7 +19,7 @@ export default async function SuperHome() {
       <div className="auth">
         <div className="auth-art"><div className="wordmark">XEVRONA</div><p>Super Admin Panel</p></div>
         <div className="auth-form">
-          <h1>Super Admin Login</h1>
+          <h1>Super Admin Panel Login</h1>
           <p className="muted">Sign in with your authorised Super Admin email and password.</p>
           <LoginForm portal="super" />
         </div>
