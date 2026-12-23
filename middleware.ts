@@ -23,16 +23,19 @@ export async function middleware(req: NextRequest) {
   const isSuperPortal = pathname.startsWith('/superadmin') || pathname.startsWith('/super');
   const isAdminPortal = pathname.startsWith('/admin');
   if (!isSuperPortal && !isAdminPortal) return NextResponse.next();
-  if (pathname.endsWith('/login')) return NextResponse.next();
 
+  // Canonical portal roots render their own login form when signed out.
+  // Nested protected pages continue to use the dedicated login aliases.
+  const isPortalRoot = pathname === '/admin' || pathname === '/superadmin';
   const token = req.cookies.get('xv_staff')?.value;
   try {
-    if (!token) throw new Error('no token');
+    if (!token) {
+      if (isPortalRoot) return NextResponse.next();
+      throw new Error('no token');
+    }
     const { payload } = await jwtVerify(token, getAuthSecret());
 
-    // The two browser control panels are mutually exclusive. Super Admins
-    // operate owner controls in their own portal, never by entering /admin.
-    // API routes remain available to role-checked server handlers.
+    // The two browser control panels are mutually exclusive.
     if (!pathname.startsWith('/api/')) {
       if (isAdminPortal && payload.role === 'SUPER_ADMIN') {
         const url = req.nextUrl.clone();
@@ -49,8 +52,9 @@ export async function middleware(req: NextRequest) {
     }
     return NextResponse.next();
   } catch {
+    if (isPortalRoot) return NextResponse.next();
     const url = req.nextUrl.clone();
-    url.pathname = isSuperPortal ? '/superadmin/login' : '/admin/login';
+    url.pathname = isSuperPortal ? '/superadmin' : '/admin';
     url.search = '';
     return NextResponse.redirect(url);
   }
