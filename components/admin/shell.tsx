@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { LayoutDashboard, LogOut, Menu, Package, ScrollText, Settings, ShieldCheck, ShoppingBag, Store, Tags, Users, UserRound } from 'lucide-react';
 
-type Staff = { image?: string | null; name: string; email: string; role: string; canReadProducts?: boolean; canCreateProducts?: boolean };
+type Staff = { image?: string | null; name: string; email: string; role: string; canReadProducts?: boolean; canCreateProducts?: boolean; canManageInventory?: boolean };
 
 const storeNav = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/admin/products', label: 'Products', icon: Package },
+  { href: '/admin/inventory/history', label: 'Inventory History', icon: ScrollText },
+  { href: '/admin/inventory/low-stock', label: 'Low-stock Alerts', icon: Package },
   { href: '/admin/categories', label: 'Categories', icon: Tags },
   { href: '/admin/customers', label: 'Customers', icon: Users },
   { href: '/admin/announcements', label: 'Live Announcement', icon: ScrollText },
@@ -25,8 +27,10 @@ export function AdminShell({ staff, portal, title, children }: { staff: Staff; p
   const isSuper = staff.role === 'SUPER_ADMIN';
   const canReadProducts = isSuper || staff.canReadProducts;
   const canCreateProducts = isSuper || staff.canCreateProducts;
+  const canManageInventory = isSuper || staff.canManageInventory;
   const visibleStoreNav = storeNav.filter((n) => {
     if ((n.href === '/admin/products' || n.href === '/admin/categories') && !canReadProducts) return false;
+    if (n.href.startsWith('/admin/inventory/') && !canManageInventory) return false;
     return true;
   });
   const Item = ({ href, label, icon: Icon }: (typeof storeNav)[number]) => (
